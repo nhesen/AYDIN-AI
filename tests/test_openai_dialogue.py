@@ -166,8 +166,15 @@ class OpenAIDialogueTests(unittest.TestCase):
                 self.confirm.assert_not_called()
                 self.https.assert_not_called()
 
-    def test_api_key_alone_does_not_enable_external_requests(self):
-        del os.environ["AYDIN_PROVIDER"]
+    def test_explicit_qwen_overrides_key(self):
+        os.environ["AYDIN_PROVIDER"]="qwen"
         with patch.object(dialogue, "KB", Knowledge()):
             self.assertTrue(self.ask(FAQ)["reply"])
+        self.https.assert_not_called()
+
+    def test_default_uses_ultrafast_with_key(self):
+        del os.environ["AYDIN_PROVIDER"]
+        os.environ.pop("AYDIN_OPENAI_MODE", None)
+        kb = Knowledge()
+        self.assertEqual((kb.ai.provider, kb.ai.model, kb.ai.tier), ("openai","gpt-6.2-astra","ultrafast"))
         self.https.assert_not_called()

@@ -29,6 +29,6 @@ exit /b %errorlevel%
 :needollama
 echo Ollama-nı quraşdırıb açın. https://ollama.com/download/windows
 :fail
-echo Model hazır deyil. Modelsiz işləmək üçün BASLA.cmd faylını açın.
+echo Model hazır deyil. Model yükləmədən işləmək üçün LOCAL.cmd faylını açın.
 pause
 exit /b 1

@@ -20,7 +20,15 @@ def normalize(text: str) -> str:
     text = re.sub(r"(?<=\d),(?=\d)", ".", text)
     text = re.sub(r"\be[- ]+sim", "esim", text)
     text = re.sub(r"\bdigi[- ]+max", "digimax", text)
-    text = re.sub(r"\b(\d+(?:\.\d+)?)\s*(?:gigabayt|giqa|giga|qb|gb)", r"\1 gb", text)
+    text = re.sub(r"\byeddi (?=gun)", "7 ", text)
+    # Unit suffixes and short number words are common in spoken package requests.
+    words = {"bir": "1", "iki": "2", "uc": "3", "dord": "4", "bes": "5", "alti": "6"}
+    text = re.sub(r"\b(bir|iki|uc|dord|bes|alti) (?=gi[qg]a|gb\b)", lambda m: words[m[1]] + " ", text)
+    text = re.sub(
+        r"\b(\d+(?:\.\d+)?)\s*(?:gi[qg]a(?:bayt)?|qb|gb)(?:liq|lik|luq|luk|ni[n]?|in|ya|ye|dan|den)?\b",
+        r"\1 gb",
+        text,
+    )
     text = re.sub(r"\b(\d+)\s*mb", r"\1 mb", text)
     return " ".join(re.findall(r"\d+(?:\.\d+)?|[a-z]+\+?", text))
 
@@ -368,7 +376,7 @@ def _facet(s: str) -> list[str]:
     if has("balans|simsim|sms dili") and not has("sms balans oyunu|balans oyunu"):
         if has(r"\bdil|rusca|ingilisc"):
             return pick("BAL-06")
-        if has("yadda|saxla|telefonda qal|mesaj.*qalir"):
+        if has("yadda|saxla|telefonda qal|mesaj.*qalir") and not has(r"\bgb\b|pulqabi|wallet"):
             return pick("BAL-07")
         if has("pulsuz|odenissiz|tetbiq|pul cixmadan"):
             return pick("BAL-01")
@@ -469,7 +477,7 @@ def _facet(s: str) -> list[str]:
                 return pick("NET-13")
             return ["NET-13", "NET-06"]
         if not has(r"\d+ (gb|mb)|tarif|digimax|premium"):
-            if has("gunluk|gundelik"):
+            if has("gunluk|gundelik") and not has(r"\b\d{2,} gun|\b[2-9] gun"):
                 return ["NET-12", "NET-13"]
             if has("heftelik|7 gun"):
                 return ["NET-09"]
@@ -497,7 +505,9 @@ class Knowledge:
     def __init__(self, kit=None):
         folder = Path(kit or os.getenv("HP_KIT") or Path(__file__).resolve().parents[1] / "kit")
         self.docs = {}
-        provider = os.getenv("AYDIN_PROVIDER", "qwen").strip().lower()
+        provider = os.getenv("AYDIN_PROVIDER", "").strip().lower()
+        if not provider:
+            provider = "openai" if os.getenv("OPENAI_API_KEY", "").strip() else "qwen"
         if provider not in {"openai", "qwen"}:
             raise ValueError("AYDIN_PROVIDER üçün openai və ya qwen seçin.")
         self.ai = OpenAISelector() if provider == "openai" else LocalAI()

@@ -128,9 +128,12 @@ def check_openai() -> int:
 
 
 def start(args):
-    provider = os.environ.get("AYDIN_PROVIDER", "").strip().lower() or "qwen"
+    provider = os.environ.get("AYDIN_PROVIDER", "").strip().lower()
     if getattr(args, "openai", False):
         provider = "openai"
+    elif not provider:
+        interactive = not args.no_browser and sys.stdin is not None and sys.stdin.isatty()
+        provider = "openai" if interactive or os.environ.get("OPENAI_API_KEY", "").strip() else "qwen"
     # Do not create a sandbox or start a process if the API cannot bind.
     check_port(args.port)
     key = openai_key() if provider == "openai" else None

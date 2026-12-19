@@ -16,14 +16,15 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-MODEL = "gpt-6.3-astra"
-PROFILES = {"fast": MODEL, "ultrafast": "gpt-6.2-astra"}
+DEFAULT_TIER = "ultrafast"
+PROFILES = {"fast": "gpt-6.3-astra", "ultrafast": "gpt-6.2-astra"}
+MODEL = PROFILES[DEFAULT_TIER]
 CHAT_LIMIT = 2.4
 _POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="faq")
 
 
 def configured_tier():
-    tier = os.getenv("AYDIN_OPENAI_MODE", "fast").strip().lower() or "fast"
+    tier = os.getenv("AYDIN_OPENAI_MODE", "").strip().lower() or DEFAULT_TIER
     if tier not in PROFILES:
         raise ValueError("AYDIN_OPENAI_MODE üçün fast və ya ultrafast seçin.")
     return tier

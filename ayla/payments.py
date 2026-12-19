@@ -192,7 +192,7 @@ def restriction(
     if need > account["wallet_q"]:
         total = account["mobile_q"] + account["wallet_q"]
         return _info(
-            f"{_description(spec)} Mobil balans və pulqabında cəmi {money(total)} var. "
+            f"{_description(spec)} Mobil balansda {money(account['mobile_q'])}, pulqabında {money(account['wallet_q'])}, cəmi {money(total)} var. "
             f"{money(price - total)} çatmır. Ödəniş edilmədi.",
             spec["id"],
             "HP-05",

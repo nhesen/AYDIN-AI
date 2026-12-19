@@ -36,7 +36,7 @@ class OpenAIClientTests(unittest.TestCase):
         self.options = {"A": "Rominq", "B": "Balans"}
         env = patch.dict(
             os.environ,
-            AYDIN_OPENAI_MODE="fast",
+            AYDIN_OPENAI_MODE="",
             OPENAI_API_KEY="fake-local-value",
             OPENAI_BASE_URL="http://invalid.example",
         )
@@ -50,6 +50,13 @@ class OpenAIClientTests(unittest.TestCase):
         self.reply.status = 200
         self.reply.read.return_value = json.dumps(response(2)).encode()
 
+    def test_fast_still_available_on_63(self):
+        with patch.dict(os.environ, AYDIN_OPENAI_MODE="fast"):
+            selector = OpenAISelector()
+            self.assertEqual(selector.choose("balans", self.options), "B")
+            data=json.loads(self.conn.request.call_args.args[2])
+            self.assertEqual((data["model"],data["service_tier"]),("gpt-6.3-astra","fast"))
+
     def test_wire_format_and_endpoint(self):
         self.assertEqual(OpenAISelector().choose("balans", self.options), "B")
         self.https.assert_called_once_with("api.openai.com", timeout=CHAT_LIMIT)
@@ -60,8 +67,8 @@ class OpenAIClientTests(unittest.TestCase):
         payload = json.loads(data)
         self.assertFalse(payload["store"])
         self.assertNotIn("tools", payload)
-        self.assertEqual(payload["model"], "gpt-6.3-astra")
-        self.assertEqual(payload["service_tier"], "fast")
+        self.assertEqual(payload["model"], "gpt-6.2-astra")
+        self.assertEqual(payload["service_tier"], "ultrafast")
         self.assertEqual(payload["reasoning"], {"effort": "low"})
         self.assertGreaterEqual(payload["max_output_tokens"], 512)
         output = payload["text"]["format"]

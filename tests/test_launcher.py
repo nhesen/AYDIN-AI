@@ -96,8 +96,35 @@ class LauncherTests(unittest.TestCase):
         self.assertNotIn("private-value", str(exc.exception))
         self.launch.assert_not_called()
 
-    def test_default_qwen_ignores_inherited_key(self):
-        os.environ["OPENAI_API_KEY"] = "unused-test-value"
+    def test_default_interactive_launch_prompts_for_openai(self):
+        self.terminal.isatty.return_value = True
+        self.assertEqual(self.cli(), 0)
+        self.prompt.assert_called_once()
+        api_env = self.launch.call_args.args[1]
+        self.assertEqual(api_env["AYDIN_PROVIDER"], "openai")
+        self.assertEqual(api_env["OPENAI_API_KEY"], "test-only-input")
+        self.assertNotIn("OPENAI_API_KEY", os.environ)
+        self.smoke.assert_not_called()
+
+    def test_default_headless_launch_stays_local_unless_key_supplied(self):
+        for terminal, key, expected in (
+            (False, "", "qwen"),
+            (True, "   ", "qwen"),
+            (False, "test-only-value", "openai"),
+        ):
+            with self.subTest(terminal=terminal, provider=expected):
+                self.terminal.isatty.return_value = terminal
+                os.environ["OPENAI_API_KEY"] = key
+                self.assertEqual(self.cli("--no-browser"), 0)
+                api_env = self.launch.call_args.args[1]
+                self.assertEqual(api_env["AYDIN_PROVIDER"], expected)
+                self.assertEqual("OPENAI_API_KEY" in api_env, expected == "openai")
+        self.prompt.assert_not_called()
+        self.smoke.assert_not_called()
+
+    def test_explicit_qwen_ignores_inherited_key(self):
+        self.terminal.isatty.return_value = True
+        os.environ.update(AYDIN_PROVIDER="qwen", OPENAI_API_KEY="unused-test-value")
         self.assertEqual(self.cli(), 0)
         for command in self.launch.call_args_list:
             self.assertNotIn("OPENAI_API_KEY", command.args[1])
@@ -189,6 +216,8 @@ class LauncherTests(unittest.TestCase):
             return text.splitlines()
 
         setup = script("BASLA.cmd")
+        self.assertIn('if not defined AYDIN_PROVIDER set "AYDIN_PROVIDER=openai"', setup)
+        self.assertIn('if not defined AYDIN_OPENAI_MODE set "AYDIN_OPENAI_MODE=ultrafast"', setup)
         clear = setup.index('set "OPENAI_API_KEY="')
         self.assertEqual(setup[clear - 1], "setlocal")
         restore = setup.index("endlocal")
@@ -200,8 +229,17 @@ class LauncherTests(unittest.TestCase):
         self.assertIn('set "AYDIN_PROVIDER=qwen"', model)
         self.assertLess(model.index('set "OPENAI_API_KEY="'), model.index("ollama list >nul"))
 
+    def test_local_launcher_never_pulls_models(self):
+        script = (run.ROOT / "LOCAL.cmd").read_text(encoding="ascii")
+        self.assertIn('set "AYDIN_PROVIDER=qwen"', script)
+        self.assertIn('set "OPENAI_API_KEY="', script)
+        self.assertNotIn("ollama pull", script.lower())
+        self.assertIn('call "%~dp0BASLA.cmd" %*', script)
+        self.assertIn("LOCAL.cmd", (run.ROOT / "MODEL.cmd").read_text(encoding="utf-8"))
+
     def test_windows_openai_modes(self):
-        for name, mode in (("OPENAI.cmd", "fast"), ("ULTRAFAST.cmd", "ultrafast")):
+        routes = (("OPENAI.cmd", "ultrafast"), ("ULTRAFAST.cmd", "ultrafast"), ("FAST.cmd", "fast"))
+        for name, mode in routes:
             with self.subTest(script=name):
                 script = (run.ROOT / name).read_text(encoding="ascii")
                 self.assertNotIn("OPENAI_API_KEY", script)

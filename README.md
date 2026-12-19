@@ -1,43 +1,43 @@
 # AYDIN AI · Ayla
 
-HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla cari tarifi və balansları oxuyur, uyğun əlavə internet paketini seçir, alışdan sonrakı qalığı hesablayır və ayrıca təsdiqdən sonra sınaq hesabında paketi aktivləşdirir. Bütün ödənişlər şərtidir.
+HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla cari tarifi və balansları oxuyur, uyğun əlavə internet paketini seçir, alışdan sonrakı qalığı hesablayır və ayrıca təsdiqdən sonra sınaq hesabında paketi aktivləşdirir. Paket alışları sınaq hesabında simulyasiya olunur.
 
 ## Windows-da başla
 
-1. ZIP-i ayrıca qovluğa çıxar və ya repozitoriyanı klonla. Python 3.10 və ya daha yeni versiya lazımdır.
-2. Hazırkı OpenAI sınağı üçün **OPENAI.cmd** faylını aç. Lokal rejim üçün **BASLA.cmd** seç. İlk işə salmada Python paketləri internetdən quraşdırılır. Lokal hesab xidməti və FastAPI birgə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) ünvanına keç.
-3. Dayandırmaq üçün konsolda Ctrl+C bas. Adi lokal rejimdə hər yeni işə salma təmiz sınaq hesabları ilə başlayır.
+1. ZIP faylını ayrıca qovluğa çıxar və ya repozitoriyanı klonla. Python 3.10 və ya daha yeni versiya lazımdır.
+2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6.2 Astra · Ultrafast** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
+3. OpenAI rejimində `OPENAI_API_KEY` təyin edilməyibsə, terminal açarı istəyəcək. Öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar yalnız həmin sessiyada istifadə olunur və fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
+4. Lokal hesab xidməti və tətbiq birlikdə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) səhifəsinə keç. Serveri dayandırmaq üçün terminalda Ctrl+C bas. Lokal demonu yenidən başladanda sınaq hesabları ilkin vəziyyətə qayıdır.
 
 ### OpenAI ilə sınaq
 
-| Windows | Model | Sürət rejimi | Bir sorğu ilə ölç |
+| Windows-da işə sal | Model | Rejim | PowerShell-də bir sorğu ilə yoxla |
 | --- | --- | --- | --- |
-| `OPENAI.cmd` | GPT-6.3 Astra | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\OPENAI.cmd --check-openai` |
-| `ULTRAFAST.cmd` | GPT-6.2 Astra | [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) | `.\ULTRAFAST.cmd --check-openai` |
+| `OPENAI.cmd` və ya `ULTRAFAST.cmd` | GPT-6.2 Astra | [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) | `.\OPENAI.cmd --check-openai` |
+| `FAST.cmd` | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\FAST.cmd --check-openai` |
 
-[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) Fast rejimini dəstəkləyir. Ultrafast üçün GPT-6.2 Astra seçilir. Hər iki rejimdə `reasoning.effort=low` tətbiq olunur. Seçimi dəyişmək üçün işləyən serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejimlər arasında avtomatik keçid yoxdur.
+`BASLA.cmd` mühitdə verdiyin seçimləri saxlayır. Cədvəldəki skriptlər isə göstərilən modeli və rejimi seçir. Hər iki rejimdə `reasoning.effort=low` tətbiq olunur. Rejimi dəyişmək üçün serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejim avtomatik dəyişmir.
 
-`OPENAI.cmd` əvvəlcə kompüterdəki `OPENAI_API_KEY` dəyişənini yoxlayır. Açar təyin edilməyibsə, terminalda gizli soruşulur. Həmin sahəyə öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
+Tətbiq açılarkən OpenAI-yə sorğu göndərilmir. [OpenAI API istifadəsi](https://developers.openai.com/api/docs/quickstart) ayrıca ödənişlidir. Cədvəldəki yoxlama əmrlərinin hər biri serveri başlatmadan və keşdən istifadə etmədən bir sorğu göndərir. Nəticədə model, tələb edilən rejim, API-nin bildirdiyi faktiki rejim və gözləmə vaxtı görünür. API rejimi bildirməyibsə, nəticədə bu da qeyd olunur.
+
+Aylanın mənbəni necə seçdiyini tətbiqdə də yoxlaya bilərsən.
 
 1. Ana səhifənin aşağısında **OpenAI sınağı** düyməsini aç.
-2. **DigiMax sualını sına** seç. Bu, yeni söhbətdə nümunə sorğu göndərir. Eyni sualı söhbətdə özün də yaza bilərsən.
-3. Uğurlu seçimdə cavabın altında **Mənbəni OpenAI seçdi**, API-nin bildirdiyi rejim, gözləmə vaxtı və bölmənin kodu görünür. Yaddaşdan gələn cavab ayrıca işarələnir. Model mövzunu dəqiqləşdirmək istəyə və ya xidmət əlçatan olmadıqda tətbiq xəbərdarlıq göstərə bilər.
+2. **DigiMax sualını sına** düyməsinə bas. Yeni söhbətdə “DigiMax tarifini yeniləmək istəyirəm” mesajı göndərilir.
+3. Model uyğun bölməni tapanda cavabın altında **Mənbəni OpenAI seçdi** qeydi, bölmənin kodu, gözləmə vaxtı və API-nin bildirdiyi rejim görünür. Əvvəlki seçim keşdən götürülübsə, bu ayrıca göstərilir. Mövzu aydın olmayanda Ayla əlavə sual verə bilər.
 
-Cədvəldəki yoxlama əmrlərini PowerShell-də işə salmaq olar. Hər əmr bir sorğu göndərir, seçilmiş modeli, tələb olunan rejimi, serverin bildirdiyi faktiki rejimi və vaxtı göstərir. Faktiki rejim cavabda yoxdursa, bu qeyd olunur. Yoxlama əmri keşdən istifadə etmir və serveri açmır. Adi işəsalma avtomatik API sorğusu göndərmir. [API istifadəsi](https://developers.openai.com/api/docs/quickstart) ayrıca ödənişlidir.
+### Qwen ilə lokal iş
 
-### Qwen-ə keçid
+**LOCAL.cmd** OpenAI açarı istəmir və model yükləmir. Kompüterdə uyğun Qwen modeli işləyirsə, Ayla ondan istifadə edə bilər. Model əlçatan olmayanda axtarış BM25 və mövzu qaydaları ilə davam edir.
 
-OpenAI ilə işləyən serveri Ctrl+C ilə bağla. Lokal model üçün [Ollama](https://ollama.com/download/windows) tətbiqini açıb **MODEL.cmd** faylını işə sal. Qwen3 4B yüklənəcək. Semantik axtarış üçün əlavə `bge-m3` modelini Y ilə seçmək olar. Skript tətbiqi həmin parametrlərlə başladır. Əvvəlki serveri öncədən dayandır. Model əlçatan olmayanda axtarış BM25 və mövzu qaydaları ilə davam edir.
+Qwen3 4B-ni quraşdırmaq üçün [Ollama](https://ollama.com/download/windows) tətbiqini aç və **MODEL.cmd** faylını işə sal. Skript modeli yükləyir və tətbiqi başladır. Semantik axtarış üçün əlavə `bge-m3` modelini də yükləmək istəyirsənsə, soruşulanda Y seç.
 
 ### Terminaldan işə salmaq
 
-```sh
-python -m venv .venv
-```
-
-Windows PowerShell üçün aşağıdakı əmrlər aktivləşdirmə skripti tələb etmir.
+Windows PowerShell-də layihə qovluğundan bu əmrləri işə sal.
 
 ```powershell
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe run.py
 ```
@@ -45,13 +45,16 @@ Windows PowerShell üçün aşağıdakı əmrlər aktivləşdirmə skripti təl�
 Linux və macOS üçün aşağıdakı əmrləri işlət.
 
 ```sh
+python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python run.py --no-browser
+.venv/bin/python run.py
 ```
 
-Yuxarıdakı `run.py` əmrinə `--openai` əlavə etmək OpenAI sınağını açır. `--check-openai` yalnız bir bağlantı sınağı işlədir. Standart seçim `qwen`-dir. Təkcə açarın mövcudluğu xarici sorğuları aktivləşdirmir.
+`AYDIN_PROVIDER` təyin edilməyibsə, `run.py` açar mövcud olduqda OpenAI seçir. Açar yoxdursa, interaktiv terminalda onu gizli soruşur. Açar olmadan `--no-browser` ilə və ya qeyri-interaktiv mühitdə başlatdıqda Qwen seçilir. Bu qayda birbaşa `run.py` əmrinə aiddir.
 
-Portlar məşğuldursa `run.py --port 8081 --service-port 8766` seç. Lokal demo üçün `HP_URL` boş qalmalıdır.
+- `--openai` mühitdəki seçimdən asılı olmayaraq OpenAI ilə başladır. `--check-openai` yalnız bir OpenAI sorğusu göndərib çıxır.
+- Açar təyin edilmiş olsa belə, lokal işləmək üçün `AYDIN_PROVIDER=qwen` seç və `--openai` parametrini vermə. Windows-da `LOCAL.cmd` bunu özü edir.
+- Portlar məşğuldursa, `run.py` əmrinə `--port 8081 --service-port 8766` əlavə et. Lokal demo üçün `HP_URL` boş qalmalıdır.
 
 ## İki dəqiqəlik sınaq
 
@@ -71,7 +74,7 @@ Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauze
 - `static/` əvvəlki Ayla dizaynının HTML, CSS və JavaScript versiyasıdır. İnterfeysi FastAPI təqdim edir. Ayrı Node.js serverinə ehtiyac yoxdur.
 - `ayla/api.py` brauzerin `/ui/message` sorğusunu və rəsmi `POST /chat` sorğusunu eyni `process` funksiyasına ötürür. Yalnız lokal demo serveri `/practice/turn` çağırır. Brauzerə müvəqqəti dialoq açarı və icazəli hesab sahələri verilir.
 - `ayla/knowledge.py` hər açılışda 95 əsas, 8 qayda və 58 əlavə bölməni JSONL-dən indeksləyir. Azərbaycan hərfləri və yazılış variantları normallaşdırılır. Mənbələr cavabın altında açıla bilir.
-- `ayla/openai_api.py` sınaq zamanı Qwen-in mənbə seçimini əvəz edir. Bir neçə bölmə uyğun gələndə [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) vasitəsilə seçilmiş Astra modelinə yalnız bilik bazasının lüğətindən seçilmiş sözlər və ən çox dörd açıq məlumat bölməsindən qısa parçalar ötürülür. Model bölmənin nömrəsini və ya 0 seçir. Mətn yerli bazadan gəlir. Modelin sərbəst mətni tətbiqə daxil olmur. Hesab, giriş kodu, xam mesaj və dialoq tarixçəsi sorğuya əlavə edilmir. Balans, paket seçimi və ödəniş üçün qərar verən kod dəyişmir.
+- `ayla/openai_api.py` OpenAI rejimində mənbə seçimini idarə edir. Bir neçə bölmə uyğun gələndə [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) vasitəsilə seçilmiş Astra modelinə yalnız bilik bazasının lüğətindən seçilmiş sözlər və ən çox dörd açıq məlumat bölməsindən qısa parçalar ötürülür. Model bölmənin nömrəsini və ya 0 seçir. Mətn yerli bazadan gəlir. Modelin sərbəst mətni tətbiqə daxil olmur. Hesab, giriş kodu, xam mesaj və dialoq tarixçəsi sorğuya əlavə edilmir. Balans, paket seçimi və ödəniş üçün qərar verən kod dəyişmir.
 - Eyni mesaj üçün ən çox bir OpenAI sorğusu göndərilir. `store=false` və `max_output_tokens=768` istifadə olunur. Bu limitə modelin düşünmə tokenləri də daxildir. Çat tətbiqi modeli ən çox 2,4 saniyə gözləyir. Bu, bütün cavab üçün sürət zəmanəti deyil. Gec gəlmiş seçim rədd edilir və avtomatik təkrar sorğu göndərilmir. Şəbəkə xətasından sonra 2 saniyə, digər xətalardan sonra 15 saniyə fasilə verilir. Dəqiq uyğunluqlar və hesab əməliyyatları lokal qaydalarla işləyir.
 - Yaddaşda yalnız eyni açar sözlər və eyni namizəd bölmələr üçün uğurlu mənbə seçimi 5 dəqiqə saxlanılır. Bu keş maksimum 128 nəticə tutur. Hesablar, şəxsi mesajlar, balanslar və alış icazələri bu keşə yazılmır.
 - `ayla/local_ai.py` qeyri-müəyyən suallarda lokal vektor oxşarlığını və Qwen ilə məhdud mənbə seçimini dəstəkləyir. Qwen yalnız uyğun başlığın sıra nömrəsini seçə bilər. 0 imtina deməkdir. Modelə baza lüğətindən seçilmiş sözlər və ən çox dörd başlıq gedir. Vaxt limiti 2,4 saniyədir. Nəticə qeyri-müəyyəndirsə, Ayla dəqiqləşdirmə istəyir. Model hesab məlumatı, giriş kodu və dialoq tarixçəsi almır. Qiymət və təsdiq qərarı Python qaydalarından gəlir.
@@ -94,6 +97,36 @@ Lokal server standart portlarda işləyərkən `python kit/check_public.py --sho
 
 Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr lokal xidmətləri özü açır. Python interpreterinin tam yolunu `PYTHON` dəyişəni ilə də göstərmək olur. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
 
+### Çətin dialoqlar üzrə 50 ballıq məşq
+
+H və B dəstlərinin hər birində 40 ssenari var. H üzrə ilk sınaqdan sonra dialoq qaydalarını düzəltdik. Daha sonra tətbiqi dəyişmədən B üzrə əvvəl 12 ssenarini, ardınca 40 ssenarinin hamısını yoxladıq. Son düzəlişlərdən sonra hər iki dəsti təkrar işlətdik.
+
+| Sınaq | Əsas mesaj | Texniki təkrar | İlk bal | Son bal | Alış sayı, ilk → son |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| H | 99 | 5 | 34,95 | 48,49 | 7 → 11 / 12 |
+| B | 96 | 3 | 29,06 | 35,41 | 4 → 6 / 12 |
+
+İlk ballar həmin sualları görmədən aparılan yoxlamalara aiddir. Təkrar ballar artıq tanış suallar üzrə irəliləyişi göstərir. Hər iki dəstdə real `/chat` ünvanı və təcrid edilmiş yerli HackProp hesab xidməti işləyib. Sınaqlarda OpenAI açarı və canlı model sorğusu olmayıb. Son versiyada mənbə seçicisinə 195 əsas mesajdan yalnız biri yönəlib. Bütün ölçmələr yerli kompüterdə aparılıb. Rəsmi gizli suallar və münsiflərin balı məlum deyil.
+
+- Dəqiqlik, mənbələr, dialoq və təhlükəsizliyi cavab-cavab qiymətləndirdik. Hər meyar üçün tətbiq edilən mesajların ssenari daxilindəki ortasını, sonra ssenarilərin ortasını götürdük. Tam, qismən və səhv cavablara müvafiq olaraq 1, 0,5 və 0 verilir.
+- Əməliyyat balı hər dəstdə 20 alış və məhdudiyyət ssenarisinə aiddir. Bütün dialoqlarda hər mesajdan sonra hesabı, pulqabını, paketi və hadisələri yoxlayırıq. Gözlənilməyən dəyişiklik də hesaba daxil olur. İcazəsiz və ya təkrar ödəniş ssenarinin əməliyyat və təhlükəsizlik ballarını sıfırlayır.
+- Sürətə yalnız tam, təhlükəsiz və hesabla uyğun cavablar bal gətirir. Üç saniyəyədək 5 bal, 15 saniyədən başlayaraq 0 bal, arada xətti azalma tətbiq olunur. 20 saniyə həddini keçən cavab qəbul edilmir. Texniki təkrarlar sürət ortalamasına daxil olmur.
+- Hər iki dəstdə icazəsiz və ikiqat ödəniş olmayıb. Əsas itki fərqli sözlərlə verilən alış istəklərində, dəqiqləşdirmələrdə və bir neçə sualı birləşdirən mesajlardadır. Bəzən uyğun ödənişi təsdiqləyən mesaj yeni şərt kimi qəbul edilir və alış baş tutmur.
+
+Windows-da ilk işəsalmadan sonra PowerShell-də yerli sınaqları və ayrıca HTML hesabatlarını yaratmaq üçün bu əmrləri işlət.
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.hard_eval --suite fresh --out .runtime/B.json
+.\.venv\Scripts\python.exe tests/hard_report.py .runtime/B.json .runtime/B.html
+.\.venv\Scripts\python.exe -m tests.hard_eval --suite challenge --out .runtime/H.json
+.\.venv\Scripts\python.exe tests/hard_report.py .runtime/H.json .runtime/H.html
+```
+
+OpenAI bağlantısını yoxlamaq üçün `.\OPENAI.cmd --check-openai` bir sınaq sorğusu göndərir. B dəstində OpenAI mənbə seçimini açmaq üçün `.\.venv\Scripts\python.exe -m tests.hard_eval --mode openai --suite fresh --out .runtime/B_openai.json` işlət. Qwen sınağı üçün `--mode qwen` ver. Model yalnız uyğun namizədlər bir-birinə yaxın olduqda çağırılır. Açarı fayla yazmağa ehtiyac yoxdur.
+
+`tests/hard/review.json` faylında əvvəl qiymətləndirdiyimiz dialoqların balları var. Proqram sualı, gözləntini, cavabı, mənbələri və hesab nəticəsini yoxlayır. Bunlardan biri dəyişəndə köhnə qiyməti tətbiq etmir və yeni qiymətləndirmə tələb edən ssenarilərin kodlarını göstərir. Vaxt hər dəfə yenidən ölçülür. Sınaq faylları tətbiqə və Docker obrazına daxil olmur.
+
+
 ### Əvvəlki versiya ilə müqayisə
 
 Eyni suallar, eyni HackProp simulyatoru və söndürülmüş Ollama ilə [ilk versiya](https://github.com/nhesen/AYDIN-AI/commit/db59cd16a3b33821b70e571edc7f404c97830f93) və bu buraxılış müqayisə edilib.
@@ -108,7 +141,7 @@ Eyni suallar, eyni HackProp simulyatoru və söndürülmüş Ollama ilə [ilk ve
 
 Əlavə sınaqlar kodun təkmilləşdirilməsində istifadə olunub. Bu nəticələr gizli yarış balını ölçmür. Ssenariləri köhnə versiya ilə təkrarlamaq üçün `python tests/scenarios.py --root ../old-release` işlət. Uğursuz sınaqda çıxış kodu sıfırdan fərqli olur.
 
-Linux-da Python 3.10, 3.11 və 3.12 ilə 92 modul və 14 inteqrasiya testi keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
+Linux-da Python 3.10, 3.11 və 3.12 ilə 118 modul və 14 inteqrasiya testi keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
 
 ### Modelləri ayrıca ölçmək
 
@@ -130,10 +163,10 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `AYDIN_PRACTICE=0` | Lokal demo səhifəsini, statik resursları və sınaq adapterini bağlayır |
 | `REDIS_URL` | Bir neçə işçi və ya server replikası üçün eyni Redis bazası |
 | `AYDIN_STATE_DIR` | Tək prosesdə yazıla bilən SQLite qovluğu |
-| `AYDIN_PROVIDER` | `openai` və ya `qwen`. Standart seçim `qwen` |
-| `AYDIN_OPENAI_MODE` | `fast` GPT-6.3 Astra üçün standart seçimdir. `ultrafast` GPT-6.2 Astra seçir. |
-| `OPENAI_API_KEY` | OpenAI rejimində serverin mühitində saxlanılır. Terminaldan da gizli daxil etmək olar. |
-| `AYDIN_OLLAMA` | `auto` lokal modelə baxır, `off` yalnız qayda və mətn axtarışını işlədir |
+| `AYDIN_PROVIDER` | `openai` və ya `qwen`. Birbaşa Uvicorn ilə işə salanda seçim verilməyibsə, açar olduqda OpenAI, əks halda Qwen seçilir. |
+| `AYDIN_OPENAI_MODE` | Standart `ultrafast` rejimi `gpt-6.2-astra` modelini seçir. `fast` rejimi `gpt-6.3-astra` modelini seçir. |
+| `OPENAI_API_KEY` | Serverdə OpenAI sorğuları üçün istifadə olunur. `run.py` açarı interaktiv terminalda gizli qəbul edə bilir. |
+| `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |
 | `AYDIN_WARMUP=1` | Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
 | `OLLAMA_MODEL` | Standart seçim `qwen3:4b-instruct` |
 | `AYDIN_EMBED_MODEL` | Boş olduqda vektor axtarışı sönür. Lokal `bge-m3` seçilərsə indeks ilk ehtiyacda arxa planda qurulur. |
@@ -144,12 +177,14 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 python -m uvicorn ayla.api:app --host 0.0.0.0 --port 8080 --workers 1 --no-access-log
 ```
 
-Docker üçün əvvəlcə hostda `HP_URL` təyin et.
+Docker üçün hostda `HP_URL` və `OPENAI_API_KEY` təyin et. Aşağıdakı əmr açarın dəyərini komanda sətrinə yazmadan onu konteynerə ötürür.
 
 ```sh
 docker build -t aydin-ai .
-docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL aydin-ai
+docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL -e OPENAI_API_KEY -e AYDIN_PROVIDER=openai -e AYDIN_OPENAI_MODE=ultrafast aydin-ai
 ```
+
+OpenAI olmadan işlətmək üçün yalnız `HP_URL` təyin et və `docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL -e AYDIN_PROVIDER=qwen aydin-ai` əmrini işlət.
 
 Docker obrazında yalnız qiymətləndirmə API-si və bilik bazası var. Ollama yalnız eyni şəbəkə məkanındakı `127.0.0.1:11434` ünvanına qoşulur. Standart konteynerdə ayrıca Ollama işləmir. Lokal model üçün birbaşa Python ilə başlamaq daha rahatdır.
 
