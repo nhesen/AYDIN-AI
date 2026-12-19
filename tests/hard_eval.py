@@ -36,7 +36,10 @@ def read(path):
 
 
 def inputs(suite="challenge"):
-    if suite == "holdout":
+    if suite == "transfer":
+        cases = read(HARD / "transfer.json")
+        prefix, count = "D", 16
+    elif suite == "holdout":
         cases = read(HARD / "holdout.json")
         prefix, count = "C", 12
     elif suite == "fresh":
@@ -370,7 +373,7 @@ def score(data, review):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("offline", "openai", "qwen", "replay"), default="offline")
-    parser.add_argument("--suite", choices=("challenge", "fresh", "holdout"), default="challenge")
+    parser.add_argument("--suite", choices=("challenge", "fresh", "holdout", "transfer"), default="challenge")
     parser.add_argument("--out", type=Path, default=Path(".runtime/hard_results.json"))
     parser.add_argument("--review", type=Path, default=HARD / "review.json")
     args = parser.parse_args()
