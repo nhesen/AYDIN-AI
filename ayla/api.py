@@ -348,6 +348,7 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
             result["wallet_allowed"] = state.get("wallet", True)
             result["wallet_limit"] = state.get("wallet_limit")
             result["budget"] = state.get("budget")
+            result["corporate"] = state.get("corporate", False)
             for field in ("reserve_mobile", "combined_reserve", "mobile_cap", "wallet_floor"):
                 result[field] = state.get(field)
         if trace and transport.PRACTICE:

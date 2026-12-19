@@ -47,6 +47,18 @@ class PracticeAndTariffTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertEqual(set(reply["source_ids"]), {"OLD-04", "OLD-03"})
 
+    def test_practice_category_tracks_user_correction(self):
+        with patch.object(transport, "call", return_value=(200, account())):
+            for i, (message, expected) in enumerate((
+                ("Korporativ nömrədir.", True),
+                ("Balansımı göstər", True),
+                ("Korporativ deyil, şəxsi nömrədir.", False),
+            )):
+                request = dict(turn(str(i)), message=message)
+                result = self.api.process(request)
+                self.assertIs(result["corporate"], expected)
+                self.assertEqual(result["account"]["mobile_q"], 600)
+
     def test_existing_receipt_is_a_read_only_ui_message(self):
         after = activation()["account"]
         sid = "receipt-fixture"

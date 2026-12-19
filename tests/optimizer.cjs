@@ -62,4 +62,7 @@ assert.equal(preview({combined_reserve:200}).best.id, 'NET-01');
 assert.equal(preview({combined_reserve:201}).best.id, 'NET-09');
 assert.equal(preview({wallet_floor:201}).best.id, 'NET-09');
 assert.equal(preview({mobile_cap:399}).best, undefined);
-console.log('Optimizer OK — ' + cases + ' combinations and 12 targeted checks.');
+assert.equal(preview({corporate:true,days:'7'}).choice, undefined);
+assert.equal(preview({corporate:true,days:'28'}).choice.id, 'NET-01');
+assert.equal(preview({corporate:false,days:'7'}).choice.id, 'NET-09');
+console.log('Optimizer OK — ' + cases + ' combinations and 15 targeted checks.');
