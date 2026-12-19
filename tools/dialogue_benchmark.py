@@ -103,13 +103,23 @@ def summarize(suite, result):
     pending = result["pending_review"]
     if pending:
         print("Yenidən qiymətləndirilməli dialoqlar ·", ", ".join(pending))
-    verified = (
+    confirmed_plans = (
         result["mode"] == "openai"
         and (result["model"], result["tier"], result["effort"]) == PROFILE
-        and len(plans) == len(routed) == result["calls"] == tiers[PROFILE[1]] > 0
+        and len(sent) == result["calls"]
+        and len(plans) == tiers[PROFILE[1]] > 0
     )
+    verified = confirmed_plans and len(plans) == len(routed)
+    # A fallback can produce a correct reply. Keep its system score separate
+    # from the strict live result and never infer one without reviewed turns.
+    result.pop("hybrid_total", None)
+    result.pop("hybrid_points", None)
     if not verified:
         print("Bütün sorğular üçün seçilmiş API rejimində uğurlu cavab təsdiqlənmədi.")
+        if confirmed_plans and not pending and "total" in result and "points" in result:
+            result["hybrid_total"] = result["total"]
+            result["hybrid_points"] = result["points"]
+            print(f"AI və yerli qaydalar birlikdə · {result['hybrid_total']:.2f}/50")
     if not verified or pending or "total" not in result:
         result.pop("total", None)
         result.pop("points", None)
@@ -144,8 +154,9 @@ def main():
             batch, verified = summarize(suite, report)
             turns.extend(batch)
             success &= verified
-            if "total" in report:
-                scores.append(report["total"])
+            score = report.get("total", report.get("hybrid_total"))
+            if score is not None:
+                scores.append(score)
         times = sorted(t["ms"] for t in turns)
         calls = sum(t["model_called"] for t in turns)
         valid = sum(t.get("ai_status") in ("planned", "applied") for t in turns)
@@ -153,8 +164,10 @@ def main():
             f"\n{len(turns)} mesaj · {calls} sorğu cəhdi · {valid} AI planı · "
             f"p95 {times[math.ceil(len(times) * 0.95) - 1]:.0f} ms"
         )
-        if len(scores) == len(SUITES):
+        if len(scores) == len(SUITES) and success:
             print(f"İki dəstin qeyri-rəsmi orta balı · {mean(scores):.2f}/50")
+        elif len(scores) == len(SUITES):
+            print(f"İki dəst üzrə AI və yerli qaydaların qeyri-rəsmi orta balı · {mean(scores):.2f}/50")
         else:
             print("İki dəst üçün tam təsdiqlənmiş orta bal yoxdur.")
         return 0 if success else 1

@@ -381,9 +381,27 @@ FORBIDDEN = (
 )
 
 
+def balance_query_cost(s):
+    """Compute a single unambiguous count of 2112 SMS queries in qəpik."""
+    if not re.search(r"\b2112\b", s) or not re.search(r"\b(?:sms|mesaj)", s):
+        return None
+    if not re.search(r"cem[il]|umumi|nece qepik|ne qeder", s) or re.search(r"zeng|ussd|2525", s):
+        return None
+    counts = re.findall(r"\b(bir|iki|uc|dord|bes|[1-9]\d{0,2}) defe\b", s)
+    if len(counts) != 1 or s.count("defe") != 1:
+        return None
+    word = counts[0]
+    n = int(word) if word.isdigit() else {"bir": 1, "iki": 2, "uc": 3, "dord": 4, "bes": 5}[word]
+    return say(
+        f"2112-yə hər boş SMS 15 qəpikdir. {n} sorğu üçün cəmi {n * 15} qəpik çıxacaq.", "BAL-02"
+    )
+
+
 def respond(turn, a, state):
     # Only public document IDs persist for elliptical follow-ups, never raw text.
     result = _respond(turn, a, state)
+    if result["source_ids"] == ["BAL-02"]:
+        result = balance_query_cost(normalize(turn["message"])) or result
     refs = state.get("references", [])
     if not (result["source_ids"] == ["HP-03"] and refs and refs[0].startswith("SIM-")):
         state["references"] = result["source_ids"][:5]
@@ -728,7 +746,21 @@ def _respond(turn, a, state):
         and not has(r"yenilenme\w* .{0,32}(?:dayan|legv|sondur)|aktivlesdirme (?:qaydasi|kodu|haqqi)")
     ):
         state.pop("choice", None)
-        return say("Alışı dayandırdım. Ödəniş edilmədi.", "HP-06", suggestions=[COMPARE, BALANCE])
+        text = "Alışı dayandırdım. Ödəniş edilmədi."
+        if (
+            has("cem[il]|birlikde|toplam")
+            and has("pulum|balansim|pulqabim|vesaitim")
+            and has("ne qeder|nece manat|var|goster")
+            and not has("olacaq|alsam|alsaydim|qalar")
+        ):
+            mobile, wallet = a["mobile_q"], a["wallet_q"]
+            return say(
+                text + f" Mobil balansınızda {money(mobile)}, pulqabınızda {money(wallet)}, "
+                f"cəmi {money(mobile + wallet)} var.",
+                "HP-06",
+                kind="balance",
+            )
+        return say(text, "HP-06", suggestions=[COMPARE, BALANCE])
     if (
         has(r"\b(?:kart(?:im)?dan|kart(?:im)?la|kart(?:im)? ile)\b")
         and (prior or sizes)

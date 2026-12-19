@@ -28,6 +28,23 @@ class Dialogue(unittest.TestCase):
         self.assertTrue(set(result["source_ids"]) <= KB.docs.keys())
         return result
 
+    def test_cancellation_and_current_total_do_not_need_a_plan(self):
+        self.ask("3 GB əlavə internet al", "offline")
+        result = self.ask("Sifariş vermə. Toplam nə qədər pulum var?", "offline")
+        self.assertIn("Ödəniş edilmədi", result["reply"])
+        for amount in ("6,50", "2,00", "8,50"):
+            self.assertIn(amount, result["reply"])
+        self.assertNotIn("pending", self.state)
+
+    def test_multiple_balance_query_costs(self):
+        for count, total in [("iki", 30), ("4", 60)]:
+            result = self.ask(f"2112-yə {count} dəfə boş SMS göndərsəm, cəmi neçə qəpik çıxar?")
+            self.assertEqual(result["source_ids"], ["BAL-02"])
+            self.assertIn(f"cəmi {total} qəpik", result["reply"])
+        result = self.ask("2112-yə iki dəfə SMS və 3 dəfə zəng etsəm, cəmi neçə qəpik gedər?")
+        self.assertNotIn("cəmi 30 qəpik", result["reply"])
+        self.assertNotIn("cəmi 45 qəpik", result["reply"])
+
     def test_conversation_slots(self):
         self.ask("Əlavə internetə ehtiyacım var")
         self.ask("28 gün üçün lazımdır")

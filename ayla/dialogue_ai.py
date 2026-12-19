@@ -317,12 +317,25 @@ def apply_plan(decision, raw, account, state, previous, result):
     def has(pattern):
         return re.search(pattern, s) is not None
 
+    if result.get("kind") == "balance" and "HP-06" in codes:
+        return result
     if result.get("kind") == "quote":
         offer = result["offer"]
         proposed = next((k for k in refs if k in d.BY_ID), None)
         # A likely misunderstanding always requires a new, explicit choice.
         # The model may retract a proposal but cannot replace or accept it.
         if intent in {"offer", "estimate"} and proposed and proposed != offer["id"]:
+            # Currency amounts are deliberately hidden from the planner. It can
+            # mistake an over-budget comparison for the preceding recommendation.
+            cap = state.get("budget")
+            if (
+                cap is not None
+                and offer["price"] <= cap < d.BY_ID[proposed]["price"]
+                and previous[:1] == [offer["id"]]
+                and has(r"meslehet gorduyun|tovsiye etdiyin|teklif etdiyin|uygun olan")
+                and not has(r"\b(?:gb|ikinci|diger|basqa|evezine|yox|deyil)\b")
+            ):
+                return result
             state.pop("pending", None)
             return d.say(
                 f"Hansı əlavə paketi nəzərdə tutursunuz? {d.describe(offer)}, yoxsa "
@@ -437,18 +450,9 @@ def apply_plan(decision, raw, account, state, previous, result):
             f"Mobil balansınızda {d.money(account['mobile_q'])}, pulqabınızda {d.money(account['wallet_q'])}, cəmi {total} var. Ödəniş edilmədi.",
             kind="balance",
         )
-    if (
-        intent in {"faq", "estimate"}
-        and refs == ["BAL-02"]
-        and has("2112")
-        and has("cem[il]|umumi|nece qepik")
-    ):
-        times = re.search(r"\b(bir|iki|uc|dord|bes|\d{1,3}) defe\b", s)
-        if times:
-            n = {"bir": 1, "iki": 2, "uc": 3, "dord": 4, "bes": 5}.get(times[1]) or int(times[1])
-            return d.say(
-                f"2112-yə hər boş SMS 15 qəpikdir. {n} sorğu üçün cəmi {n * 15} qəpik çıxacaq.", "BAL-02"
-            )
+    if intent in {"faq", "estimate"} and refs == ["BAL-02"] and not has("rominq|xaric"):
+        if cost := d.balance_query_cost(s):
+            return cost
     if intent == "my_packs" and not codes and has("qalib|qalig|istifade|paketim|aktiv"):
         return d.active_packs(account)
     if (
@@ -524,6 +528,10 @@ def answer_sources(d, refs, previous, state, result, s, uncertain):
         has(r"gunluk|350 mb|stop ?(?:350|100)|1.5 gb")
         or any(k in previous for k in ("NET-12", "NET-13", "NET-14", "NET-15"))
     ):
+        # MINUS keeps unused data, whereas STOP deletes it immediately.
+        # Keep an already resolved daily operation even if the prior topic differs.
+        if "NET-14" in codes or "NET-15" in codes:
+            return result
         if has("dayan|legv|saxla|stop|sil|qalig|yaz|sms|trafik|yenilen"):
             selection = [first]
             if first == "NET-14" and has("ne vaxt|sabah|nece saat|muddet"):
