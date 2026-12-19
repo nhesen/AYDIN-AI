@@ -120,6 +120,10 @@ def process(turn):
             result = respond(turn, account, state)
         if trace and transport.PRACTICE:
             result["ai_status"] = trace["status"]
+            if "elapsed_ms" in trace:
+                result["ai_ms"] = trace["elapsed_ms"]
+            if trace.get("tier"):
+                result["ai_tier"] = trace["tier"]
         if result.get("kind") == "support" and "HP-07" in result["source_ids"]:
             # The response may be missing after an accepted charge. The UI must
             # not label the snapshot taken before the POST as current.
@@ -166,6 +170,7 @@ if transport.PRACTICE:
             "tariffs": TARIFFS,
             "sources": refs,
             "provider": KB.ai.provider,
+            **({"ai_model": KB.ai.model, "ai_mode": KB.ai.tier} if KB.ai.provider == "openai" else {}),
         }
 
     def practice_turn(payload):

@@ -167,8 +167,8 @@ function scenarios(){
  return `<button class="choice ${current.fixture===f?'active':''}" aria-pressed="${current.fixture===f}" data-fix="${esc(f)}"><span>${esc(name)}</span>${current.fixture===f?icon('check'):''}</button>`}).join('')}</div>`)
 }
 function demo(){draw('HackProp demosu',`<div class="about"><img src="${avatarURL}" alt=""><h3>AYDIN AI · Ayla</h3><p>Azercell abunəçiləri üçün virtual köməkçi konsepti</p></div>
- ${HP.provider==='openai'?`<h3 class="group">OpenAI · GPT-5.4 mini</h3>
- <p>Bir neçə mənbə uyğun gələndə OpenAI mövzuya ən yaxın bölməni seçir. Nümunəni ayrıca söhbətdə sınayın. Sorğu API balansından ödəniş tələb edə bilər.</p>
+ ${HP.provider==='openai'?`<h3 class="group">${esc(HP.ai_model)} · ${HP.ai_mode==='ultrafast'?'Ultrafast':'Fast'}</h3>
+ <p>Bir neçə mənbə uyğun gələndə OpenAI mövzuya ən yaxın bölməni seçir. Nümunəni ayrıca söhbətdə sınayın. İlk sorğu API balansından ödəniş tələb edə bilər. Eyni mənbə seçimi beş dəqiqə yadda saxlanır.</p>
  <div class="stack">${button('tryOpenAI','DigiMax sualını sına','chat','primary')}</div>`:''}
  <p>Ayla HackProp hesab xidmətindən və bilik bazasından istifadə edir. Paketlər bölməsində büdcəni dəyişib alışdan sonra nə qədər vəsait qalacağını görə bilərsiniz.</p>
  <p>Kart və təsdiq kodlarını paylaşmayın. Paket alışı və ödəniş simulyasiyadır.</p>
@@ -271,8 +271,13 @@ function replyHTML(m,latest){
   if(r.kind==='balance')content+=accountPanel(m.account);
  }
  if(r.ai_status){
-  const label={selected:'Mənbəni OpenAI seçdi',unclear:'OpenAI dəqiqləşdirmə istəyir',key:'OpenAI açarını yoxlayın',limit:'OpenAI limitini və API balansını yoxlayın',access:'Modelə giriş icazəsini yoxlayın',invalid:'Modeldən uyğun cavab alınmadı',unavailable:'OpenAI hazırda əlçatan deyil'}[r.ai_status];
-  if(typeof label==='string')content+=`<small class="ai-feedback">${label}</small>`;
+  const label={selected:'Mənbəni OpenAI seçdi',cached:'Mənbə əvvəlki OpenAI seçimindən götürüldü',slow:'OpenAI cavabı gecikdi',unclear:'OpenAI dəqiqləşdirmə istəyir',key:'OpenAI açarını yoxlayın',limit:'OpenAI limitini və API balansını yoxlayın',access:'Modelə giriş icazəsini yoxlayın',invalid:'Modeldən uyğun cavab alınmadı',unavailable:'OpenAI hazırda əlçatan deyil'}[r.ai_status];
+  if(typeof label==='string'){
+   const tier={ultrafast:'Ultrafast',fast:'Fast',priority:'Priority',default:'Standard',standard:'Standard'}[r.ai_tier];
+   const time=Number.isSafeInteger(r.ai_ms)&&r.ai_ms>=0&&r.ai_status!=='cached'?r.ai_ms+' ms':'';
+   const info=[label,typeof tier==='string'?tier:'',time].filter(Boolean).join(' · ');
+   content+=`<small class="ai-feedback">${esc(info)}</small>`;
+  }
  }
  if(r.summary)content+=`<div class="summary"><strong>Operator üçün xülasə</strong><p>${esc(r.summary)}</p>${button('copy-'+m.n,'Kopyala','copy')}</div>`;
  return `<div class="pair"><div class="user">${esc(m.user)}</div><div class="answer"><img src="${avatarURL}" alt="Ayla"><div class="response">${content}${refs(r.source_ids)}${latest?(current.stale?refreshPanel():chips(r.suggestions)):''}</div></div></div>`

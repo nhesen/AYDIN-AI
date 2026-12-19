@@ -199,9 +199,17 @@ class LauncherTests(unittest.TestCase):
         model = script("MODEL.cmd")
         self.assertIn('set "AYDIN_PROVIDER=qwen"', model)
         self.assertLess(model.index('set "OPENAI_API_KEY="'), model.index("ollama list >nul"))
-        cloud = script("OPENAI.cmd")
-        self.assertIn('set "AYDIN_PROVIDER=openai"', cloud)
-        self.assertIn('call "%~dp0BASLA.cmd" --openai %*', cloud)
+
+    def test_windows_openai_modes(self):
+        for name, mode in (("OPENAI.cmd", "fast"), ("ULTRAFAST.cmd", "ultrafast")):
+            with self.subTest(script=name):
+                script = (run.ROOT / name).read_text(encoding="ascii")
+                self.assertNotIn("OPENAI_API_KEY", script)
+                lines = script.splitlines()
+                self.assertTrue(lines[1].startswith("setlocal "))
+                self.assertEqual(lines[2], 'set "AYDIN_PROVIDER=openai"')
+                self.assertEqual(lines[3], f'set "AYDIN_OPENAI_MODE={mode}"')
+                self.assertEqual(lines[4:], ['call "%~dp0BASLA.cmd" --openai %*', "exit /b %errorlevel%"])
 
 
 class SocketTests(unittest.TestCase):
