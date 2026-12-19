@@ -28,12 +28,15 @@ function render(force) {
     ['Açıq nasazlıqlar',groups.filter(g=>g.status==='open').length],['Növbədə',data.tickets.length]];
   el('stats').innerHTML = stats.map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('');
   const labels = {normal:'Adi',rising:'Artım',high:'Yüksək sıxlıq',open:'Təsdiqlənib',resolved:'Həll edilib'};
-  el('groups').innerHTML = groups.map(g=>{
+  el('groups').innerHTML = data.categories.map(c=>
+    '<h3 class="category">'+esc(c.name)+' · '+c.count+' söhbət'+
+    (c.level==='normal'?'':' <span class="pill '+c.level+'">'+labels[c.level]+'</span>')+'</h3>'+
+    groups.filter(g=>g.parent===c.name).map(g=>{
     const status = g.status==='watch'?g.level:g.status;
-    return '<article class="record"><div><small>'+esc(g.parent)+'</small><b>'+esc(g.name)+'</b><p>'+esc(g.guide)+'</p></div><b>'+g.count+'</b>'+
+    return '<article class="record"><div><b>'+esc(g.name)+'</b><p>'+esc(g.guide)+'</p></div><b>'+g.count+'</b>'+
       '<span class="pill '+status+'">'+labels[status]+'</span><button data-code="'+g.code+'" '+(!g.count&&g.status!=='open'?'disabled':'')+'>'+
       (g.status==='open'?'Həll edildi':'Nasazlığı təsdiqlə')+'</button></article>';
-  }).join('');
+  }).join('')).join('');
   el('tickets').innerHTML = data.tickets.map(t=>'<article class="ticket"><small>'+clock(t.at)+'</small><p>'+esc(t.text)+
     '</p><button data-close="'+t.ticket+'">İşləndi</button></article>').join('') || '<p>Növbədə müraciət yoxdur.</p>';
   if (!el('tariff').options.length || force) {

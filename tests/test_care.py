@@ -46,6 +46,7 @@ class CareTests(unittest.TestCase):
             ("telefonu isletmirem internetim azalir", "avtomatik yenilənmə"),
             ("hotspot işlədirəm internetim tez bitir", "Hotspot"),
             ("internet paketimin müddəti bitibmi", "Müddəti bitən"),
+            ("İnternet paketimin vaxtı bitib?", "Müddəti bitən"),
         ]
         for i, (question, expected) in enumerate(examples):
             with self.subTest(question=question):
@@ -95,6 +96,10 @@ class CareTests(unittest.TestCase):
         self.assertEqual((groups["transfer"]["count"], groups["transfer"]["level"]), (3, "rising"))
         self.assertEqual(groups["topup"]["count"], 1)
         self.assertEqual(groups["transfer"]["parent"], groups["topup"]["parent"])
+        self.ask("kartdan pul ata bilmirəm", "0")
+        payments = next(c for c in operations.overview(self.db)["categories"] if c["name"] == "Ödənişlər")
+        self.assertEqual(payments["count"], 4)
+        self.assertEqual(self.view()["topup"]["count"], 2)
         with patch.object(operations.time, "time", return_value=operations.time.time() + 901):
             self.assertEqual(self.view()["transfer"]["count"], 0)
 
@@ -189,14 +194,15 @@ class CareTests(unittest.TestCase):
 
     def test_container_login_and_private_data(self):
         from fastapi import FastAPI, HTTPException
-        config = dict(os.environ, NEBZ_ADMIN_AUTO="1")
+        config = dict(os.environ)
         config.pop("NEBZ_ADMIN_TOKEN", None)
         with patch.dict(os.environ, config, clear=True):
             app = FastAPI()
             operations.install(app, self.db)
-            filename = Path(config["AYDIN_STATE_DIR"]) / "nebz-operator.key"
-            token = filename.read_text().strip()
-            self.assertEqual(len(token), 64)
+            self.assertNotIn("/admin", {r.path for r in app.routes})
+            token = "x" * 64
+            os.environ["NEBZ_ADMIN_TOKEN"] = token
+            operations.install(app, self.db)
             self.assertIn("/admin", {r.path for r in app.routes})
             with self.assertRaises(HTTPException):
                 operations.authorize("Bearer incorrect")

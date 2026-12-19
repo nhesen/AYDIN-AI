@@ -94,7 +94,8 @@ def identify(s, intent=""):
         return "transfer"
     if trouble and intent in {"transfer", "topup"} and has(r"pul|vesait|kart|odenis|balans"):
         return intent
-    if has(r"\bsms\w* (?:gelmir|catmir|almiram|qebul ede bilmir|gecikir)") and not has(r"2525|1001|1111|kod|aktivles|yukle|kart"):
+    if (has(r"\bsms\w* (?:gelmir|catmir|almiram|qebul ede bilmir|gecikir)")
+            or intent == "sms" and trouble and has(r"\bsms|mesaj")) and not has(r"2525|1001|1111|kod|aktivles|yukle|kart"):
         return "sms"
     if any(app.lower() in s for app in APPS) and (has(r"pulsuz|limitsiz|niye.*(?:ged|azal|cix|yey|mb|gb)") or
             intent == "social" and has("trafik|serf|azal|limit")) and not has(r"digimax|premium|supersen|kinon|yandex|tehsil|muqayise"):
@@ -106,6 +107,8 @@ def identify(s, intent=""):
         or intent == "connection" and has(r"yox|var amma|problem|alinm|yavas|cetinlik|bilmir")
     ) and not has(r"qosulma kod|aktivlesdir|paket ala|tarif ala|kocur"):
         return "connection"
+    if has(r"(?:paket|internet)\w* (?:muddeti|vaxti) (?:bitib|bitdi|kecib|qurtarib)(?:mi)?$"):
+        return "usage"
     if has(r"\b(?:gb|mb|internet\w*|trafik\w*|paket\w*|meqabayt\w*)\b") and (
         has(r"tez (?:bit|qurt|tuken)|bir gune (?:bit|qurt)|dunen.*(?:bit|tuken|qurt)|(?:telefon|istifade|isletmi|oz ozune|hec ne).*(?:azal|gedir|bit|yey)|(?:internet|trafik|mb|gb)\w* (?:oz ozune |niye |tez )?(?:azalir|yeyilir|tukenir|qurtarir|serf olunur)|niye.*(?:bitdi|gedir|azal)|hara (?:gedir|getdi)|cox (?:serf|yey)|muddeti bitibmi")
         or intent == "usage" and has(r"azal|tuken|yey|serf|bitdi|qurtar|gedib|gedir|getdi")
@@ -215,6 +218,7 @@ def respond(s, state, a, decision):
         result = diagnose(code, s, a)
     if not result.get("summary"):
         result["suggestions"] = ["Problem davam edir", HELP]
-    if new_case and code != "social" and not (code == "connection" and a["line_status"] != "active"):
+    if (new_case and code != "social" and not (code == "connection" and a["line_status"] != "active")
+            and not (code == "usage" and re.search(r"(?:muddeti|vaxti) (?:bit|kec|qurtar)", s))):
         result["_report"] = code
     return dict(result, _care=True)

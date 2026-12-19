@@ -4,7 +4,6 @@ from __future__ import annotations
 import os
 import secrets
 import time
-import tempfile
 from pathlib import Path
 from typing import Literal
 
@@ -141,29 +140,26 @@ class Close(BaseModel):
 def overview(db):
     now = time.time()
     groups = []
+    visitors = {}
     for code in CODES:
         row = db.snapshot("incidents", code)
         parent, name, _ = care.GROUPS[code]
+        visitors.setdefault(parent, set()).update(
+            sid for sid, stamp in row.get("visits", {}).items() if stamp > now - WINDOW
+        )
         n = count(row, now)
         groups.append(dict(code=code, parent=parent, name=name, count=n, status=row.get("status", "watch"),
                            level="high" if n >= 10 else "rising" if n >= 3 else "normal",
                            revision=row.get("revision", 0), guide=GUIDE[code]))
     tickets = [dict(ticket=k, **v) for k, v in db.snapshot("staff", "queue").get("entries", {}).items()
                if v["at"] > now - 21600]
-    return dict(groups=groups, tickets=tickets[::-1], tariffs=tariffs.overview(db), at=now)
+    categories = [{"name": name, "count": len(ids),
+                   "level": "high" if len(ids) >= 10 else "rising" if len(ids) >= 3 else "normal"}
+                  for name, ids in visitors.items()]
+    return dict(groups=groups, categories=categories, tickets=tickets[::-1], tariffs=tariffs.overview(db), at=now)
 
 
 def install(app, db):
-    # Single-worker event image. Only the operator with container shell access
-    # can read the ephemeral key. A configured persistent secret wins.
-    if os.getenv("NEBZ_ADMIN_AUTO") == "1" and "NEBZ_ADMIN_TOKEN" not in os.environ:
-        directory = Path(os.getenv("AYDIN_STATE_DIR", ".runtime"))
-        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        token = secrets.token_hex(32)
-        with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as temp:
-            temp.write(token + "\n")
-        os.replace(temp.name, directory / "nebz-operator.key")
-        os.environ["NEBZ_ADMIN_TOKEN"] = token
     if not enabled():
         return
 

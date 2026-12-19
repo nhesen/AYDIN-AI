@@ -427,8 +427,12 @@
       const {notices} = await api('alerts', {session});
       if (ticket?.session !== session || busy || node !== $('#service-alerts') || !Array.isArray(notices)) return;
       const text = displayText(notices.join('\n'));
-      if (text !== node.textContent) node.textContent = text;
+      if (text === node.textContent) return;
+      const thread = $('#thread');
+      const readingLatest = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 10;
+      node.textContent = text;
       node.hidden = !text;
+      if (readingLatest) thread.scrollTop = thread.scrollHeight;
     } catch {
       // A notice is advisory. Never retry a message or invalidate the session.
     } finally { checkingAlerts = false; }
