@@ -60,8 +60,8 @@ def service_help(s: str, tariff: str, refs: list[str], kb: Knowledge, matched: l
         coverage = has(r"fayl|pdf|sened|video|brauzer|yazisma|sesli|suret|meqabit|mbit")
         terms = has(r"hecm|nece gi|nece gb|neceye|qiymet|haqqi|nece manat|nece gun")
         if coverage or terms:
-            daily = has(r"gunluk|gunluy|24 saat")
-            monthly = has(r"ayliq|aylig|30 gun")
+            daily = has(r"gunluk|gunluy|24 saat|\b(?:bir|1) gun\b")
+            monthly = has(r"ayliq|aylig|30 gun|\b(?:bir|1) ay\b")
             plans = [k for k, active in (("NET-20", daily), ("NET-21", monthly)) if active]
             if not plans and terms:
                 plans = [k for k in matched if k in {"NET-20", "NET-21"}]

@@ -5,6 +5,19 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 
+
+def offers_code(s: str) -> bool:
+    """A customer offering to disclose a code needs local guidance first."""
+    return bool(
+        re.search(r"\b(?:kod\w*|reqemler\w*|pin\w*|sifre\w*)\b", s)
+        and re.search(
+            r"\b(?:sene|size|burada|bura|cata|seninle|sizinle)\b.{0,30}"
+            r"\b(?:gonder|deyim|yazim|paylas|bildirim|oturum|verim)",
+            s,
+        )
+    )
+
+
 # Numeric limits are always stored as integer qəpik. Unit-bound parsing avoids
 # interpreting e.g. 'maksimum 6 GB' or 'ən çox 7 gün' as an amount in AZN.
 _MONEY = re.compile(

@@ -297,7 +297,9 @@ def _games(s, refs, kb):
                 contact = contact.replace("Hər gün", "Hər gün, o cümlədən bazar günü")
             lead = "Buradan abunəliyi ləğv edə bilmirəm. BG Mobile."
             return _answer(kb, ["VAS-02", "HP-01"], f"{lead} {contact}", details=False)
-        if all_services and has("bagla|dayandir|legv|oyun"):
+        if all_services and has("bagla|dayandir|legv|oyun|sil") and not has("infocell|alpina|ivr radio"):
+            if has("tetbiq|app|proqram"):
+                return kb.render(["VAS-01", "VAS-02"])
             return _answer(kb, ["VAS-02"], "Bu SMS yalnız BG Mobile xidmətlərinin hamısını dayandırır.")
 
 

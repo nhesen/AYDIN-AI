@@ -9,7 +9,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from functools import lru_cache
 
 from . import openai_api as api
-from .constraints import consent, qualified_consent
+from .constraints import consent, offers_code, qualified_consent
 from .knowledge import normalize
 
 # Only closed, public vocabulary can pass through this boundary. In particular,
@@ -116,7 +116,7 @@ def project(raw, kb):
 
 def question(kb, raw, state):
     s = normalize(raw)
-    if consent(s, raw) or (
+    if offers_code(s) or consent(s, raw) or (
         state.get("pending") and qualified_consent(s, raw, state["pending"]) is not None
     ):
         return None
@@ -508,6 +508,12 @@ def answer_sources(d, refs, previous, state, result, s, uncertain):
         return re.search(pattern, s) is not None
 
     if first.startswith("VAS-") and first in previous and has("bagla|sil|dayandir|legv"):
+        # An earlier individual subscription cannot narrow an explicit
+        # provider-wide cancellation, even when both share a brand name.
+        if has(r"\b(?:hamisi|butun|her biri|hamsini|birden)") and any(
+            code.startswith("VAS-") and code != first for code in codes
+        ):
+            return result
         return d.say(
             "Buradan xidməti bağlaya bilmirəm. " + d.DOC["VAS-01"]["text"] + " " + d.DOC[first]["text"],
             "HP-01",

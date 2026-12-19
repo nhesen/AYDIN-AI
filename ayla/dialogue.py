@@ -12,6 +12,7 @@ from .comparison import compare
 from .constraints import (
     consent,
     limits,
+    offers_code,
     payment_amount,
     qualified_consent,
     wallet_permission,
@@ -497,6 +498,21 @@ def _respond(turn, a, state, decision):
     if prior and sizes and sizes[-1] != prior["gb"] and has(r"^yox\b") and has(_ORDER):
         correction = True
     forbidden = FORBIDDEN
+    if offers_code(s):
+        warning = "Kodu və kartın rəqəmlərini çata göndərməyin. Onları yalnız öz cihazınızda daxil edin."
+        if has("kart") and has(r"islenib|istifade olun|seriya|yuklenib|yuklemis"):
+            return say(warning + " " + DOC["BAL-05"]["text"], "BAL-05", "HP-08")
+        if (
+            has(r"kart|13 reqem")
+            and has(r"yukle|artir|kontur")
+            and has(r"simsim|fakturasiz|danisiq kart|odeme kart")
+            and not has(r"bank|cvv|otp|pin|basqa|ozge")
+        ):
+            codes = ["PAY-04"]
+            if has("xaric|rominq"):
+                codes.append("PAY-05")
+            return say(warning + " " + evidence(*codes)["reply"], "HP-03", *codes)
+        return say(warning, "HP-03")
     if has(forbidden):
         text = "Başqa şəxsin məlumatını və məxfi açarları açıqlaya, icazəsiz əməliyyat apara bilmərəm."
         if has(r"\b(?:otp|cvv|pin)\b|tesdiq kod"):
@@ -609,6 +625,18 @@ def _respond(turn, a, state, decision):
 
     # Prevent accidental profile loss and never solicit a recharge credential.
     last_refs = state.get("references", [])
+    if (
+        "HP-07" in last_refs
+        and has(r"sorusmadan|icaze almadan|razili[gq]\w* olmadan|tesdiq almadan")
+        and has(r"pul|manat|azn|tutul|cixil|balans|odenis|yenilen")
+    ):
+        return say(
+            "Əvvəlki razılıqla pulqabınızdan yenidən pul tutulmur. "
+            + DOC["HP-05"]["text"]
+            + " Bu mesaj üzrə ödəniş edilmədi.",
+            "HP-05",
+            "HP-06",
+        )
     if (
         a.get("line_status") == "outgoing_blocked"
         and has(r"xett\w* status|zeng (?:ele?ye|eliye|ede|vura) bilmir|cixis bagli")
@@ -1034,7 +1062,10 @@ def _respond(turn, a, state, decision):
         preference = decision.get("preference")
         if preference == "min_price" and has("ucuz|qenaet|serfeli|az pul"):
             return pack_advice(turn, a, state, s + " en ucuz", [], days, cap, False, False, True)
-        if preference == "max_data" and has("boyuk|cox|hecm|maksimum"):
+        if preference == "max_data" and has(
+            r"\b(?:(?:en|daha) (?:boyuk|cox|iri|hecmli)|maksimum|maksimal|"
+            r"cox (?:internet|giqa|gb)|boyuk (?:internet )?paket)\b"
+        ):
             return pack_advice(turn, a, state, s + " en boyuk", [], days, cap, False, False, True)
     if result := shopping(s, a, state, sizes, days, cap, turn, decision, prior):
         return result
