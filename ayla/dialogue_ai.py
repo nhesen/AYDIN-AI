@@ -206,6 +206,9 @@ def validate(value, kb):
 
 def plan(kb, data, trace):
     """Bound wall time including TLS and DNS. Never retry within a turn."""
+    if trace:
+        return None
+    trace["status"] = "fallback"
     start = time.monotonic()
     ai = kb.ai
     with ai._lock:
@@ -227,9 +230,11 @@ def plan(kb, data, trace):
         work.cancel()
         value, status, used = None, "slow", None
     now = time.monotonic()
-    if value is None:
+    # A slow request already holds its slot until the worker exits. Do not
+    # suppress unrelated turns while the other slot is available.
+    if value is None and status != "slow":
         with ai._lock:
-            ai._retry_after = now + (2 if status in ("slow", "unavailable") else 15)
+            ai._retry_after = max(ai._retry_after, now + (2 if status == "unavailable" else 15))
     trace.update(
         status="planned" if value else status, tier=used, elapsed_ms=round((now - start) * 1000)
     )
@@ -244,9 +249,9 @@ def respond(turn, account, state, trace):
     raw = turn["message"]
     bearer = turn.get("account_token")
     data = None if bearer and bearer in raw else question(d.KB, raw, state)
-    # Close the legacy reranker even on a local-only turn. No second API call.
-    trace["status"] = "fallback"
     decision = plan(d.KB, data, trace) if data else None
+    # Close the legacy reranker even on a local-only turn. No second API call.
+    trace.setdefault("status", "fallback")
     previous = state.get("references", [])
     result = d.respond(turn, account, state)
     if decision:

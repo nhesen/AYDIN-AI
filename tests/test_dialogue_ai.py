@@ -171,14 +171,38 @@ class DialoguePlannerTests(unittest.TestCase):
         self.assertFalse(dialogue_ai.followups(plan, dialogue.say("Tarif", "DM-01"), "x"))
         self.assertFalse(dialogue_ai.followups(plan, dialogue.say("Paket", "YAN-02", kind="quote"), "x"))
 
-    def test_slow_transport_falls_back_without_second_attempt(self):
-        self.conn.getresponse.side_effect = TimeoutError()
+    def test_timeout_falls_back_once_and_allows_next_turn(self):
+        self.conn.getresponse.side_effect = [TimeoutError(), self.response]
         result = self.ask("DigiMax tarifini yeniləmək istəyirəm")
         self.assertTrue(result["reply"])
         self.assertEqual(self.trace["status"], "slow")
-        self.ask("Balansımı göstər")
-        self.assertEqual(self.trace["status"], "unavailable")
+        self.assertIsNone(dialogue_ai.plan(self.kb, {"now": "tarif", "previous": []}, self.trace))
+        self.assertEqual(self.trace["status"], "slow")
         self.conn.request.assert_called_once()
+        self.ask("Balansımı göstər")
+        self.assertIn(self.trace["status"], ("planned", "applied"))
+        self.assertEqual(self.conn.request.call_count, 2)
+
+    def test_provider_errors_still_apply_backoff(self):
+        with patch.object(dialogue_ai, "time") as clock:
+            now = 100
+            for code, status, seconds in [(503, "unavailable", 2), (401, "key", 15), (429, "limit", 15)]:
+                with self.subTest(code=code):
+                    self.conn.request.reset_mock()
+                    self.response.status = code
+                    clock.monotonic.return_value = now
+                    self.ask("Balansımı göstər")
+                    self.assertEqual(self.trace["status"], status)
+                    self.response.status = 200
+                    now += seconds
+                    clock.monotonic.return_value = now - 0.01
+                    self.ask("Balansımı göstər")
+                    self.assertEqual(self.trace["status"], "unavailable")
+                    self.conn.request.assert_called_once()
+                    clock.monotonic.return_value = now
+                    self.ask("Balansımı göstər")
+                    self.assertIn(self.trace["status"], ("planned", "applied"))
+                    self.assertEqual(self.conn.request.call_count, 2)
 
     def test_late_response_cannot_change_the_quote(self):
         release = threading.Event()
@@ -194,6 +218,10 @@ class DialoguePlannerTests(unittest.TestCase):
                 self.ask("3 GB əlavə internet al")
             self.assertEqual(self.trace["status"], "slow")
             self.assertEqual(self.state["pending"]["id"], "NET-01")
+            self.conn.getresponse.side_effect = None
+            self.ask("Balansımı göstər")
+            self.assertIn(self.trace["status"], ("planned", "applied"))
+            self.assertEqual(self.conn.request.call_count, 2)
         finally:
             release.set()
         self.confirm.assert_not_called()
