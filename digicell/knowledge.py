@@ -24,6 +24,7 @@ def normalize(text: str) -> str:
     text = re.sub(r"\be[- ]+sim", "esim", text)
     text = re.sub(r"\bdigi[- ]+max", "digimax", text)
     text = re.sub(r"\byeddi (?=gun)", "7 ", text)
+    text = re.sub(r"\b(?:iyirmi sekkiz) (?=gun)", "28 ", text)
     # Unit suffixes and short number words are common in spoken package requests.
     words = {"bir": "1", "iki": "2", "uc": "3", "dord": "4", "bes": "5", "alti": "6"}
     text = re.sub(r"\b(bir|iki|uc|dord|bes|alti) (?=gi[qg](?:a|\b)|gb\b)", lambda m: words[m[1]] + " ", text)

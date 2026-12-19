@@ -555,7 +555,8 @@ def respond(turn, a, state, decision=None, *, shield_checked=False):
         state["last_pack"] = state["choice"]
     advised = result.pop("_advice", False)
     if advised or advice_active and re.search(
-        r"budce|limit|pulqabi.*(?:toxunma|istifade|saxla|qalsin)|balans.*(?:qalsin|saxla)",
+        r"budce|limit|pulqabi.*(?:toxunma|istifade|saxla|qalsin)|balans|"
+        r"aktiv paketlerim|cari tarif|tarifim|hansi tarifde",
         normalize_order(turn["message"]),
     ):
         state["advice_active"] = True
@@ -633,6 +634,9 @@ def _respond(turn, a, state, decision):
         r"(?:mobil |esas )?balans\w* (?:bes (?:etse|ederse)|yetse|yetirse|kifayet (?:etse|ederse)|catsa|catarsa)"
     )
     is_offer_context = bool(prior or state.get("topic") == "pack")
+    personal_advice = recommendations.requested(
+        s, (decision or {}).get("intent"), advice_waiting or state.get("advice_active", False)
+    )
     purchase_topic = bool(sizes or has(r"paket|internet|\bgb\b|budce|trafik"))
     refusal = has(
         r"\b(?:xeyr|yox|imtina|alma|almayin|tesdiq etmirem|raz[i] deyil\w*|istemirem|"
@@ -1072,14 +1076,14 @@ def _respond(turn, a, state, decision):
             purchase_topic = True
     if not (prior and (consent(s, raw) or qualified_consent(s, raw, prior) is not None)):
         plan = {**(decision or {}), "_fibre": state.get("fibre"), "_catalogue": state.get("catalogue")}
-        if not selected and (
+        if not selected and not personal_advice and (
             details := resolve_service(s, a, last_refs, plan, KB)
             or resolve_catalogue(s, a, last_refs, plan, KB)
         ):
             return details
-    if a and not selected and (answer := read_status(s, a, last_refs, KB)):
+    if a and not selected and not personal_advice and (answer := read_status(s, a, last_refs, KB)):
         return answer
-    if not accepted and (account_result := account_help(s, a, last_refs, DOC)):
+    if not accepted and not personal_advice and (account_result := account_help(s, a, last_refs, DOC)):
         return account_result
     if rejected and has("balans|hesab|pulqabi|pul") and has("azal|tutul|cixib|silin|deyis|qalib"):
         same = rejected == [a["mobile_q"], a["wallet_q"]]
@@ -1371,6 +1375,8 @@ def _respond(turn, a, state, decision):
     if has(r"daha ucuz|ucuzunu") and not has(_ORDER) and state.get("last_pack") in BY_ID:
         return revised_advice(s, a, state, days, BY_ID[state["last_pack"]])
 
+    if detail := recommendations.detail(s, state):
+        return detail
     if advice := recommendations.advise(s, state, a, decision, advice_waiting, days, cap):
         return dict(advice, _care=True, _advice=True)
 
@@ -2149,10 +2155,22 @@ def complete_service_reply(raw, account, previous_refs, result):
                 if channel in DOC and channel not in codes:
                     extra.append(DOC[channel]["text"])
                     ids.append(channel)
-    if result.get("_care") and re.search(r"(?:balans|pulqabi)\w*.*(?:ne qeder|nece manat|goster)", s) and not re.search(
-        r"qalsin|saxla|limit|budce|kocur|artir", s
+    if result.get("_care") and re.search(
+        r"(?:balans|pulqabi)\w*(?: da)? (?:ne qeder|nece manat|goster|de\b)|"
+        r"(?:balans|pulqabi)\w*(?: (?:ve|da|mobil|cari|aktiv|elave|tarifim\w*|paketlerim\w*|balansim\w*))* goster", s
     ):
         extra.append(f"Mobil balansınız {money(account['mobile_q'])}, pulqabınız {money(account['wallet_q'])}.")
+    if result.get("_care") and re.search(r"(?:cari |hazirki )?tarifim(?:i)?\b|hansi tarifde", s):
+        tariff = account["tariff"]
+        if tariff in TARIFFS and tariff not in codes:
+            extra.append(f"Cari tarifiniz {TARIFFS[tariff]}-dır.")
+            ids.append(tariff)
+    if result.get("_care") and re.search(
+        r"aktiv (?:elave )?paket(?:ler)?im|paketlerimi.*goster", s
+    ):
+        status = active_packs(account)
+        extra.append(status["reply"])
+        ids.extend(status["source_ids"])
     # A troubleshooting message can also ask a product's price. Resolve only an
     # unambiguous named public product, never submit or infer a purchase.
     if result.get("_care") and re.search(r"qiymet|nece manat|ne qederdir|neceye", s):

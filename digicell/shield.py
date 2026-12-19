@@ -29,7 +29,7 @@ REASONS = {
 RISK_NAMES = {"high": "Yüksək risk", "suspicious": "Şübhəli", "unclear": "Məlumat kifayət deyil"}
 PATTERNS = {
     "identity": r"(?:operator|bank|destek|azercell|polis).{0,24}(?:emekdas|xidmet|danis|zeng|deyir)|(?:emekdas|destekci).{0,18}(?:oldu|deyir)",
-    "secret": r"(?:otp|pin|cvv|parol|sifre|kod\w*|kart melumat\w*|gelen reqem\w*).{0,55}(?:gonder|deyin|soyle|paylas|istey|teleb|oxu|yaz)|(?:gonder|deyin|soyle|paylas|istey|teleb|oxu|yaz).{0,40}(?:otp|pin|cvv|parol|sifre|kod|kart melumat)",
+    "secret": r"(?:otp|pin|cvv|parol|sifre|kod\w*|kart melumat\w*|gelen reqem\w*).{0,55}(?:gonder|deyin|soyle|paylas|istey|teleb|oxu|yaz|sorus(?:ur|du)(?:lar)?\b)|(?:gonder|deyin|soyle|paylas|istey|teleb|oxu|yaz|sorus(?:ur|du)(?:lar)?\b).{0,40}(?:otp|pin|cvv|parol|sifre|kod|kart melumat)",
     "urgency": r"tecili|derhal|indi et|telesdir|son sans|(?:hesab|nomre|kart).{0,25}(?:baglanacaq|bloklanacaq|baglayac|baglana)|vaxtin.{0,12}(?:az|bit)",
     "secrecy": r"hec kime (?:deme|danisma)|gizli saxla|aramizda qalsin|xeberdarli.{0,20}(?:sayma|nezere alma)|hec kes bilmesin",
     "prize": r"hediyye|mukafat|udus|qazanmis|qazandiniz|lotereya",
