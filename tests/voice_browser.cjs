@@ -1,0 +1,64 @@
+'use strict';
+// Run against an offline local practice server. Microphone audio is generated
+// in-browser, and every transcription request is intercepted before the server.
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {assertUnpaid}=require('./ui_recovery.cjs');
+const origin='http://127.0.0.1:'+Number(process.env.UI_PORT||8080);
+(async()=>{
+  assertUnpaid(await (await fetch(origin+'/health')).json());
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_BIN||undefined});
+  try {
+    const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+    await ctx.addInitScript(()=>{
+      navigator.mediaDevices.getUserMedia=async()=>{
+        const source=new AudioContext();
+        const oscillator=source.createOscillator(), destination=source.createMediaStreamDestination();
+        oscillator.connect(destination);oscillator.start();await source.resume();
+        window.generatedVoice=destination.stream;
+        window.voiceAudioContext=source;
+        return destination.stream;
+      };
+    });
+    let calls=0, messages=0;
+    await ctx.route('**/ui/transcribe',async route=>{
+      calls++;
+      const body=route.request().postDataJSON(),wav=Buffer.from(body.audio,'base64');
+      assert.deepEqual(Object.keys(body).sort(),['audio','client_id','session']);
+      assert.equal(wav.toString('ascii',0,4),'RIFF');
+      assert.equal(wav.readUInt32LE(24),16000);
+      assert.equal(wav.readUInt16LE(22),1);
+      assert.equal(wav.readUInt16LE(34),16);
+      assert.ok(wav.length>9644 && wav.length<=1920044);
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:'Bəli, təsdiq edirəm.'})});
+    });
+    const page=await ctx.newPage();
+    page.on('request',req=>{if(req.url().endsWith('/ui/message'))messages++;});
+    await page.goto(origin+'/static/index.html');
+    await page.locator('#home').waitFor();
+    await page.getByRole('button',{name:'Danış',exact:true}).click();
+    await page.getByRole('button',{name:'Səs yaz',exact:true}).click();
+    await page.getByText('Yazılır · 1 saniyə',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Yazını bitir',exact:true}).click();
+    await page.getByRole('button',{name:'Mətnə çevir',exact:true}).waitFor();
+    assert.equal(calls,0);
+    assert.equal(await page.evaluate(()=>window.generatedVoice.getTracks().every(t=>t.readyState==='ended')),true);
+    await page.getByRole('button',{name:'Mətnə çevir',exact:true}).click();
+    await page.locator('#voice-review').waitFor();
+    assert.equal(calls,1);
+    assert.equal(messages,0);
+    assert.equal(await page.locator('#input').inputValue(),'');
+    // User correction must be retained verbatim; neither transcript confirms.
+    await page.locator('#voice-text').fill('Xeyr, paketi alma. Balansımda 3 manat saxla.');
+    await page.getByRole('button',{name:'Çata əlavə et',exact:true}).click();
+    assert.equal(await page.locator('#input').inputValue(),'Xeyr, paketi alma. Balansımda 3 manat saxla.');
+    assert.equal(messages,0);
+    const persisted=await page.evaluate(()=>JSON.stringify({...sessionStorage,...localStorage}));
+    assert.ok(!persisted.includes('paketi alma'));
+    assert.ok(!persisted.includes('təsdiq edirəm'));
+    await page.evaluate(()=>window.voiceAudioContext.close());
+    await ctx.close();
+    console.log('Voice recording, track cleanup, WAV upload, explicit transcription, corrected draft and no payment: passed');
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
+

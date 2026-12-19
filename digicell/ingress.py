@@ -78,6 +78,7 @@ class IngressMiddleware:
         max_active: int = 128,
         duplicate_timeout: float = 6.0,
         image_max_bytes: int | None = None,
+        audio_max_bytes: int | None = None,
     ):
         if (
             type(max_active) is not int
@@ -97,6 +98,7 @@ class IngressMiddleware:
         self.max_bytes = max_bytes
         self.body_timeout = body_timeout
         self.image_max_bytes = image_max_bytes
+        self.audio_max_bytes = audio_max_bytes
         self._image_slots = threading.BoundedSemaphore(2)
 
     async def _read(self, receive: Receive, declared: int | None, limit=None) -> bytes | None:
@@ -130,13 +132,14 @@ class IngressMiddleware:
         if not self._slots.acquire(blocking=False):
             await self._reject(scope, receive, send, 503)
             return
-        image = self.image_max_bytes is not None and scope.get("path") == "/ui/ocr"
+        audio = self.audio_max_bytes is not None and scope.get("path") == "/ui/transcribe"
+        image = audio or (self.image_max_bytes is not None and scope.get("path") == "/ui/ocr")
         image_acquired = image and self._image_slots.acquire(blocking=False)
         try:
             if image and not image_acquired:
                 await self._reject(scope, receive, send, 503)
                 return
-            with turn_budget():
+            with turn_budget(35 if audio else 15):
                 await self._post(scope, receive, send)
         finally:
             if image_acquired:
@@ -146,6 +149,8 @@ class IngressMiddleware:
     async def _post(self, scope: Scope, receive: Receive, send: Send) -> None:
         try:
             limit = self.image_max_bytes if scope.get("path") == "/ui/ocr" and self.image_max_bytes else self.max_bytes
+            if scope.get("path") == "/ui/transcribe" and self.audio_max_bytes:
+                limit = self.audio_max_bytes
             declared = _declared_size(scope, limit)
             # One deadline for the complete upload. It never wraps a payment.
             with anyio.fail_after(available(self.body_timeout)):

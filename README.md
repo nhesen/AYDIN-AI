@@ -30,7 +30,7 @@ Python 3.12 tövsiyə olunur. Windows skriptləri virtual mühiti hazırlayır. 
 | [kit/API.md](kit/API.md) | HackProp protokolu və sınaq xidməti |
 | [data/](data/) | Əvvəlcədən hesablanmış açıq bilik indeksi |
 
-Lokal rejimdə `/` yolu `/static/index.html` səhifəsini açır. Bu ünvanda Fəridin [DigiCell dizaynı](https://github.com/nhesen/DigiCell/commit/357b88e7271a4af43f0ced0a697c7e349cebff3c) işləyir. Təhvil arxivinə də həmin interfeys daxildir. Balans, paketlər, təsdiq və qəbzlər üçün lokal server işləməlidir. Səsli giriş brauzer dəstəkləyirsə mətni qaralama kimi doldurur. Şəkillər yalnız cihazda göstərilir. Yarış serverində lokal interfeys bağlıdır.
+Lokal rejimdə `/` yolu `/static/index.html` səhifəsini açır. Bu ünvanda Fəridin [DigiCell dizaynı](https://github.com/nhesen/DigiCell/commit/357b88e7271a4af43f0ced0a697c7e349cebff3c) işləyir. Təhvil arxivinə də həmin interfeys daxildir. Balans, paketlər, təsdiq və qəbzlər üçün lokal server işləməlidir. Səsli mesaj mikrofonla yazılır və ya audio faylından seçilir (60 saniyə, 8 MB). İstifadəçi “Mətnə çevir” seçdikdə serverdəki OpenAI `gpt-transcribe` modeli Azərbaycan dili (`az`) və telekom terminləri ilə transkripsiya edir. Səs yazısı bazada saxlanmır. Tanınan mətn redaktə edilir, sonra çata əlavə olunur; avtomatik göndərilmir və alış təsdiqləmir. Mikrofon HTTPS və ya localhost tələb edir; serverdə `OPENAI_API_KEY` olmalıdır. Səs keyfiyyəti, aksent və fon səsi nəticəyə təsir edə bilər. Şəkillər yalnız cihazda göstərilir. Yarış serverində lokal interfeys bağlıdır.
 
 Tam GitHub nüsxəsində `tests/` sınaqları, `tools/` isə yoxlama və paketləmə vasitələrini saxlayır. Əlavə Windows seçimləri `tools/windows/` qovluğundadır. Fast rejimi üçün [OPENAI.cmd](tools/windows/OPENAI.cmd) istifadə et.
 

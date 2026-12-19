@@ -590,12 +590,12 @@
       ${ask('Operatorla danışmaq istəyirəm')}${button('security','Şübhəli SMS-i yoxla')}</div>${sources(['SUP-02'])}`;
   }
 
-  // Local OCR and dictation only fill an editable draft, never an account action.
+  // Media input only fills an editable draft, never an account action.
   let voice, previewReader;
   function stopVoice() {
     const active = voice;
     voice = null;
-    if (active) active.abort();
+    if (active) active.stop();
   }
   function releaseImage() {
     if (previewReader) previewReader.abort();
@@ -609,46 +609,23 @@
     detail.replaceChildren();
   });
   function showVoice() {
-    const supported = window.SpeechRecognition || window.webkitSpeechRecognition;
-    sheet('Səsli giriş', supported ?
-      `<p>Brauzer səsi tanımaq üçün onu öz xidmətinə göndərə bilər. Şəxsi məlumat demə. Mətni göndərməzdən əvvəl yoxla.</p>
-      <p id="dictation" role="status"></p>${button('listen','Dinləməyə başla','solid')}` :
-      '<p>Bu brauzerdə səsli giriş əlçatan deyil. Telefonun klaviaturasındakı mikrofonla diktə edə bilərsən.</p>');
-  }
-  function listen(b) {
-    const status = $('#dictation');
-    if (!status || voice) return;
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    try {
-      const recognition = new Speech();
-      voice = recognition;
-      b.disabled = true;
-      recognition.lang = 'az-AZ';
-      recognition.interimResults = false;
-      recognition.onresult = event => {
-        if (voice !== recognition || !detail.open || view !== 'chat') return;
-        const result = event.results[0]?.[0]?.transcript?.trim();
-        if (!result) return;
+    stopVoice();
+    sheet('Səsli mesaj', '');
+    if (!ticket?.session || !window.DigiCellVoice) {
+      detail.insertAdjacentHTML('beforeend','<p>Səsli giriş üçün söhbəti yenidən aç.</p>');
+      return;
+    }
+    voice = window.DigiCellVoice.open({root:detail,session:ticket.session,
+      valid:session => ticket?.session === session && view === 'chat',
+      onDraft:text => {
         const input = $('#input');
-        input.value = (input.value + ' ' + result).trim().slice(0,input.maxLength);
+        if (!input || busy) return;
+        input.value = (input.value + ' ' + redact(text)).trim().slice(0,input.maxLength);
         input.dispatchEvent(new Event('input', {bubbles:true}));
-        voice = null;
         detail.close();
         input.focus();
-      };
-      recognition.onend = recognition.onerror = () => {
-        if (voice !== recognition) return;
-        voice = null;
-        b.disabled = false;
-        status.textContent = 'Səs tanınmadı. Mikrofon icazəsini yoxla və ya mətni yaz.';
-      };
-      recognition.start();
-      status.textContent = 'Dinləyirəm…';
-    } catch {
-      voice = null;
-      status.textContent = 'Səsli giriş açıla bilmədi. Mətni yaz.';
-      b.disabled = false;
-    }
+      }
+    });
   }
   function upload() {
     sheet('Ekran görüntüsü', `<p>Şəkildəki mətn lokal serverdə oxunur; şəkil OpenAI-yə göndərilmir. Oxunan mətni yoxlayıb söhbətə özün göndərəcəksən.</p>
@@ -793,7 +770,6 @@
       return;
     }
     if (act === 'voice') return showVoice();
-    if (act === 'listen') return listen(b);
     if (act === 'upload') return upload();
     if (act === 'sample') {
       $('#sample').value = view === 'detective' ? 'Abunə haqqı gündəlik 0,45 AZN' : 'Təbriklər! Mükafatı almaq üçün kart məlumatlarını yaz.';

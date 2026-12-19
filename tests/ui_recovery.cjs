@@ -473,13 +473,8 @@ async function upgradeCache(browser) {
 
 async function animatedDigiCell(browser) {
   const ctx = await context(browser,390,844);
-  await ctx.addInitScript(() => {
-    // Exercise dictation without requesting a microphone or contacting a provider.
-    window.SpeechRecognition = class {
-      start() { setTimeout(() => this.onresult({results:[[{transcript:'Bəli, təsdiq edirəm.'}]]}), 40); }
-      abort() {}
-    };
-  });
+  // Offline: real browser audio decoding, intercepted transcription only.
+  await ctx.route('**/ui/transcribe', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({text:'Bəli, təsdiq edirəm.'})}));
   try {
     const page = await launchPage(ctx);
     assert.equal(await page.locator('.soft-purple').evaluate(el=>getComputedStyle(el).opacity),'1');
@@ -494,7 +489,7 @@ async function animatedDigiCell(browser) {
         assert.deepEqual(Object.keys(body),['session']);
         assert.match(body.session,/^[\w-]{1,128}$/);
         alertReads.push(req.url());
-      } else requests.push(req.url());
+      } else if (!req.url().endsWith('/ui/transcribe')) requests.push(req.url());
     });
     await page.emulateMedia({reducedMotion:'no-preference'});
     const running = async (selector, name) => {
@@ -532,12 +527,35 @@ async function animatedDigiCell(browser) {
     assert.equal(await button(page,'Sadə rejim').getAttribute('aria-pressed'),'false');
     await click(page,'Ana səhifəyə qayıt');
     await click(page,'Danış');
-    await click(page,'Dinləməyə başla');
+    const wave = Buffer.alloc(44+16000);
+    wave.write('RIFF');wave.writeUInt32LE(wave.length-8,4);wave.write('WAVEfmt ',8);wave.writeUInt32LE(16,16);
+    wave.writeUInt16LE(1,20);wave.writeUInt16LE(1,22);wave.writeUInt32LE(16000,24);wave.writeUInt32LE(32000,28);
+    wave.writeUInt16LE(2,32);wave.writeUInt16LE(16,34);wave.write('data',36);wave.writeUInt32LE(16000,40);
+    for(let i=44;i<wave.length;i+=2)wave.writeInt16LE(i%8<4?800:-800,i);
+    await page.locator('#digicell-audio').setInputFiles({name:'voice.wav',mimeType:'audio/wav',buffer:wave});
+    await click(page,'Mətnə çevir');
+    await page.locator('#voice-review').waitFor();
+    assert.equal(await page.locator('#input').inputValue(),'');
+    await click(page,'Çata əlavə et');
     await page.waitForFunction(()=>document.querySelector('#input')?.value === 'Bəli, təsdiq edirəm.');
     await running('.digicell-welcome-mascot img','chatFloat');
     assert.deepEqual(requests,[]);
     assert.ok(alertReads.length > 0,'Chat must check read-only operator notices');
     await page.locator('#input').fill('');
+    // Closing during microphone permission must stop even a late stream.
+    await page.evaluate(() => {
+      window.voiceStops=0;
+      navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{window.voicePermit=()=>resolve({getTracks:()=>[{stop(){window.voiceStops++;}}]});});
+    });
+    await click(page,'Səsli giriş');
+    await click(page,'Səs yaz');
+    await page.waitForFunction(()=>!!window.voicePermit);
+    await page.locator('#detail').evaluate(el=>el.close());
+    await page.waitForFunction(()=>!document.querySelector('#detail').open);
+    await page.evaluate(()=>window.voicePermit());
+    await page.waitForFunction(()=>window.voiceStops===1);
+    assert.deepEqual(requests,[]);
+    assert.equal(await page.locator('#input').inputValue(),'');
     await click(page,'Paketlər');
     await running('.digicell-pack-card','packFloat');
     await click(page,'Təklif al');

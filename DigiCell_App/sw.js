@@ -1,6 +1,6 @@
 'use strict';
-const cacheName = 'digicell-app-v14';
-const files=['index.html','integration.css','theme.js','theme.css','optimizer.js','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
+const cacheName = 'digicell-app-v15';
+const files=['index.html','integration.css','theme.js','theme.css','optimizer.js','voice.js','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
 const urls = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

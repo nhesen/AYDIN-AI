@@ -19,6 +19,7 @@ kit/practice_cases.json kit/public.json kit/service.py kit/kb/jsonl/core.jsonl
 kit/kb/jsonl/optional.jsonl kit/kb/jsonl/policy.jsonl
 DigiCell_App/app.css
 DigiCell_App/app.js
+DigiCell_App/voice.js
 DigiCell_App/assets/Inter-OFL.txt
 DigiCell_App/assets/favicon.svg
 DigiCell_App/assets/font-inter-latin-ext.woff2
@@ -41,7 +42,7 @@ digicell/__init__.py digicell/config.py digicell/account_help.py digicell/amount
 digicell/catalogue_context.py digicell/comparison.py digicell/constraints.py digicell/deadline.py digicell/dialogue.py
 digicell/dialogue_ai.py digicell/event.py digicell/ingress.py digicell/knowledge.py digicell/openai_api.py digicell/pack_status.py digicell/payments.py
 digicell/reconciliation.py digicell/roaming.py digicell/selection.py digicell/service_context.py digicell/service_help.py
-digicell/shopping.py digicell/shield.py digicell/ocr.py digicell/state.py digicell/transport.py digicell/vector_store.py
+digicell/shopping.py digicell/shield.py digicell/ocr.py digicell/audio.py digicell/state.py digicell/transport.py digicell/vector_store.py
 """
 FILES = tuple(sorted(_MANIFEST.split()))
 # Trust the reviewed checkout, never a pin supplied by a candidate --source.

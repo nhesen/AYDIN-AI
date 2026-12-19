@@ -37,6 +37,7 @@ jobs:
           python -m tests.scenarios
           python tools/check_acceptance.py
           node tests/ui.cjs
+          node tests/voice.cjs
           node tests/ui_privacy.cjs
           node tests/ui_shield.cjs
           node tests/optimizer.cjs

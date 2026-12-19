@@ -104,13 +104,17 @@ async def headers(request: Request, call_next):
     res.headers["X-Content-Type-Options"] = "nosniff"
     res.headers["Referrer-Policy"] = "no-referrer"
     res.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' data:; "
+        "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; "
         "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     )
     return res
 
 
-app.add_middleware(IngressMiddleware, image_max_bytes=1_350_000 if transport.PRACTICE else None)
+app.add_middleware(
+    IngressMiddleware,
+    image_max_bytes=1_350_000 if transport.PRACTICE else None,
+    audio_max_bytes=2_570_000 if transport.PRACTICE else None,
+)
 
 # Even a loopback account read can finish before the adjacent withdrawal gets
 # CPU time to claim its gate. Count the read itself against this short window.
@@ -504,6 +508,19 @@ if transport.PRACTICE:
             return {"text": extract(body.image)}
         except ImageError as exc:
             raise HTTPException(400, str(exc)) from None
+
+    class Voice(Payload):
+        session: str = Field(max_length=128)
+        client_id: str = Field(max_length=128)
+        audio: str = Field(max_length=2_565_464, repr=False)
+
+    @app.post("/ui/transcribe")
+    def transcribe_audio(body: Voice):
+        from .audio import AudioError, dictation
+        try:
+            return {"text": dictation(db, body.session, body.client_id, body.audio)}
+        except AudioError as exc:
+            raise HTTPException(exc.status, str(exc)) from None
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
