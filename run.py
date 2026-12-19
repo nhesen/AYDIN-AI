@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import http.client
 import os
 import signal
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import warnings
 import webbrowser
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
@@ -78,11 +80,63 @@ def process(args, env, port, path, status):
                 proc.wait()
 
 
+def openai_key() -> str:
+    key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not key and sys.stdin is not None and sys.stdin.isatty():
+        try:
+            # A console without hidden input must never fall back to echoing the key.
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", getpass.GetPassWarning)
+                key = getpass.getpass("OpenAI API açarı (gizli, yalnız bu sessiya üçün): ").strip()
+        except (EOFError, OSError, getpass.GetPassWarning):
+            pass
+    if not key or any(c in key for c in ("\r", "\n", "\x00")):
+        raise RuntimeError("OPENAI_API_KEY təyin edin və ya OPENAI.cmd faylını terminalda açın.")
+    return key
+
+
+@contextmanager
+def temporary_environment(**values):
+    previous = {name: os.environ.get(name) for name in values}
+    try:
+        for name, value in values.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        yield
+    finally:
+        for name, value in previous.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
+def check_openai() -> int:
+    key = openai_key()
+    with temporary_environment(AYDIN_PROVIDER="openai", OPENAI_API_KEY=key):
+        try:
+            from ayla.openai_api import smoke_test
+
+            ok, message = smoke_test()
+            print(message.replace(key, "[gizli]"), flush=True)
+        except Exception:
+            # Third-party exceptions may contain request details.
+            raise RuntimeError("OpenAI bağlantısını yoxlamaq alınmadı.") from None
+    return 0 if ok else 1
+
+
 def start(args):
-    env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+    provider = os.environ.get("AYDIN_PROVIDER", "").strip().lower() or "qwen"
+    if getattr(args, "openai", False):
+        provider = "openai"
     # Do not create a sandbox or start a process if the API cannot bind.
     check_port(args.port)
-    with ExitStack() as stack:
+    key = openai_key() if provider == "openai" else None
+    # Keep the kit and any new browser process outside the credential scope.
+    with temporary_environment(OPENAI_API_KEY=None), ExitStack() as stack:
+        env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1", AYDIN_PROVIDER=provider)
         services = []
         if not env.get("HP_URL", "").strip():
             if args.service_port == args.port:
@@ -126,6 +180,9 @@ def start(args):
         }
         if not practice:
             env["AYDIN_PRACTICE"] = "0"
+        api_env = env.copy()
+        if key:
+            api_env["OPENAI_API_KEY"] = key
         services.append(
             stack.enter_context(
                 process(
@@ -141,7 +198,7 @@ def start(args):
                         "1",
                         "--no-access-log",
                     ],
-                    env,
+                    api_env,
                     args.port,
                     "/health",
                     200,
@@ -167,10 +224,14 @@ def main():
     parser.add_argument("--port", type=port_number, default=8080)
     parser.add_argument("--service-port", type=port_number, default=8765)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--openai", action="store_true", help="OpenAI ilə başlat")
+    parser.add_argument("--check-openai", action="store_true", help="Bir OpenAI sorğusu ilə yoxla və çıx")
     args = parser.parse_args()
     if hasattr(signal, "SIGTERM"):
         signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
+        if args.check_openai:
+            return check_openai()
         start(args)
     except KeyboardInterrupt:
         return 0

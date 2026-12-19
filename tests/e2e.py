@@ -92,11 +92,13 @@ class Integration(unittest.TestCase):
             no_proxy=HOST,
             HP_KIT=str(ROOT / "kit"),
             HP_URL=cls.hp,
+            AYDIN_PROVIDER="qwen",
             AYDIN_OLLAMA="off",
             AYDIN_PRACTICE="1",
             AYDIN_STATE_DIR=tmp.name,
             PYTHONDONTWRITEBYTECODE="1",
         )
+        cls.env.pop("OPENAI_API_KEY", None)
         cls.env.pop("REDIS_URL", None)
         if cls.env.get("AYDIN_TEST_REDIS_URL"):
             cls.env["REDIS_URL"] = cls.env["AYDIN_TEST_REDIS_URL"]

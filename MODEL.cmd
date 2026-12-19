@@ -1,5 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+set "AYDIN_PROVIDER=qwen"
+set "OPENAI_API_KEY="
 chcp 65001 >nul
 set "OLLAMA_HOST=127.0.0.1:11434"
 set "AYDIN_OLLAMA=auto"

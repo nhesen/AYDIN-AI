@@ -15,13 +15,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import transport
 from .dialogue import DOC, KB, TARIFFS, assist, respond, say
+from .openai_api import observe_selection
 from .payments import PACKS, get_account, public_account
 from .state import Store, key, remember
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
 app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
-if os.getenv("AYDIN_WARMUP") == "1":
+if KB.ai.provider == "qwen" and os.getenv("AYDIN_WARMUP") == "1":
     threading.Thread(target=KB.ai.warmup, daemon=True).start()
 FIXTURES = {
     "split": "Bölünmüş ödəniş · 6 + 5 ₼",
@@ -115,7 +116,10 @@ def process(turn):
         account_key = key(account["account_id"])
         if state.setdefault("account_key", account_key) != account_key:
             return say("Hesab bu dialoqa aid deyil. Əməliyyat edilmədi.", "HP-03")
-        result = respond(turn, account, state)
+        with observe_selection() as trace:
+            result = respond(turn, account, state)
+        if trace and transport.PRACTICE:
+            result["ai_status"] = trace["status"]
         if result.get("kind") == "support" and "HP-07" in result["source_ids"]:
             # The response may be missing after an accepted charge. The UI must
             # not label the snapshot taken before the POST as current.
@@ -132,7 +136,12 @@ def process(turn):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "practice": transport.PRACTICE, "sources": len(DOC)}
+    return {
+        "status": "ok",
+        "practice": transport.PRACTICE,
+        "sources": len(DOC),
+        "provider": KB.ai.provider,
+    }
 
 
 @app.post("/chat")
@@ -151,7 +160,13 @@ if transport.PRACTICE:
     @app.get("/ui/config")
     def config():
         refs = {k: {f: row[f] for f in ("title", "text")} for k, row in DOC.items()}
-        return {"fixtures": FIXTURES, "packs": PACKS, "tariffs": TARIFFS, "sources": refs}
+        return {
+            "fixtures": FIXTURES,
+            "packs": PACKS,
+            "tariffs": TARIFFS,
+            "sources": refs,
+            "provider": KB.ai.provider,
+        }
 
     def practice_turn(payload):
         status, turn = transport.call("/practice/turn", payload)

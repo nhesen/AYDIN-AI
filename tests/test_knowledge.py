@@ -12,7 +12,7 @@ from ayla.local_ai import LocalAI, _unit
 class KnowledgeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.dict(os.environ, AYDIN_OLLAMA="off", AYDIN_EMBED_MODEL=""):
+        with patch.dict(os.environ, AYDIN_PROVIDER="qwen", AYDIN_OLLAMA="off", AYDIN_EMBED_MODEL=""):
             cls.kb = Knowledge()
 
     def test_full_index(self):

@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .local_ai import LocalAI
+from .openai_api import OpenAISelector
 
 
 def normalize(text: str) -> str:
@@ -496,7 +497,10 @@ class Knowledge:
     def __init__(self, kit=None):
         folder = Path(kit or os.getenv("HP_KIT") or Path(__file__).resolve().parents[1] / "kit")
         self.docs = {}
-        self.ai = LocalAI()
+        provider = os.getenv("AYDIN_PROVIDER", "qwen").strip().lower()
+        if provider not in {"openai", "qwen"}:
+            raise ValueError("AYDIN_PROVIDER üçün openai və ya qwen seçin.")
+        self.ai = OpenAISelector() if provider == "openai" else LocalAI()
         self._postings = defaultdict(dict)
         self._vocabulary = {}
         self._corpus = []
@@ -539,7 +543,7 @@ class Knowledge:
                     self._length[sid] = sum(counts.values())
                     for term, count in counts.items():
                         self._postings[term][sid] = count
-                    # Only these original public vocabulary terms may reach Ollama.
+                    # Only these original public vocabulary terms may reach either model.
                     if name == "policy":
                         continue
                     for w in re.findall(r"[a-zA-ZəƏğĞşŞüÜçÇöÖıİ]{3,}", text):

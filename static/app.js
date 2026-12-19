@@ -88,6 +88,7 @@ async function newSession(fixture=current?.fixture||'split'){
   if(!HP)HP=await api('config');
   if(!HP?.sources||!HP?.tariffs||!HP?.fixtures||!Array.isArray(HP.packs)||!HP.packs.length||
      !HP.packs.every(p=>typeof p?.id==='string'&&[p.gb,p.days,p.price].every(v=>Number.isSafeInteger(v)&&v>0)))throw Error('Config');
+  if(HP.provider==='openai')$('#demo-mode').textContent='OpenAI sınağı';
   const initial=await api('start',{fixture});
   if(typeof initial?.session!=='string'||!initial.session.trim()||!accountOK(initial.account))throw Error('Missing account');
   current={id:++seq,fixture,session:initial.session,account:initial.account,messages:[],draft:'',time:null,
@@ -166,6 +167,9 @@ function scenarios(){
  return `<button class="choice ${current.fixture===f?'active':''}" aria-pressed="${current.fixture===f}" data-fix="${esc(f)}"><span>${esc(name)}</span>${current.fixture===f?icon('check'):''}</button>`}).join('')}</div>`)
 }
 function demo(){draw('HackProp demosu',`<div class="about"><img src="${avatarURL}" alt=""><h3>AYDIN AI · Ayla</h3><p>Azercell abunəçiləri üçün virtual köməkçi konsepti</p></div>
+ ${HP.provider==='openai'?`<h3 class="group">OpenAI · GPT-5.4 mini</h3>
+ <p>Bir neçə mənbə uyğun gələndə OpenAI mövzuya ən yaxın bölməni seçir. Nümunəni ayrıca söhbətdə sınayın. Sorğu API balansından ödəniş tələb edə bilər.</p>
+ <div class="stack">${button('tryOpenAI','DigiMax sualını sına','chat','primary')}</div>`:''}
  <p>Ayla HackProp hesab xidmətindən və bilik bazasından istifadə edir. Paketlər bölməsində büdcəni dəyişib alışdan sonra nə qədər vəsait qalacağını görə bilərsiniz.</p>
  <p>Kart və təsdiq kodlarını paylaşmayın. Paket alışı və ödəniş simulyasiyadır.</p>
  <h3 class="group">Bölünmüş ödənişi yoxlayın</h3><p>3 GB paketi seçin. Təklifi nəzərdən keçirin və ya təsdiqləyin, ya da imtina edin.</p>
@@ -265,6 +269,10 @@ function replyHTML(m,latest){
   if(r.kind==='success')content=`<div class="done">${icon('check')}Paket aktivləşdi</div>${content}${accountPanel(m.account)}`;
   if(r.kind==='packages'&&latest)content+=packList(m.account)+button('packs','Büdcəmə uyğun paket tap','sliders','chip planlink');
   if(r.kind==='balance')content+=accountPanel(m.account);
+ }
+ if(r.ai_status){
+  const label={selected:'Mənbəni OpenAI seçdi',unclear:'OpenAI dəqiqləşdirmə istəyir',key:'OpenAI açarını yoxlayın',limit:'OpenAI limitini və API balansını yoxlayın',access:'Modelə giriş icazəsini yoxlayın',invalid:'Modeldən uyğun cavab alınmadı',unavailable:'OpenAI hazırda əlçatan deyil'}[r.ai_status];
+  if(typeof label==='string')content+=`<small class="ai-feedback">${label}</small>`;
  }
  if(r.summary)content+=`<div class="summary"><strong>Operator üçün xülasə</strong><p>${esc(r.summary)}</p>${button('copy-'+m.n,'Kopyala','copy')}</div>`;
  return `<div class="pair"><div class="user">${esc(m.user)}</div><div class="answer"><img src="${avatarURL}" alt="Ayla"><div class="response">${content}${refs(r.source_ids)}${latest?(current.stale?refreshPanel():chips(r.suggestions)):''}</div></div></div>`
@@ -402,6 +410,7 @@ document.addEventListener('click',async e=>{
   packs:()=>view('packs'),support:()=>view('support'),mic,listen,account,history:archive,demo,scenarios,close,
   services:()=>draw('Digər xidmətlər',links(services)),
   retry:()=>send('',true),
+  tryOpenAI:async()=>{if(HP.provider==='openai'&&await newSession('split'))await send('DigiMax tarifini yeniləmək istəyirəm')},
   try:async()=>{if(await newSession('split'))send('28 günlük 3 GB əlavə internet paketi al')}
  };
  if(act&&actions[act]){if(!['mic','listen'].includes(act))stopMic();actions[act]()}

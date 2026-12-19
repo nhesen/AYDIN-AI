@@ -5,10 +5,22 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 ## Windows-da başla
 
 1. ZIP-i ayrıca qovluğa çıxar və ya repozitoriyanı klonla. Python 3.10 və ya daha yeni versiya lazımdır.
-2. **BASLA.cmd** faylını aç. İlk işə salmada Python paketləri internetdən quraşdırılır. Lokal hesab xidməti və FastAPI birgə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) ünvanına keç.
+2. Hazırkı OpenAI sınağı üçün **OPENAI.cmd** faylını aç. Lokal rejim üçün **BASLA.cmd** seç. İlk işə salmada Python paketləri internetdən quraşdırılır. Lokal hesab xidməti və FastAPI birgə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) ünvanına keç.
 3. Dayandırmaq üçün konsolda Ctrl+C bas. Adi lokal rejimdə hər yeni işə salma təmiz sınaq hesabları ilə başlayır.
 
-Lokal model üçün [Ollama](https://ollama.com/download/windows) tətbiqini açıb **MODEL.cmd** faylını işə sal. Qwen3 4B yüklənəcək. Semantik axtarış üçün əlavə `bge-m3` modelini Y ilə seçmək olar. Skript tətbiqi həmin parametrlərlə başladır. Əvvəlki serveri öncədən dayandır. Model əlçatan olmayanda axtarış BM25 və mövzu qaydaları ilə davam edir.
+### OpenAI ilə sınaq
+
+`OPENAI.cmd` əvvəlcə kompüterdəki `OPENAI_API_KEY` dəyişənini yoxlayır. Açar təyin edilməyibsə, terminalda gizli soruşulur. Həmin sahəyə öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
+
+1. Ana səhifənin aşağısında **OpenAI sınağı** düyməsini aç.
+2. **DigiMax sualını sına** seç. Bu, yeni söhbətdə nümunə sorğu göndərir. Eyni sualı söhbətdə özün də yaza bilərsən.
+3. Uğurlu seçimdə cavabın altında **Mənbəni OpenAI seçdi** və bölmənin kodu görünür. Model mövzunu dəqiqləşdirmək istəyə və ya xidmət əlçatan olmadıqda tətbiq xəbərdarlıq göstərə bilər.
+
+Yalnız bağlantını yoxlamaq üçün layihə qovluğunda PowerShell-dən `.\OPENAI.cmd --check-openai` çalışdır. Bir nümunə sorğusu göndərir və serveri açmadan nəticəni göstərir. Adi işəsalma zamanı avtomatik API sınağı getmir. API istifadəsi ödənişli ola bilər. [OpenAI API təlimatı](https://developers.openai.com/api/docs/quickstart) və [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) haqqında məlumatı nəzərdən keçir.
+
+### Qwen-ə keçid
+
+OpenAI ilə işləyən serveri Ctrl+C ilə bağla. Lokal model üçün [Ollama](https://ollama.com/download/windows) tətbiqini açıb **MODEL.cmd** faylını işə sal. Qwen3 4B yüklənəcək. Semantik axtarış üçün əlavə `bge-m3` modelini Y ilə seçmək olar. Skript tətbiqi həmin parametrlərlə başladır. Əvvəlki serveri öncədən dayandır. Model əlçatan olmayanda axtarış BM25 və mövzu qaydaları ilə davam edir.
 
 ### Terminaldan işə salmaq
 
@@ -30,6 +42,8 @@ Linux və macOS üçün aşağıdakı əmrləri işlət.
 .venv/bin/python run.py --no-browser
 ```
 
+Yuxarıdakı `run.py` əmrinə `--openai` əlavə etmək OpenAI sınağını açır. `--check-openai` yalnız bir bağlantı sınağı işlədir. Standart seçim `qwen`-dir. Təkcə açarın mövcudluğu xarici sorğuları aktivləşdirmir.
+
 Portlar məşğuldursa `run.py --port 8081 --service-port 8766` seç. Lokal demo üçün `HP_URL` boş qalmalıdır.
 
 ## İki dəqiqəlik sınaq
@@ -50,6 +64,8 @@ Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauze
 - `static/` əvvəlki Ayla dizaynının HTML, CSS və JavaScript versiyasıdır. İnterfeysi FastAPI təqdim edir. Ayrı Node.js serverinə ehtiyac yoxdur.
 - `ayla/api.py` brauzerin `/ui/message` sorğusunu və rəsmi `POST /chat` sorğusunu eyni `process` funksiyasına ötürür. Yalnız lokal demo serveri `/practice/turn` çağırır. Brauzerə müvəqqəti dialoq açarı və icazəli hesab sahələri verilir.
 - `ayla/knowledge.py` hər açılışda 95 əsas, 8 qayda və 58 əlavə bölməni JSONL-dən indeksləyir. Azərbaycan hərfləri və yazılış variantları normallaşdırılır. Mənbələr cavabın altında açıla bilir.
+- `ayla/openai_api.py` sınaq zamanı Qwen-in mənbə seçimini əvəz edir. Bir neçə bölmə uyğun gələndə [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) vasitəsilə `gpt-5.4-mini` modelinə yalnız bilik bazasının lüğətindən seçilmiş sözlər və ən çox dörd açıq məlumat bölməsindən qısa parçalar ötürülür. Model bölmənin nömrəsini və ya 0 seçir. Mətn yerli bazadan gəlir. Modelin sərbəst mətni tətbiqə daxil olmur. Hesab, giriş kodu, xam mesaj və dialoq tarixçəsi sorğuya əlavə edilmir. Balans, paket seçimi və ödəniş üçün qərar verən kod dəyişmir.
+- Eyni mesaj üçün ən çox bir OpenAI sorğusu göndərilir. `store=false`, `reasoning.effort=none`, `max_output_tokens=64` istifadə olunur. Söhbətdə şəbəkə əməliyyatları üçün vaxt limiti 2,5 saniyədir. Cavab etibarsızdırsa və ya API xətası yaranırsa, sorğu avtomatik təkrarlanmır. 15 saniyə fasilə verilir. Dəqiq uyğunluqlar və hesab əməliyyatları lokal qaydalarla işləməyə davam edir.
 - `ayla/local_ai.py` qeyri-müəyyən suallarda lokal vektor oxşarlığını və Qwen ilə məhdud mənbə seçimini dəstəkləyir. Qwen yalnız uyğun başlığın sıra nömrəsini seçə bilər. 0 imtina deməkdir. Modelə baza lüğətindən seçilmiş sözlər və ən çox dörd başlıq gedir. Vaxt limiti 2,4 saniyədir. Nəticə qeyri-müəyyəndirsə, Ayla dəqiqləşdirmə istəyir. Model hesab məlumatı, giriş kodu və dialoq tarixçəsi almır. Qiymət və təsdiq qərarı Python qaydalarından gəlir.
 - `ayla/constraints.py` ümumi büdcəni və pulqabından çıxmağa icazə verilən məbləği ayrıca qəpiklə hesablayır. `ayla/dialogue.py` bu hədləri, müddəti və həcmi söhbətdə saxlayır. Məlumat sorğusu, hesablamalar, düzəliş, imtina və təsdiqi ayırır. Rominq və digər xidmət problemlərində dəstəyə göndərilə bilən xülasə hazırlayır.
 - `ayla/payments.py` əməliyyatları tam qəpiklə hesablayır. Alış üçün yalnız 2 GB / 7 gün / 4 ₼, 3 GB / 28 gün / 9 ₼ və 6 GB / 28 gün / 12 ₼ mövcuddur. Xətti, son paketin 95% həddini, balansları və hesabın versiyasını yoxlayır. Cavab itərsə təkrar ödəniş göndərmədən qəbzi və hesabı oxuyur.
@@ -84,7 +100,7 @@ Eyni suallar, eyni HackProp simulyatoru və söndürülmüş Ollama ilə [ilk ve
 
 Əlavə sınaqlar kodun təkmilləşdirilməsində istifadə olunub. Bu nəticələr gizli yarış balını ölçmür. Ssenariləri köhnə versiya ilə təkrarlamaq üçün `python tests/scenarios.py --root ../old-release` işlət. Uğursuz sınaqda çıxış kodu sıfırdan fərqli olur.
 
-Linux-da Python 3.10, 3.11 və 3.12 ilə 66 modul və 14 inteqrasiya testi keçdi. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
+Linux-da Python 3.10, 3.11 və 3.12 ilə 87 modul və 14 inteqrasiya testi keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
 
 ### Modelləri ayrıca ölçmək
 
@@ -106,6 +122,8 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `AYDIN_PRACTICE=0` | Lokal demo səhifəsini, statik resursları və sınaq adapterini bağlayır |
 | `REDIS_URL` | Bir neçə işçi və ya server replikası üçün eyni Redis bazası |
 | `AYDIN_STATE_DIR` | Tək prosesdə yazıla bilən SQLite qovluğu |
+| `AYDIN_PROVIDER` | `openai` və ya `qwen`. Standart seçim `qwen` |
+| `OPENAI_API_KEY` | OpenAI rejimində serverin mühitində saxlanılır. Terminaldan da gizli daxil etmək olar. |
 | `AYDIN_OLLAMA` | `auto` lokal modelə baxır, `off` yalnız qayda və mətn axtarışını işlədir |
 | `AYDIN_WARMUP=1` | Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
 | `OLLAMA_MODEL` | Standart seçim `qwen3:4b-instruct` |

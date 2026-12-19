@@ -23,8 +23,8 @@ async function localApp(run) {
     return server.address().port;
   }));
   ports.forEach(server => server.close());
-  const env = {...process.env, AYDIN_OLLAMA:'off', AYDIN_PRACTICE:'1', PYTHONDONTWRITEBYTECODE:'1'};
-  for (const key of ['HP_URL','HP_KIT','AYDIN_STATE_DIR','REDIS_URL']) delete env[key];
+  const env = {...process.env, AYDIN_PROVIDER:'qwen', AYDIN_OLLAMA:'off', AYDIN_PRACTICE:'1', PYTHONDONTWRITEBYTECODE:'1'};
+  for (const key of ['OPENAI_API_KEY','HP_URL','HP_KIT','AYDIN_STATE_DIR','REDIS_URL']) delete env[key];
   const proc = spawn(env.PYTHON || 'python', ['run.py','--no-browser','--port',web,'--service-port',service],
     {cwd:__dirname + '/..', env, stdio:['ignore','pipe','inherit']});
   let log = '';

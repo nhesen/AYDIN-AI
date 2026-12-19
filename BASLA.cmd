@@ -1,10 +1,14 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-chcp 65001 >nul
+if not defined AYDIN_PROVIDER set "AYDIN_PROVIDER=qwen"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 pushd "%~dp0" || exit /b 1
 set "VENV=.venv\Scripts\python.exe"
+rem Keep the inherited API key out of Python setup, ensurepip and pip.
+setlocal
+set "OPENAI_API_KEY="
+chcp 65001 >nul
 if exist "%VENV%" goto check
 py -3 -c "import sys;sys.exit(sys.version_info[:2] < (3,10))" >nul 2>&1
 if not errorlevel 1 goto pylauncher
@@ -29,6 +33,7 @@ if errorlevel 1 goto fail
 :dependencies
 "%VENV%" -m pip install --disable-pip-version-check -r requirements.txt
 if errorlevel 1 goto fail
+endlocal
 "%VENV%" run.py %*
 if errorlevel 1 goto fail
 popd

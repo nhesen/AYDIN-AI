@@ -7,7 +7,7 @@ from argparse import ArgumentTypeError, Namespace
 from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import run
 
@@ -17,7 +17,12 @@ class LauncherTests(unittest.TestCase):
         self.args = Namespace(port=8080, service_port=8765, no_browser=False)
         self.enter(patch.dict(os.environ, {}, clear=True))
         self.browser = self.enter(patch.object(run.webbrowser, "open"))
-        self.enter(patch("builtins.print"))
+        self.output = self.enter(patch("builtins.print"))
+        self.prompt = self.enter(patch.object(run.getpass, "getpass", return_value="test-only-input"))
+        self.terminal = self.enter(patch.object(run.sys, "stdin"))
+        self.terminal.isatty.return_value = False
+        self.smoke = Mock(return_value=(True, "Connected"))
+        self.enter(patch.dict(run.sys.modules, {"ayla.openai_api": SimpleNamespace(smoke_test=self.smoke)}))
         child = SimpleNamespace(poll=lambda: 0, returncode=0)
         self.launch = self.enter(patch.object(run, "process", return_value=nullcontext(child)))
         self.check = self.enter(patch.object(run, "check_port"))
@@ -25,6 +30,10 @@ class LauncherTests(unittest.TestCase):
     def enter(self, patcher):
         self.addCleanup(patcher.stop)
         return patcher.start()
+
+    def cli(self, *flags):
+        with patch.object(run.sys, "argv", ["run.py", *flags]), patch.object(run.signal, "signal"):
+            return run.main()
 
     def test_isolated_practice_and_browser(self):
         run.start(self.args)
@@ -86,6 +95,113 @@ class LauncherTests(unittest.TestCase):
             run.start(self.args)
         self.assertNotIn("private-value", str(exc.exception))
         self.launch.assert_not_called()
+
+    def test_default_qwen_ignores_inherited_key(self):
+        os.environ["OPENAI_API_KEY"] = "unused-test-value"
+        self.assertEqual(self.cli(), 0)
+        for command in self.launch.call_args_list:
+            self.assertNotIn("OPENAI_API_KEY", command.args[1])
+        self.assertEqual(self.launch.call_args.args[1]["AYDIN_PROVIDER"], "qwen")
+        self.smoke.assert_not_called()
+        self.prompt.assert_not_called()
+
+    def test_only_api_receives_inherited_key(self):
+        os.environ.update(AYDIN_PROVIDER="openai", OPENAI_API_KEY="test-only-value")
+        self.browser.side_effect = lambda url: self.assertNotIn("OPENAI_API_KEY", os.environ)
+        self.assertEqual(self.cli(), 0)
+        kit, api = self.launch.call_args_list
+        self.assertNotIn("OPENAI_API_KEY", kit.args[1])
+        self.assertEqual(api.args[1]["OPENAI_API_KEY"], "test-only-value")
+        self.assertEqual(api.args[1]["AYDIN_PROVIDER"], "openai")
+        self.assertEqual(os.environ["OPENAI_API_KEY"], "test-only-value")
+        for cmd in (kit, api):
+            self.assertNotIn("test-only-value", str(cmd.args[0]))
+        self.assertNotIn("test-only-value", str(self.output.call_args_list))
+        self.prompt.assert_not_called()
+        self.smoke.assert_not_called()
+
+    def test_openai_prompt_does_not_persist_or_probe(self):
+        os.environ["AYDIN_PROVIDER"] = "qwen"
+        self.terminal.isatty.return_value = True
+        self.assertEqual(self.cli("--openai"), 0)
+        self.prompt.assert_called_once()
+        kit, api = self.launch.call_args_list
+        self.assertNotIn("OPENAI_API_KEY", kit.args[1])
+        self.assertEqual(api.args[1]["OPENAI_API_KEY"], "test-only-input")
+        self.assertEqual(api.args[1]["AYDIN_PROVIDER"], "openai")
+        self.assertNotIn("OPENAI_API_KEY", os.environ)
+        self.assertNotIn("test-only-input", str(self.output.call_args_list))
+        self.smoke.assert_not_called()
+
+    def test_noninteractive_missing_key_never_starts(self):
+        os.environ["AYDIN_PROVIDER"] = "openai"
+        for flags in ((), ("--openai",), ("--check-openai",)):
+            with self.subTest(flags=flags):
+                self.assertEqual(self.cli(*flags), 1)
+                self.assertIn("OPENAI_API_KEY", str(self.output.call_args))
+        self.prompt.assert_not_called()
+        self.launch.assert_not_called()
+        self.smoke.assert_not_called()
+
+    def test_hidden_input_failure_does_not_fall_back_to_echo(self):
+        self.terminal.isatty.return_value = True
+        self.prompt.side_effect = [run.getpass.GetPassWarning(), EOFError(), "   "]
+        for _ in range(3):
+            self.assertEqual(self.cli("--openai"), 1)
+            self.assertIn("OPENAI_API_KEY", str(self.output.call_args))
+        self.launch.assert_not_called()
+
+    def test_single_smoke_check_without_services(self):
+        self.terminal.isatty.return_value = True
+        os.environ["AYDIN_PROVIDER"] = "qwen"
+
+        def check():
+            self.assertEqual(os.environ["AYDIN_PROVIDER"], "openai")
+            self.assertEqual(os.environ["OPENAI_API_KEY"], "test-only-input")
+            return True, "Connected"
+
+        self.smoke.side_effect = check
+        self.assertEqual(self.cli("--openai", "--check-openai"), 0)
+        self.smoke.assert_called_once_with()
+        self.prompt.assert_called_once()
+        self.check.assert_not_called()
+        self.launch.assert_not_called()
+        self.browser.assert_not_called()
+        self.assertNotIn("OPENAI_API_KEY", os.environ)
+        self.assertEqual(os.environ["AYDIN_PROVIDER"], "qwen")
+        self.assertIn("Connected", str(self.output.call_args))
+        self.assertNotIn("test-only-input", str(self.output.call_args_list))
+
+    def test_smoke_failure_returns_error_and_redacts(self):
+        os.environ["OPENAI_API_KEY"] = "test-only-value"
+        self.smoke.side_effect = [(False, "Rejected test-only-value"), OSError("test-only-value")]
+        for _ in range(2):
+            self.assertEqual(self.cli("--check-openai"), 1)
+        self.assertEqual(self.smoke.call_count, 2)
+        self.prompt.assert_not_called()
+        self.launch.assert_not_called()
+        self.assertNotIn("test-only-value", str(self.output.call_args_list))
+
+    def test_windows_batch_scopes(self):
+        def script(name):
+            text = (run.ROOT / name).read_text(encoding="utf-8")
+            self.assertNotIn("%OPENAI_API_KEY%", text)
+            return text.splitlines()
+
+        setup = script("BASLA.cmd")
+        clear = setup.index('set "OPENAI_API_KEY="')
+        self.assertEqual(setup[clear - 1], "setlocal")
+        restore = setup.index("endlocal")
+        for i, line in enumerate(setup):
+            if "-m pip" in line or "-m ensurepip" in line or "-m venv" in line:
+                self.assertTrue(clear < i < restore)
+        self.assertEqual(setup[restore + 1], '"%VENV%" run.py %*')
+        model = script("MODEL.cmd")
+        self.assertIn('set "AYDIN_PROVIDER=qwen"', model)
+        self.assertLess(model.index('set "OPENAI_API_KEY="'), model.index("ollama list >nul"))
+        cloud = script("OPENAI.cmd")
+        self.assertIn('set "AYDIN_PROVIDER=openai"', cloud)
+        self.assertIn('call "%~dp0BASLA.cmd" --openai %*', cloud)
 
 
 class SocketTests(unittest.TestCase):

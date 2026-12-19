@@ -279,3 +279,4 @@ body[data-view=packs] .sectionhead h1{font-size:clamp(1.95rem,3.5vw,2.6rem)}
 .refresh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px}
 .refresh p{font-size:.94rem;color:#e8dcff}
 #drawbody .refresh{margin-top:0}
+.ai-feedback{display:block;color:#c9b4ed;font-size:.8rem;line-height:1.4;margin-top:12px}

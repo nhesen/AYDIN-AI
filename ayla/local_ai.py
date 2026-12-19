@@ -52,6 +52,8 @@ _INSTRUCTION = (
 class LocalAI:
     """An absent or busy model must not block the rest of the assistant."""
 
+    provider = "qwen"
+
     def __init__(self):
         mode = os.getenv("AYDIN_OLLAMA", "auto").lower()
         self.enabled = mode not in {"0", "off", "false", "no", "disabled"}

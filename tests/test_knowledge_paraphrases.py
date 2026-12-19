@@ -207,7 +207,7 @@ FIB-06 aztelekomda 250 meqabit internet televiziyayla bir yerde neceyedi, telefo
 class RetrievalRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.dict(os.environ, AYDIN_OLLAMA="off", AYDIN_EMBED_MODEL=""):
+        with patch.dict(os.environ, AYDIN_PROVIDER="qwen", AYDIN_OLLAMA="off", AYDIN_EMBED_MODEL=""):
             cls.kb = Knowledge()
 
     def check_questions(self, fixture):

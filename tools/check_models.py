@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--embed", action="store_true", help="Also evaluate bge-m3")
     args = parser.parse_args()
     sys.path.insert(0, str(args.root.resolve()))
+    os.environ["AYDIN_PROVIDER"] = "qwen"
     os.environ["AYDIN_EMBED_MODEL"] = "bge-m3" if args.embed else ""
     from ayla.knowledge import Knowledge
     from ayla.local_ai import _ollama
