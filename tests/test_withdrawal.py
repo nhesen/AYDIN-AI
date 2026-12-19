@@ -78,6 +78,14 @@ class WithdrawalTests(unittest.TestCase):
                 reply = self.reject(undo, "NET-01")
                 self.assertIn("HP-06", reply["source_ids"])
 
+    def test_retraction_with_renewal_condition_keeps_the_explanation(self):
+        self.ask("3 GB al.", "NET-01")
+        result = self.reject(
+            "Yalnız avtomatik yenilənməsi bağlı olsa razıyam. Yoxsa sifarişi dayandır.", "NET-01"
+        )
+        self.assertIn("avtomatik yenilənir", result["reply"])
+        self.assertIn("NET-01", result["source_ids"])
+
     def test_reported_command_is_not_a_fresh_order(self):
         for message in (
             "3 GB al dedim, indi fikrimi dəyişdim.",

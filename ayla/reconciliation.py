@@ -29,11 +29,12 @@ def _status(s: str) -> bool:
         return False
     return bool(
         re.search(
-            r"\b(?:netice\w*|qebz\w*|bas tut\w*|"
+            r"\b(?:netice\w*|qebz\w*|bas tut\w*|^(?:bes |indi )?(?:aldim|alindi|alinib|kecdi|qosuldu|oldu)(?:mi|mu)?$|"
             r"(?:pul|mebleg|balansimdan)\w* (?:tutul|tutdu|cixil|cixdi|cixib|silin)\w*|"
             r"(?:odenis|alis|sifaris|emeliyyat)\w* (?:ugurlu|alindi|alinib|kecdi|kecib|oldu|olub|"
-            r"status|gercekles|ne yerde|ne oldu|tesdiqlen)\w*|"
-            r"(?:paket|internet)\w* (?:alindi|alinib|qosuldu|qosulub|qosulmus|"
+            r"status|gercekles|tamamlan|yekunlas|bitdi|ne yerde|ne oldu|tesdiqlen)\w*|"
+            r"(?:paket|internet|gb|mb)\w* (?:(?:telefon|nomre|hesab)\w* )?"
+            r"(?:geldi|gelib|oturub|oturdu|kocurulub|elave olunub|alindi|alinib|qosuldu|qosulub|qosulmus|"
             r"aktivdi|aktivlesdi|aktivlesib|aktivlesdiril|aktiv olub|aktiv oldu)\w*)\b",
             s,
         )

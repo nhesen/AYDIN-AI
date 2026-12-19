@@ -370,6 +370,15 @@ def active_packs(a):
     return say("\n".join(rows), *(item["pack_id"] for item in a["packs"]), kind="balance")
 
 
+def _decline_nonrenewing_order(pack):
+    return say(
+        "Təklifi dayandırdım. Burada alına bilən paketlər avtomatik yenilənir. "
+        "Yenilənmə söndürülmüş halda ala bilmirəm. Ödəniş edilmədi.",
+        pack["id"] if pack else "HP-02",
+        "HP-06",
+    )
+
+
 def stop_renewal(a, s, sizes, days):
     weekly = days == 7 or 2 in sizes
     monthly = days == 28 or any(size in (3, 6, 12, 30, 56) for size in sizes)
@@ -673,6 +682,8 @@ def _respond(turn, a, state, decision):
     if retracted or service_end:
         for field in ("choice", "old_choice", "gb", "days", "minimum", "focus"):
             state.pop(field, None)
+        if prior and not service_end and has(_NO_RENEWAL):
+            return _decline_nonrenewing_order(prior)
         if service_end:
             if has("butun|hamisi") and has("internet paket|paketler") and not has("gunluk"):
                 return say(
@@ -888,12 +899,7 @@ def _respond(turn, a, state, decision):
     ordering = has(_ORDER) and purchase_topic and not has("saxlamaq isteyirem|nece dayandir")
     if (prior or ordering) and has(_NO_RENEWAL):
         pack = BY_GB.get(sizes[-1]) if sizes else prior
-        return say(
-            "Təklifi dayandırdım. Burada alına bilən paketlər avtomatik yenilənir. "
-            "Yenilənmə söndürülmüş halda ala bilmirəm. Ödəniş edilmədi.",
-            pack["id"] if pack else "HP-02",
-            "HP-06",
-        )
+        return _decline_nonrenewing_order(pack)
     if (
         has("pulqabi|wallet")
         and has("yenilen|her ay|her defe|gelecek|tekrar cehd")
