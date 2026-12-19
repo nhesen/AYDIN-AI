@@ -19,14 +19,23 @@
     const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!Offline) throw new Error('Bu brauzer səsi emal etmir. Brauzeri yeniləyin və ya mətni yazın.');
     const decoder = new Offline(1,1,RATE);
-    const decoded = await decoder.decodeAudioData(await file.arrayBuffer());
+    let decoded;
+    try { decoded=await decoder.decodeAudioData(await file.arrayBuffer()); }
+    catch { throw new Error('Səs oxunmadı. MP3, M4A və ya WAV faylı seçin.'); }
     if (decoded.duration < .3 || decoded.duration > MAX_SECONDS + .1)
       throw new Error('0,3–60 saniyəlik səs yazısı seçin.');
     const renderer = new Offline(1,Math.min(RATE*MAX_SECONDS,Math.ceil(decoded.duration*RATE)),RATE);
     const source = renderer.createBufferSource();
     source.buffer = decoded; source.connect(renderer.destination); source.start();
     const result = await renderer.startRendering();
-    const bytes = new Uint8Array(encodePCM(result.getChannelData(0)));
+    const samples=result.getChannelData(0);
+    let lo=1,hi=-1;
+    for(const sample of samples) {
+      lo=Math.min(lo,sample);hi=Math.max(hi,sample);
+      if(hi-lo>=8/32768)break;
+    }
+    if(hi-lo<8/32768)throw new Error('Səs eşidilmir. Mikrofona yaxın danışıb yenidən yazın.');
+    const bytes = new Uint8Array(encodePCM(samples));
     let data = '';
     for (let i=0;i<bytes.length;i+=8192) data += String.fromCharCode(...bytes.subarray(i,i+8192));
     return btoa(data);
@@ -102,7 +111,7 @@
         recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
         const recording=recorder, chunks=[];
         recording.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
-        recording.onerror=()=>{ if(current()) status.textContent='Yazı alınmadı. Audio faylı seç və ya yenidən yoxla.';tracksOff();clearInterval(timer);recorder=null;if(current()){locked(false);record.textContent='Səs yaz';} };
+        recording.onerror=()=>{recording.onstop=null;recording.ondataavailable=null;if(current()) status.textContent='Yazı alınmadı. Audio faylı seç və ya yenidən yoxla.';tracksOff();clearInterval(timer);recorder=null;if(current()){locked(false);record.textContent='Səs yaz';} };
         recording.onstop=()=>{
           const type=recording.mimeType; recorder=null;tracksOff();clearInterval(timer);timer=null;
           if(!current())return;
@@ -120,9 +129,11 @@
           // A small margin keeps slow device stop callbacks below 60 seconds.
           if(seconds>=58 && recording.state==='recording'){record.disabled=true;recording.stop();tracksOff();clearInterval(timer);}
         },250);
-      } catch {
+      } catch(error) {
         tracksOff();recorder=null;
-        if(current()){locked(false);record.textContent='Səs yaz';status.textContent='Mikrofon açılmadı. İcazəni yoxla və ya audio faylı seç.';}
+        if(current()){locked(false);record.textContent='Səs yaz';status.textContent=error.name==='NotAllowedError'
+          ? 'Mikrofon icazəsi verilmədi. Brauzerdə icazəni aç və ya audio faylı seç.'
+          : 'Mikrofon açılmadı. İcazəni yoxla və ya audio faylı seç.';}
       }
     }
     async function transcribe() {
@@ -132,18 +143,25 @@
       const timeout=setTimeout(()=>controller.abort(),35000);
       try {
         const audio=await wav(blob);
-        if(!current() || mine!==revision || controller.signal.aborted)return;
+        if(!current() || mine!==revision)return;
+        if(controller.signal.aborted)throw new DOMException('Timeout','AbortError');
         const client_id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
         const response=await fetch('/ui/transcribe',{method:'POST',cache:'no-store',credentials:'same-origin',redirect:'error',
           headers:{'Content-Type':'application/json'},body:JSON.stringify({session,client_id,audio}),signal:controller.signal});
-        const result=await response.json();
+        const result=await response.json().catch(()=>null);
+        if(!result)throw new Error('Serverdən cavab alınmadı. Səs yazısı hazırdır, yenidən cəhd edə bilərsən.');
         if(!current() || mine!==revision)return;
+        if(response.status===429)throw new Error('Sorğu limiti doldu. Bir qədər sonra yenidən cəhd et.');
         if(!response.ok)throw new Error(typeof result.detail==='string'?result.detail:'Səs çevrilmədi.');
         if(typeof result.text!=='string'||!result.text.trim()||result.text.length>4096)throw new Error('Danışıq tanınmadı.');
         $('#voice-text').value=result.text;review.hidden=false;convert.hidden=true;
         status.textContent='Mətni yoxla. Çata əlavə edilməsi mesajı göndərmir.';$('#voice-text').focus();
       } catch(error) {
-        if(current() && mine===revision)status.textContent=error.name==='AbortError'?'Vaxt bitdi. Mətni yaz və ya yenidən yoxla.':error.message||'Səs çevrilmədi.';
+        if(current() && mine===revision) {
+          if(controller.signal.aborted)status.textContent='Vaxt bitdi. Mətni yaz və ya yenidən yoxla.';
+          else if(error instanceof TypeError)status.textContent='Bağlantı kəsildi. Səs yazısı hazırdır. İnterneti yoxlayıb yenidən cəhd et.';
+          else status.textContent=error.message||'Səs çevrilmədi.';
+        }
       } finally {
         clearTimeout(timeout);if(request===controller)request=null;
         if(current() && mine===revision)locked(false);
@@ -155,6 +173,7 @@
       if(action==='transcribe')void transcribe();
       if(action==='add' && !busy && current() && !review.hidden){
         const text=$('#voice-text').value.trim(); if(text)onDraft(text);
+        else {status.textContent='Əlavə etmək üçün əvvəlcə mətni yaz.';$('#voice-text').focus();}
       }
     },{signal:listeners.signal});
     input.addEventListener('change',()=>{if(!busy)void select(input.files[0]);input.value='';},{signal:listeners.signal});

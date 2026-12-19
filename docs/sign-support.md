@@ -2,7 +2,7 @@
 
 Cavabın yanındakı **İşarə ilə göstər** və maskot düymələri yerli avatar panelini açır. Göstəriş **Başlat** əmri ilə başlayır. Pauza, əvvəlki/növbəti işarə, təkrar, sürət və böyütmə mövcuddur.
 
-Bu, tam cümlə tərcüməçisi deyil. 43 söz işarəsi və 32 hərfin qeydə alınmış koordinatları göstərilir. Paket, balans və tarif kimi bazada olmayan sözlər Azərbaycan barmaq əlifbası ilə ayrıca işarələnir. Uyğun olmayan simvollar və onluq məbləğlər dəyişdirilmədən mətnlə göstərilir. Tam yazılı cavab həmişə saxlanılır.
+Bu, tam cümlə tərcüməçisi deyil. 72 söz işarəsi və 32 hərfin qeydə alınmış koordinatları göstərilir. Paket, balans və tarif kimi bazada olmayan sözlər sürətli rejimdə bütöv yazılır. “Barmaq əlifbası” seçimi onları hərf-hərf göstərir. Uyğun olmayan simvollar və onluq məbləğlər dəyişdirilmədən mətnlə göstərilir. Tam yazılı cavab həmişə saxlanılır.
 
 Cümlə quruluşu, avatarın əl kontaktları və mimikasının başa düşülməsi Azərbaycan işarə dili mütəxəssisi və istifadəçilərlə hələ yoxlanılmayıb. Tərcümə dəqiqliyi barədə faiz iddiası yoxdur.
 

@@ -5,7 +5,7 @@ const root=path.join(__dirname,'../DigiCell_App');
 const data=core.validate(JSON.parse(fs.readFileSync(path.join(root,'assets/signs/azsl.json'),'utf8')));
 assert.equal(data.language,'azsl');
 assert.equal(data.linguistic_review,'pending');
-assert.equal(data.words.length,43);
+assert.equal(data.words.length,72);
 assert.equal(new Set(core.alphabet).size,32);
 assert.deepEqual(new Set(Object.keys(data.letters.letters)),new Set(core.alphabet));
 for(const word of data.words) {
@@ -47,6 +47,13 @@ for(const value of ['12,30','12.30','012','0,30','999999']) {
 }
 assert.equal(core.plan('ödənişəm',data).words,0,'No guessed/mistaken inflection');
 assert.equal(core.plan('',data).steps.length,0);
+const fast=core.compact(core.plan('Mobil balansınız 6,00 AZN deyil.',data));
+assert.deepEqual(fast.steps.map(s=>s.token),['Mobil','balansınız','6,00','AZN','deyil','.']);
+assert.deepEqual(fast.steps.map(s=>s.kind),['word','caption','text','caption','word','text']);
+for(const token of ['mobil','ə']) {
+  const step=core.plan(token,data).steps[0];
+  for(const position of [-0.005,NaN,Infinity])assert.deepEqual(core.frame(step,position),core.frame(step,0));
+}
 assert.throws(()=>core.plan('a'.repeat(6001),data),/uzundur/);
 for(const corrupt of [
   d=>d.language='asl',
@@ -71,5 +78,5 @@ assert.match(app,/privateBalance = !privateBalance;\s*window\.DigiCellSigns\?\.c
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 assert.match(sw,/onDemand=\['assets\/signs\/azsl\.json'/);
 assert.match(sw,/cache\.addAll\(files\.map/);
-console.log('AzSL: 43 source-attributed words, 32 letters, exact amounts/negations, invalid-data rejection, local-only privacy and lazy cache: passed');
+console.log('AzSL: 72 source-attributed words, 32 letters, exact amounts/negations, invalid-data rejection, local-only privacy and lazy cache: passed');
 

@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'digicell-app-v16';
+const cacheName = 'digicell-app-v17';
 const files=['index.html','integration.css','theme.js','theme.css','optimizer.js','voice.js','sign-core.js','sign-avatar.js','signs.js','signs.css','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
 const onDemand=['assets/signs/azsl.json','assets/signs/ATTRIBUTION.txt'];
 const urls = new Set([...files,...onDemand].map(file => new URL(file, self.registration.scope).href));

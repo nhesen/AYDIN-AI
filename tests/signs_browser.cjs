@@ -62,6 +62,11 @@ async function fits(page) {
     await page.getByLabel('İşarə sürəti').selectOption('.5');
     await click(page,'Növbəti işarə');
     await click(page,'Əvvəlki işarə');
+    const spell=page.locator('[data-sign-action=spell]');
+    const count=async()=>Number((await page.locator('[data-sign-status]').textContent()).split('/')[1]);
+    const short=await count();
+    await spell.click();assert.ok(await count()>short);
+    await spell.click();assert.equal(await count(),short);
     await click(page,'Avatarı böyüt');
     await fits(page);
     await page.keyboard.press('Escape');
@@ -96,6 +101,10 @@ async function fits(page) {
     assert.equal(await page.locator('[data-wallet]').last().textContent(),'2,00 ₼');
     assert.equal(await page.locator('.active-pack').count(),1);
 
+    await sign(page,'Balans');
+    assert.equal(await page.locator('[data-sign-action=spell]').getAttribute('aria-pressed'),'true');
+    assert.equal(await count(),6);
+    await close(page);
     await sign(page,'<img src=x onerror=alert(1)> İnternet 12,30 AZN.');
     assert.equal(await panel(page).locator('[data-sign-transcript] img').count(),0);
     assert.match(await page.locator('[data-sign-transcript]').textContent(),/<img/);
