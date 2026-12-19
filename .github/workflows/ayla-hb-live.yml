@@ -1,0 +1,92 @@
+name: Ayla live H and B
+on:
+  push:
+    branches: ["bench/ayla-hb-3b3a1b9-live"]
+    paths: [".github/workflows/ayla-hb-live.yml"]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '3b3a1b9fa4edf82f9a7c7a7b3e3221dded0a6a17' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3b3a1b9fa4edf82f9a7c7a7b3e3221dded0a6a17
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: python -m pip install -q --only-binary=:all: -r requirements.txt
+      - name: Check secret and target profile
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import http.client, json, os, sys, time
+          from ayla.openai_api import _body, _used_tier, _parse
+          key = os.environ.get("OPENAI_API_KEY","").strip()
+          if not key or not key.isascii() or not key.isprintable() or ' ' in key:
+              sys.exit("Missing or malformed repository secret")
+          print("Secret available")
+          body = _body("rominq sms", ["Rominqdə SMS qəbulu", "İnternet paketi"], "ultrafast", "gpt-6.2-astra", "medium")
+          h = {"Authorization":"Bearer "+key,"Content-Type":"application/json"}
+          t = time.monotonic()
+          conn = http.client.HTTPSConnection("api.openai.com",timeout=15)
+          conn.request("POST","/v1/responses",json.dumps(body).encode(),h)
+          r = conn.getresponse()
+          print("OpenAI HTTP",r.status,"ms",round(1000*(time.monotonic()-t)))
+          data = json.loads(r.read(65536))
+          conn.close()
+          if r.status != 200:
+              err = data.get("error") or {}
+              codes = ("invalid_api_key","insufficient_quota","rate_limit_exceeded","model_not_found","unsupported_parameter","unsupported_value","invalid_value","invalid_request_error","billing_hard_limit_reached","access_denied","invalid_model","permission_denied","account_deactivated","invalid_organization","unsupported_country_region_territory")
+              print("Error category",*[v for v in codes if v in (err.get("code"),err.get("type"))])
+              print("Parameter",*[v for v in ("service_tier","reasoning","reasoning.effort","model","text.format","max_output_tokens") if v == err.get("param")])
+              if r.status in (400,403,404):
+                  conn = http.client.HTTPSConnection("api.openai.com",timeout=12)
+                  conn.request("GET","/v1/models",headers=h)
+                  res = conn.getresponse()
+                  if res.status == 200:
+                      ids = {obj["id"] for obj in json.loads(res.read(1048576))["data"]}
+                      print("Available candidates",sorted(ids.intersection({"gpt-6-astra","gpt-6.2-astra","gpt-6.3-astra","gpt-6.1-sol","gpt-6.2-sol","gpt-6-luna","gpt-5.5","gpt-5.4","gpt-5.4-mini","gpt-5.4-nano","gpt-5-mini","gpt-5-nano","gpt-4.1-mini","gpt-4.1-nano"})))
+              sys.exit(1)
+          print("Tier",_used_tier(data),"valid",_parse(data,2) is not None,"model match",str(data.get("model")).startswith(body["model"]))
+          if _parse(data,2) is None or _used_tier(data) != "ultrafast" or not str(data.get("model")).startswith(body["model"]):
+              sys.exit("Model response did not confirm profile")
+          PY
+      - name: Run 80 synthetic conversations
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python -u tools/dialogue_benchmark.py --live
+      - name: Audit combined outcomes
+        if: always() && hashFiles('.runtime/*_openai.json') != ''
+        run: |
+          python - <<'PY'
+          from tests.hard_eval import score, read, HARD
+          from pathlib import Path
+          import statistics, math
+          allturns=[]
+          for label in 'HB':
+              p=Path(f'.runtime/{label}_openai.json')
+              if not p.exists(): continue
+              d=score(read(p),read(HARD/'review.json'))
+              print(label,"hybrid points",d.get('points'),"pending",d["pending_review"])
+              for c in d["cases"]:
+                  allturns.extend(c['turns'])
+                  if c["id"] in d["pending_review"]:
+                      print("Review",c["id"],[(t["reply"],t["ids"],t["errors"]) for t in c["turns"]])
+          ts=sorted(t['ms'] for t in allturns)
+          print("Messages",len(ts),"p50",statistics.median(ts),"p95",ts[math.ceil(.95*len(ts))-1],"max",max(ts),"over 3 s",sum(v>3000 for v in ts))
+          print("Activated",sum("activated" in t["events"] for t in allturns),"unauthorized",sum(t["unauthorized"] for t in allturns),"account errors",sum(not t["account_ok"] for t in allturns))
+          print("Model guided",sum(bool(t.get("ai_guided")) for t in allturns))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('.runtime/*_openai.json') != ''
+        with:
+          name: ayla-live-HB
+          path: .runtime/*_openai.json
+          retention-days: 5
+          include-hidden-files: true
