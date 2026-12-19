@@ -48,20 +48,22 @@
  <section id="thread" aria-label="Söhbət" hidden>
    <div class="threadtop"><div><img src="/static/ayla.webp" alt=""><strong>Ayla</strong><span>Virtual köməkçi</span></div>
    <button class="subtle" data-act="new"><i data-icon="edit"></i>Yeni söhbət</button></div>
-   <div id="stream" tabindex="0" role="log" aria-label="Mesajlar" aria-live="polite"></div>
+   <div id="stream" tabindex="0" role="log" aria-label="Mesajlar" aria-live="off"></div>
  </section>
  <section id="page" hidden></section>
  <div id="dock">
+  <button id="awaitingOffer" class="chip" data-act="chat" hidden></button>
   <form id="composer">
     <button type="button" class="round plus" aria-label="Digər xidmətlər" title="Digər xidmətlər" data-act="services"><i data-icon="plus"></i></button>
     <textarea id="input" aria-label="Aylaya mesaj" rows="1" placeholder="Sualınızı yazın..." maxlength="1200" autocomplete="off" spellcheck="false"></textarea>
-    <button type="button" data-act="mic" class="mic" aria-label="Səsli daxiletmə" title="Səsli daxiletmə"><i data-icon="mic"></i></button>
+    <button type="button" data-act="mic" aria-pressed="false" class="mic" aria-label="Səsli daxiletmə" title="Səsli daxiletmə"><i data-icon="mic"></i></button>
     <button type="submit" class="send" aria-label="Göndər" title="Göndər"><i data-icon="send"></i></button>
   </form>
  </div>
 </main>
 <footer><button data-act="demo" title="Sınaq rejimi haqqında"><i data-icon="shield"></i>HackProp demosu <span>·</span> Real ödəniş edilmir</button></footer>
 <dialog id="drawer" aria-labelledby="drawtitle"><div class="drawhead"><h2 id="drawtitle"></h2><button aria-label="Bağla" data-act="close" class="round"><i data-icon="close"></i></button></div><div id="drawbody"></div></dialog>
+<div id="announcement" role="status" aria-atomic="true"></div>
 <div id="snack" role="status" aria-live="polite"></div>
 <noscript>Bu demo üçün brauzerinizdə JavaScript-i aktiv edin.</noscript>
 </body>

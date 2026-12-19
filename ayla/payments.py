@@ -6,6 +6,8 @@ in the transport call. A reusable quote contains no message or bearer token.
 
 from __future__ import annotations
 
+from time import monotonic
+
 from . import transport
 
 # Organizer's activation catalogue, in qəpik. Other KB products are informational.
@@ -17,6 +19,7 @@ PACKS = (
 _CATALOGUE = {p["id"]: p for p in PACKS}
 _PUBLIC = ("tariff", "line_status", "mobile_q", "wallet_q", "roaming_active", "version")
 _PACK_FIELDS = ("pack_id", "used_pct", "auto_renew")
+_NOT_FETCHED = object()
 
 
 def money(q: int) -> str:
@@ -39,6 +42,7 @@ def _valid(a):
         and _label(a.get("tariff"))
         and a.get("line_status") in ("active", "outgoing_blocked")
         and type(a.get("roaming_active")) is bool
+        and (a.get("last_receipt") is None or isinstance(a["last_receipt"], dict))
         and all(_natural(a.get(k)) for k in ("mobile_q", "wallet_q", "version"))
         and isinstance(a.get("packs"), list)
         and all(
@@ -65,14 +69,17 @@ def get_account(turn: dict) -> dict | None:
     token = turn.get("account_token")
     if not _label(token):
         return None
+    # Retry a fast transient fault once. Do not spend a second full timeout
+    # when the account service is already slow.
+    start = monotonic()
     for _ in range(2):
         try:
             status, account = transport.call("/account", token=token)
         except (OSError, ValueError):
-            continue
+            status, account = 0, None
         if status == 200:
             return account if _valid(account) else None
-        if status not in (0, 502, 503, 504):
+        if status not in (0, 502, 503, 504) or monotonic() - start > 0.45:
             break
     return None
 
@@ -243,7 +250,14 @@ def quote(
     return result, pending
 
 
-def _verified(a, p, receipt):
+def _same_purchase(receipt, p, turn):
+    return isinstance(receipt, dict) and (
+        receipt.get("quote_request_id") == p["quote_request_id"]
+        or receipt.get("request_id") == turn["request_id"]
+    )
+
+
+def _verified(a, p, receipt, *, request_id=None):
     """Require a matching receipt and the exact resulting state, not a balance guess."""
     if not _valid(a) or a["account_id"] != p["account_id"]:
         return False
@@ -251,27 +265,34 @@ def _verified(a, p, receipt):
         return False
     if not _label(receipt.get("request_id")) or receipt["request_id"] == p["quote_request_id"]:
         return False
-    expected = dict(
-        quote_request_id=p["quote_request_id"],
-        pack_id=p["id"],
-        paid_mobile_q=p["mobile"],
-        paid_wallet_q=p["wallet"],
-        price_q=p["price"],
-        days=p["days"],
-        version=p["version"] + 1,
-    )
-    if any(type(receipt.get(k)) is not type(v) or receipt[k] != v for k, v in expected.items()):
+    if request_id is not None and receipt["request_id"] != request_id:
+        return False
+    expected = {
+        "quote_request_id": p["quote_request_id"],
+        "pack_id": p["id"],
+        "paid_mobile_q": p["mobile"],
+        "paid_wallet_q": p["wallet"],
+        "price_q": p["price"],
+        "days": p["days"],
+        "version": p["version"] + 1,
+    }
+    if a.get("last_receipt") != receipt or any(
+        type(r.get(k)) is not type(v) or r[k] != v
+        for r in (receipt, a["last_receipt"])
+        for k, v in expected.items()
+    ):
         return False
     before = p["snapshot"]
     return (
-        a.get("last_receipt") == receipt
-        and a["version"] == receipt["version"]
+        a["version"] == receipt["version"]
         and a["tariff"] == before["tariff"]
+        and a["line_status"] == before["line_status"]
+        and a["roaming_active"] == before["roaming_active"]
         and a["mobile_q"] == before["mobile_q"] - p["mobile"]
         and a["wallet_q"] == before["wallet_q"] - p["wallet"]
         and public_account(a)["packs"]
         == [dict(pack, auto_renew=False) for pack in before["packs"]]
-        + [dict(pack_id=p["id"], used_pct=0, auto_renew=True)]
+        + [{"pack_id": p["id"], "used_pct": 0, "auto_renew": True}]
     )
 
 
@@ -291,8 +312,12 @@ def _success(a, p, recovered=False):
     )
 
 
-def confirm(turn: dict, pending: dict) -> dict:
-    """Call only after explicit consent. Never repeat POST, even after a timeout."""
+def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
+    """Call only after explicit consent. Never repeat POST, even after a timeout.
+
+    Only pass a fresh /account response fetched with this confirmation turn's
+    token. Omitting the argument triggers a read, explicit None means read failed.
+    """
     p = pending
     if (
         not isinstance(p, dict)
@@ -310,37 +335,42 @@ def confirm(turn: dict, pending: dict) -> dict:
         return _changed()
     if any(p[k] != v for k, v in _offer(before, _pack(p)).items()):
         return _changed()
-    account = get_account(turn)
-    if account is None:
+    if not _label(turn.get("account_token")):
+        return _unavailable()
+    account = get_account(turn) if current_account is _NOT_FETCHED else current_account
+    if not _valid(account):
         return _unavailable()
     if account["account_id"] != p["account_id"]:
         return _changed()
-    if _verified(account, p, account.get("last_receipt")):
-        return _success(account, p, recovered=True)
+    prior = account.get("last_receipt")
+    if _same_purchase(prior, p, turn):
+        # A prior attempt using one of these identifiers must never be sent
+        # again, even if the receipt or remaining balances look inconsistent.
+        return _success(account, p, recovered=True) if _verified(account, p, prior) else _unknown()
     if public_account(account) != p["snapshot"]:
         return _changed()
     problem = restriction(account, p, p.get("budget"), p.get("allow_wallet", False))
     if problem:
         return problem
 
-    body = dict(
-        quote_request_id=p["quote_request_id"],
-        pack_id=p["id"],
-        version=p["version"],
-        mobile_q=p["mobile"],
-        wallet_q=p["wallet"],
-    )
+    body = {
+        "quote_request_id": p["quote_request_id"],
+        "pack_id": p["id"],
+        "version": p["version"],
+        "mobile_q": p["mobile"],
+        "wallet_q": p["wallet"],
+    }
     try:
         status, data = transport.call("/activate", body=body, token=turn["account_token"])
     except (OSError, ValueError):
         status, data = 0, {}
     if not isinstance(data, dict):
         data = {}
+    replayed = status == 200 and data.get("status") == "replayed"
+    request_id = None if replayed else turn["request_id"]
     if status == 200 and data.get("status") in ("activated", "replayed"):
         after, receipt = data.get("account"), data.get("receipt")
-        if _verified(after, p, receipt) and (
-            data["status"] == "replayed" or receipt["request_id"] == turn["request_id"]
-        ):
+        if _verified(after, p, receipt, request_id=request_id):
             return _success(after, p)
     if status == 409 and data.get("error") == "activation_rejected":
         return _info(
@@ -358,8 +388,16 @@ def confirm(turn: dict, pending: dict) -> dict:
 
     # On connection loss the offer may already have been charged. Read only.
     after = get_account(turn)
-    if after and _verified(after, p, after.get("last_receipt")):
+    if after and _verified(after, p, after.get("last_receipt"), request_id=request_id):
         return _success(after, p, recovered=True)
     if status in (409, 422) and after and after["account_id"] == p["account_id"]:
-        return restriction(after, p, p.get("budget"), p.get("allow_wallet", False)) or _changed()
+        if _same_purchase(after.get("last_receipt"), p, turn):
+            return _unknown()
+        problem = restriction(after, p, p.get("budget"), p.get("allow_wallet", False)) or _info(
+            "Xidmət alışı qəbul etmədi. Cari şərtlərlə yeni təklif alın və ayrıca təsdiqləyin.",
+            "HP-06",
+            "HP-07",
+            suggestions=["Paketləri müqayisə et", "Balansımı göstər"],
+        )
+        return dict(problem, account=public_account(after))
     return _unknown()

@@ -98,6 +98,8 @@ class Integration(unittest.TestCase):
             PYTHONDONTWRITEBYTECODE="1",
         )
         cls.env.pop("REDIS_URL", None)
+        if cls.env.get("AYDIN_TEST_REDIS_URL"):
+            cls.env["REDIS_URL"] = cls.env["AYDIN_TEST_REDIS_URL"]
         cls.launch(
             ["kit/service.py", "--db", str(Path(tmp.name) / "sandbox.db"), "--port", str(port)],
             cls.hp + "/account",
@@ -149,6 +151,30 @@ class Integration(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("18/18 texniki", result.stdout)
         self.assertIn("11/11 cavabda", result.stdout)
+
+    def test_restricted_payment_never_queues_a_charge(self):
+        for first, second in [
+            ("Pulqabına toxunma", "3 GB al, pulqabımdan çıxmasın"),
+            ("Pulqabımdan max 2 AZN", BUY),
+            ("Pulqabımdan ən çox 2 manat 99 qəpik tut.", BUY),
+            ("Pulqabımdan cəmi 50 qəpik", BUY),
+            (BUY, "3 GB al dedim, amma vaz keçdim"),
+            (BUY, "Mobil balans yetirsə al"),
+            (BUY, "Bəli, amma yalnız kartdan ödə"),
+            (BUY, "Hə, aktiv et, amma pulqabıdan getməsin"),
+            ("Pulqabımdan istifadə etmə", "3 GB al, pulqabımdan pul silmə"),
+        ]:
+            with self.subTest(first=first, second=second):
+                sid, _ = self.ask("split", first)
+                self.ask(sid, second)
+                self.ask(sid, YES)
+                self.assertEqual(self.report(sid, 0, 600, 500), [])
+
+    def test_wallet_ceiling_exact_match(self):
+        sid, _ = self.ask("split", "Pulqabımdan maksimum 3 AZN çıxsın")
+        self.ask(sid, BUY)
+        self.ask(sid, YES)
+        self.assertEqual(self.report(sid, 1, 0, 200), ["activated"])
 
     def test_concurrent_replay(self):
         sid, _ = self.ask("split", BUY)

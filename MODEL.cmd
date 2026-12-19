@@ -3,6 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
 set "OLLAMA_HOST=127.0.0.1:11434"
 set "AYDIN_OLLAMA=auto"
+set "AYDIN_WARMUP=1"
 set "OLLAMA_MODEL=qwen3:4b-instruct"
 set "AYDIN_EMBED_MODEL="
 where ollama >nul 2>&1

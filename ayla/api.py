@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import secrets
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -12,13 +14,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import transport
-from .dialogue import DOC, TARIFFS, assist, respond, say
+from .dialogue import DOC, KB, TARIFFS, assist, respond, say
 from .payments import PACKS, get_account, public_account
 from .state import Store, key, remember
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
 app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
+if os.getenv("AYDIN_WARMUP") == "1":
+    threading.Thread(target=KB.ai.warmup, daemon=True).start()
 FIXTURES = {
     "split": "Bölünmüş ödəniş · 6 + 5 ₼",
     "standard": "Mobil balans · 15 ₼",
@@ -112,6 +116,13 @@ def process(turn):
         if state.setdefault("account_key", account_key) != account_key:
             return say("Hesab bu dialoqa aid deyil. Əməliyyat edilmədi.", "HP-03")
         result = respond(turn, account, state)
+        if result.get("kind") == "support" and "HP-07" in result["source_ids"]:
+            # The response may be missing after an accepted charge. The UI must
+            # not label the snapshot taken before the POST as current.
+            result["account_stale"] = True
+            result["suggestions"] = ["Balansımı göstər", "Operatorla əlaqə"]
+        if result.get("summary"):
+            state["issue"] = result["summary"]
         result.setdefault("account", public_account(account))
         result["pending"] = bool(state.get("pending"))
         result.setdefault("kind", "info")

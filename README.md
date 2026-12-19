@@ -50,8 +50,8 @@ Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauze
 - `static/` əvvəlki Ayla dizaynının HTML, CSS və JavaScript versiyasıdır. İnterfeysi FastAPI təqdim edir. Ayrı Node.js serverinə ehtiyac yoxdur.
 - `ayla/api.py` brauzerin `/ui/message` sorğusunu və rəsmi `POST /chat` sorğusunu eyni `process` funksiyasına ötürür. Yalnız lokal demo serveri `/practice/turn` çağırır. Brauzerə müvəqqəti dialoq açarı və icazəli hesab sahələri verilir.
 - `ayla/knowledge.py` hər açılışda 95 əsas, 8 qayda və 58 əlavə bölməni JSONL-dən indeksləyir. Azərbaycan hərfləri və yazılış variantları normallaşdırılır. Mənbələr cavabın altında açıla bilir.
-- `ayla/local_ai.py` qeyri-müəyyən suallarda lokal vektor oxşarlığını və Qwen ilə məhdud mənbə seçimini dəstəkləyir. Qwen yalnız namizəd mənbə kodu və ya `none` seçir. Modelə baza lüğətindən seçilmiş sözlər və sənəd hissələri gedir. Model hesab məlumatı, giriş kodu və dialoq tarixçəsi almır. Qiymət və təsdiq qərarı Python qaydalarından gəlir.
-- `ayla/dialogue.py` müddət, həcm, büdcə və pulqabı şərtlərini saxlayır. Məlumat sorğusu, hesablamalar, düzəliş, imtina və təsdiqi ayırır. Rominq və digər xidmət problemlərində dəstəyə göndərilə bilən xülasə hazırlayır.
+- `ayla/local_ai.py` qeyri-müəyyən suallarda lokal vektor oxşarlığını və Qwen ilə məhdud mənbə seçimini dəstəkləyir. Qwen yalnız uyğun başlığın sıra nömrəsini seçə bilər. 0 imtina deməkdir. Modelə baza lüğətindən seçilmiş sözlər və ən çox dörd başlıq gedir. Vaxt limiti 2,4 saniyədir. Nəticə qeyri-müəyyəndirsə, Ayla dəqiqləşdirmə istəyir. Model hesab məlumatı, giriş kodu və dialoq tarixçəsi almır. Qiymət və təsdiq qərarı Python qaydalarından gəlir.
+- `ayla/constraints.py` ümumi büdcəni və pulqabından çıxmağa icazə verilən məbləği ayrıca qəpiklə hesablayır. `ayla/dialogue.py` bu hədləri, müddəti və həcmi söhbətdə saxlayır. Məlumat sorğusu, hesablamalar, düzəliş, imtina və təsdiqi ayırır. Rominq və digər xidmət problemlərində dəstəyə göndərilə bilən xülasə hazırlayır.
 - `ayla/payments.py` əməliyyatları tam qəpiklə hesablayır. Alış üçün yalnız 2 GB / 7 gün / 4 ₼, 3 GB / 28 gün / 9 ₼ və 6 GB / 28 gün / 12 ₼ mövcuddur. Xətti, son paketin 95% həddini, balansları və hesabın versiyasını yoxlayır. Cavab itərsə təkrar ödəniş göndərmədən qəbzi və hesabı oxuyur.
 - `ayla/state.py` bir proses üçün SQLite, bir neçə proses üçün ortaq Redis və dialoq kilidi təqdim edir. Aktiv olmayan dialoqların müddəti 6 saatdır. Son 80 sorğu üzrə nəticə saxlanır. Giriş kodunun özü saxlanmır.
 - `kit/` təşkilatçının simulyatorunu, açıq testlərini, müştəri köməkçisini və bilik bazasını ehtiva edir. Açıq ssenarilər testlər üçündür. Cavab xidməti onları oxumur.
@@ -63,13 +63,38 @@ Virtual mühitin Python-u ilə işə sal. İnteqrasiya sınağı iki müvəqqət
 ```sh
 python -m unittest discover -s tests -v
 python tests/e2e.py
+python tests/scenarios.py
 ```
 
-Açıq ssenarilərin mətnini və istinadlarını görmək üçün standart portlarda lokal server işləyərkən ayrıca terminalda `python kit/check_public.py --show` çalışdır. Paket seçiminin ayrıca testi üçün Node.js ilə `node tests/optimizer.cjs` işə sal.
+Lokal server standart portlarda işləyərkən `python kit/check_public.py --show` açıq sualları, verilən cavabları və istinadları göstərir. Redis sınağı üçün yalnız ayrıca sınaq bazasının ünvanını `AYDIN_TEST_REDIS_URL` dəyişəninə ver. İnteqrasiya sınağı adi `REDIS_URL` dəyərini istifadə etmir.
 
-`python tools/benchmark.py --model qwen3:4b-instruct` əvvəlki lokal model sınaq skriptidir. Ollama işləməlidir. Çatışmayan modeli endirə bilər. Niyyət təsnifatını ölçür, heç bir hesaba qoşulmur. Tam tətbiqin sürəti ayrıca ölçülməlidir.
+Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr lokal xidmətləri özü açır. Python interpreterinin tam yolunu `PYTHON` dəyişəni ilə də göstərmək olur. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
 
-Lokal yoxlamada 10 açıq ssenari üzrə 18/18 texniki yoxlama, mənbə tələb olunan cavablarda 11/11 uyğunluq alınıb. Bunlar yarış balını müəyyən etmir. İnteqrasiya sınaqlarında Ollama söndürülür, model interfeysi ayrıca süni cavablarla yoxlanır.
+### Əvvəlki versiya ilə müqayisə
+
+Eyni suallar, eyni HackProp simulyatoru və söndürülmüş Ollama ilə [ilk versiya](https://github.com/nhesen/AYDIN-AI/commit/db59cd16a3b33821b70e571edc7f404c97830f93) və bu buraxılış müqayisə edilib.
+
+| Yoxlama | İlk versiya | Bu buraxılış |
+| --- | ---: | ---: |
+| Açıq texniki yoxlamalar | 18/18 | 18/18 |
+| Açıq nümunələrdə tələb olunan mənbə qrupları | 11/11 | 11/11 |
+| Komandanın 80 mesajdan ibarət 48 ssenarisi | 28/48 | 48/48 |
+| Həmin ssenarilərdə gözlənilən yekun hesab vəziyyəti | 44/48 | 48/48 |
+| 153 mövzu və 30 danışıq variantı üzrə dialoqda düzgün istinad və alış təklifinin olmaması | 105/183 | 183/183 |
+
+Əlavə sınaqlar kodun təkmilləşdirilməsində istifadə olunub. Bu nəticələr gizli yarış balını ölçmür. Ssenariləri köhnə versiya ilə təkrarlamaq üçün `python tests/scenarios.py --root ../old-release` işlət. Uğursuz sınaqda çıxış kodu sıfırdan fərqli olur.
+
+Linux-da Python 3.10, 3.11 və 3.12 ilə 66 modul və 14 inteqrasiya testi keçdi. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
+
+### Modelləri ayrıca ölçmək
+
+Ollama açıq olmalıdır. `python tools/check_models.py` quraşdırılmış Qwen3 4B ilə 5 nümunə üzrə başlıq seçimini yoxlayır. `--embed` əlavə edəndə BGE-M3 də quraşdırılmış olmalıdır. Hər iki model lokal prosessorda sınaqdan keçirilib.
+
+- Tam sənədlə seçim 2,4 saniyə ərzində 0/5 nəticə verdi. Qısa başlıqlar və eyni sistem təlimatı ilə əvvəlcədən hazırlanan model son iki sınaqda 5/5 nəticə verdi. Hazır model üçün median vaxt 1,25–1,28 saniyə oldu. İlk hazırlıq təxminən 5,5 saniyə çəkdi.
+- BGE-M3 153 bölməni təxminən 34 saniyədə indekslədi. Üç nümunənin hər birində uyğun bölmə ilk üç nəticəyə düşdü.
+- `python tools/benchmark.py --model qwen3:4b-instruct` ayrıca niyyət sınağıdır. Model yoxdursa, onu yükləyir. İlkin təlimatla 2/6, yenilənmiş təlimatla 5/6 nəticə alındı. Model ləğv edilmiş təklifdən sonra “Hə” cavabını təsdiq saydı. Alış icazəsini server yoxlayır. Qüvvədə olan təklif yoxdursa hesab dəyişmir.
+
+Bu kiçik model sınaqlarında hesab xidməti çağırılmır. Sürət kompüterin imkanlarından asılıdır.
 
 ## Qiymətləndirmə serveri
 
@@ -82,6 +107,7 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `REDIS_URL` | Bir neçə işçi və ya server replikası üçün eyni Redis bazası |
 | `AYDIN_STATE_DIR` | Tək prosesdə yazıla bilən SQLite qovluğu |
 | `AYDIN_OLLAMA` | `auto` lokal modelə baxır, `off` yalnız qayda və mətn axtarışını işlədir |
+| `AYDIN_WARMUP=1` | Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
 | `OLLAMA_MODEL` | Standart seçim `qwen3:4b-instruct` |
 | `AYDIN_EMBED_MODEL` | Boş olduqda vektor axtarışı sönür. Lokal `bge-m3` seçilərsə indeks ilk ehtiyacda arxa planda qurulur. |
 
@@ -103,6 +129,19 @@ Docker obrazında yalnız qiymətləndirmə API-si və bilik bazası var. Ollama
 `GET /health` tətbiq və indeksin vəziyyətini göstərir. Hesab xidməti ilə bağlantını ayrıca yoxla. Xaricə HTTPS vasitəsilə yalnız `POST /chat` çıxar. Sorğu gövdəsinin jurnala yazılmasını söndür. Cavab yalnız `reply` və `source_ids` sahələrindən ibarətdir.
 
 Təhvil üçün təşkilatçının verdiyi komanda kodunu, tam HTTPS ünvanını və həmin kodla adlandırılmış ZIP-i istifadə et. Arxivə məxfi dəyər, hesab tarixçəsi və model çəkiləri daxil etmə. Təhvil vaxtı 19 dekabr 2026, Bakı vaxtı ilə 22:00-dır. Yoxlama bitənədək eyni versiyanı işlək saxla.
+
+## Repolardakı yanaşmaların tətbiqi
+
+Aşağıdakı modulların mənbə koduna baxılıb. Tətbiqin məntiqi HackProp-un protokoluna uyğun ayrıca yazılıb. Bu repoları quraşdırmağa ehtiyac yoxdur.
+
+| Baxılan modul | AYDIN AI-də tətbiqi |
+| --- | --- |
+| [Kermits](https://github.com/ifurkanatasoy/TEKNOFEST2025-1st-Place-TDDI) və [ALFAI agenti](https://github.com/ALFAINLP/TDDI_2025_ALFAI/blob/main/agent_runner.py) | `dialogue.py` məlumat, təklif, imtina və təsdiq axınlarını ayırır. |
+| [ALFAI yaddaşı](https://github.com/ALFAINLP/TDDI_2025_ALFAI/blob/main/memory.py) | `state.py` hər sessiyanın təklifini və büdcəsini ayrıca saxlayır. |
+| [TürkLogos sənəd seçimi](https://github.com/2025-BERTEMaL-SenaryoKategorisi/TurkLogos-SenaryoKategorisi/blob/main/agent/graph/nodes/grade_documents.py) | `knowledge.py` uyğunluğu yoxlayır. `local_ai.py` yalnız namizəd başlıqlar arasından seçim qəbul edir. |
+| [Wisal kataloqu](https://github.com/SulaimanAlluhaib/wisal/blob/main/backend/catalog.py) | `payments.py` qiymət və paket siyahısını serverdə saxlayır. |
+| [LinkCortex agentləri](https://github.com/moayd0124-debug/linkcortex/blob/main/app/agents.js) və [niyyət təhlili](https://github.com/moayd0124-debug/linkcortex/blob/main/app/understand.js) | Problem, yoxlama və dəstəyə verilən xülasə ayrı işlənir. |
+| [tau² qiymətləndirməsi](https://github.com/sierra-research/tau2-bench/blob/main/src/tau2/evaluator/evaluator.py) | `tests/scenarios.py` cavabın məzmununu, aktivləşməni və hər iki balansı müstəqil yoxlayır. |
 
 ## Mənbələr və istifadə edilmiş işlər
 

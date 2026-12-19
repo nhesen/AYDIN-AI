@@ -10,11 +10,14 @@ from urllib import error, request
 BASE = "http://127.0.0.1:11434/api/"
 HTTP = request.build_opener(request.ProxyHandler({}))
 MODELS = ("qwen3:4b-instruct", "qwen3.5:4b", "qwen3.5:2b", "gemma4:12b")
-TASK = """Azərbaycan dilində mobil xidmət çatının son mesajını təsnif et.
-price = qiymət sualı, buy = yeni alış istəyi, confirm = təklifin açıq təsdiqi,
-cancel = imtina və ya pulqabına qadağa, support = texniki çətinlik,
-clarify = yetərli məlumat yoxdur. Əvvəlki təklif ləğv edilibsə tək 'hə' kifayət etmir.
-Yalnız göstərilən JSON formatında cavab ver."""
+TASK = """Classify the last Azerbaijani message in a mobile operator chat. Use the prior assistant turn to decide if an offer is still open. Output exactly one JSON intent.
+price: asks the cost or conditions, no purchase (qiymət, neçəyə, neçiyə, neçə manat).
+buy: requests a new bundle or activation (al, qoş, bağla, aktivləşdir), with no current quote.
+confirm: explicitly accepts a pending price and split payment. Requires a quote immediately before acceptance (bəli, hə, razıyam, təsdiq edirəm).
+cancel: declines, stops purchase or prohibits spending wallet funds (imtina, dəymə, götürmə, istifadə etmə).
+support: service failure, roaming or connectivity problem (şəbəkə, işləmir).
+clarify: missing information, or yes after expired or withdrawn quote (ləğv edildi).
+Do not answer the customer. Return the intent only."""
 LABELS = ["price", "buy", "confirm", "cancel", "support", "clarify"]
 SCHEMA = {
     "type": "object",

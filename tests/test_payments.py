@@ -13,40 +13,40 @@ def turn(rid):
 
 
 def account(**overrides):
-    base = dict(
-        account_id="alice",
-        version=1,
-        tariff="DM-05",
-        line_status="active",
-        mobile_q=600,
-        wallet_q=500,
-        roaming_active=True,
-        packs=[],
-        last_receipt=None,
-    )
+    base = {
+        "account_id": "alice",
+        "version": 1,
+        "tariff": "DM-05",
+        "line_status": "active",
+        "mobile_q": 600,
+        "wallet_q": 500,
+        "roaming_active": True,
+        "packs": [],
+        "last_receipt": None,
+    }
     return {**base, **overrides}
 
 
 def pack(used, key="NET-02", auto=True):
-    return dict(pack_id=key, used_pct=used, auto_renew=auto)
+    return {"pack_id": key, "used_pct": used, "auto_renew": auto}
 
 
 def activation():
-    receipt = dict(
-        receipt_id="purchase",
-        request_id="accept",
-        quote_request_id="offer",
-        pack_id="NET-01",
-        paid_mobile_q=600,
-        paid_wallet_q=300,
-        days=28,
-        price_q=900,
-        version=2,
-    )
+    receipt = {
+        "receipt_id": "purchase",
+        "request_id": "accept",
+        "quote_request_id": "offer",
+        "pack_id": "NET-01",
+        "paid_mobile_q": 600,
+        "paid_wallet_q": 300,
+        "days": 28,
+        "price_q": 900,
+        "version": 2,
+    }
     after = account(
         mobile_q=0, wallet_q=200, version=2, packs=[pack(0, "NET-01")], last_receipt=receipt.copy()
     )
-    return dict(status="activated", account=after, receipt=receipt)
+    return {"status": "activated", "account": after, "receipt": receipt}
 
 
 class WalletGuardTests(unittest.TestCase):
@@ -127,7 +127,13 @@ class WalletGuardTests(unittest.TestCase):
         self.assertNotIn("sample-bearer", json.dumps(result))
         self.assertNotIn("last_receipt", result["account"])
         token = self.accept["account_token"]
-        body = dict(pack_id="NET-01", quote_request_id="offer", version=1, mobile_q=600, wallet_q=300)
+        body = {
+            "pack_id": "NET-01",
+            "quote_request_id": "offer",
+            "version": 1,
+            "mobile_q": 600,
+            "wallet_q": 300,
+        }
         self.assertEqual(
             self.request.call_args_list,
             [call("/account", token=token), call("/activate", body=body, token=token)],
@@ -145,17 +151,61 @@ class WalletGuardTests(unittest.TestCase):
             self.assertNotEqual(pay.confirm(data, pending)["kind"], "success")
         self.request.assert_not_called()
 
+    def test_fresh_account_from_current_turn_avoids_second_read(self):
+        self.request.return_value = (200, activation())
+        result = pay.confirm(self.accept, self.pending, current_account=account())
+        self.assertEqual(result["kind"], "success")
+        self.assertEqual([c.args[0] for c in self.request.call_args_list], ["/activate"])
+        self.assertEqual(self.request.call_args.kwargs["token"], self.accept["account_token"])
+
+    def test_fresh_account_cannot_override_refusal_or_missing_token(self):
+        for changes in ({"allow_wallet": False}, {"budget": 899}, {"budget": -10}):
+            pending = dict(self.pending, **changes)
+            result = pay.confirm(self.accept, pending, current_account=account())
+            self.assertNotEqual(result["kind"], "success")
+        for token in (None, "", " "):
+            accept = dict(self.accept, account_token=token)
+            result = pay.confirm(accept, self.pending, current_account=account())
+            self.assertEqual(result["kind"], "support")
+        self.request.assert_not_called()
+
+    def test_failed_or_malformed_fresh_snapshot_is_final(self):
+        for bad in (
+            None,
+            {},
+            account(wallet_q=-1),
+            account(mobile_q=-1),
+            account(version=True),
+            account(last_receipt="indeterminate"),
+            account(packs=[pack(-1)]),
+        ):
+            result = pay.confirm(self.accept, self.pending, current_account=bad)
+            self.assertEqual(result["kind"], "support")
+        self.request.assert_not_called()
+
+    def test_ambiguous_existing_receipt_prevents_another_attempt(self):
+        for prior in ({"request_id": "accept"}, {"quote_request_id": "offer"}, activation()["receipt"]):
+            a = account(last_receipt=prior)
+            result = pay.confirm(self.accept, self.pending, current_account=a)
+            self.assertEqual(result["kind"], "support")
+            self.assertNotIn("account", result)
+        self.request.assert_not_called()
+
     def test_recheck_all_conditions_at_confirmation(self):
         for changed in (
-            dict(account_id="bob"),
-            dict(version=2),
-            dict(mobile_q=700),
-            dict(wallet_q=350),
-            dict(packs=[pack(94)]),
-            dict(line_status="outgoing_blocked"),
-            dict(tariff="DM-04"),
+            {"account_id": "bob"},
+            {"version": 2},
+            {"mobile_q": 700},
+            {"wallet_q": 350},
+            {"packs": [pack(94)]},
+            {"line_status": "outgoing_blocked"},
+            {"tariff": "DM-04"},
+            {"roaming_active": False},
         ):
             self.request.reset_mock()
+            result = pay.confirm(self.accept, self.pending, current_account=account(**changed))
+            self.assertNotEqual(result["kind"], "success")
+            self.request.assert_not_called()
             self.request.return_value = (200, account(**changed))
             self.assertNotEqual(pay.confirm(self.accept, self.pending)["kind"], "success")
             self.request.assert_called_once_with("/account", token=self.accept["account_token"])
@@ -181,6 +231,37 @@ class WalletGuardTests(unittest.TestCase):
         self.assertEqual(pay.confirm(turn("repeat"), self.pending)["kind"], "success")
         self.assertEqual(self.request.call_count, 1)
 
+    def test_service_replay_may_have_an_older_confirmation_id(self):
+        self.request.return_value = (200, dict(activation(), status="replayed"))
+        result = pay.confirm(turn("repeat"), self.pending, current_account=account())
+        self.assertEqual(result["kind"], "success")
+        self.assertEqual(self.request.call_count, 1)
+
+    def test_failure_during_commit_rechecks_latest_account_without_post_retry(self):
+        for status, error, after, source in [
+            (409, "stale_quote", account(version=2), "HP-06"),
+            (422, "insufficient_funds", account(wallet_q=0), "HP-05"),
+            (422, "usage_below_95", account(packs=[pack(94)]), "NET-24"),
+        ]:
+            self.request.reset_mock()
+            self.request.side_effect = [(status, {"error": error}), (200, after)]
+            result = pay.confirm(self.accept, self.pending, current_account=account())
+            self.assertEqual(result["kind"], "info")
+            self.assertIn(source, result["source_ids"])
+            self.assertEqual(result["account"], pay.public_account(after))
+            self.assertEqual([c.args[0] for c in self.request.call_args_list], ["/activate", "/account"])
+
+    def test_wrong_confirmation_or_missing_evidence_after_connection_loss(self):
+        for response in [(0, {}), (503, {"error": "outcome_unknown"}), (409, {"error": "conflict"})]:
+            after = activation()["account"]
+            after["last_receipt"]["request_id"] = "unrelated"
+            self.request.reset_mock()
+            self.request.side_effect = [response, (200, after)]
+            result = pay.confirm(self.accept, self.pending, current_account=account())
+            self.assertEqual(result["kind"], "support")
+            self.assertNotIn("account", result)
+            self.assertEqual([c.args[0] for c in self.request.call_args_list], ["/activate", "/account"])
+
     def test_never_claim_success_for_inconsistent_or_missing_evidence(self):
         for key, bad in [
             ("last_receipt", None),
@@ -190,6 +271,10 @@ class WalletGuardTests(unittest.TestCase):
             ("wallet_q", 0),
             ("version", 3),
             ("tariff", "DM-04"),
+            ("roaming_active", False),
+            ("line_status", "outgoing_blocked"),
+            ("last_receipt", dict(activation()["receipt"], version=2.0)),
+            ("last_receipt", dict(activation()["receipt"], request_id="wrong")),
             ("last_receipt", dict(activation()["receipt"], quote_request_id="other")),
             ("last_receipt", dict(activation()["receipt"], paid_mobile_q=0)),
         ]:
@@ -208,8 +293,21 @@ class WalletGuardTests(unittest.TestCase):
         self.assertEqual(pay.confirm(self.accept, self.pending)["kind"], "support")
         self.assertEqual(self.request.call_count, 1)
 
+    def test_only_fast_transient_reads_are_retried(self):
+        for fault in (TimeoutError(), (0, {}), (502, {}), (503, {}), (504, {})):
+            self.request.reset_mock()
+            self.request.side_effect = [fault, (200, account())]
+            with patch.object(pay, "monotonic", side_effect=[0, 0.01]):
+                self.assertEqual(pay.get_account(self.accept), account())
+            self.assertEqual(self.request.call_count, 2)
+        self.request.reset_mock()
+        self.request.side_effect = [TimeoutError()]
+        with patch.object(pay, "monotonic", side_effect=[0, 2.4]):
+            self.assertIsNone(pay.get_account(self.accept))
+        self.request.assert_called_once_with("/account", token=self.accept["account_token"])
+
     def test_malformed_pack_fields_cannot_leak(self):
-        hidden = dict(account_token="never-forward")
+        hidden = {"account_token": "never-forward"}
         view = pay.public_account(account(**hidden, packs=[dict(pack(80), **hidden)]))
         self.assertNotIn("never-forward", json.dumps(view))
 

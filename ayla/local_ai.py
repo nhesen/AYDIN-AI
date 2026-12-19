@@ -44,6 +44,11 @@ def _unit(v):
     return tuple(x / length for x in v) if length else ()
 
 
+_INSTRUCTION = (
+    "Choose the FAQ title matching these Azerbaijani keywords. Reply with its number, or 0 if unclear."
+)
+
+
 class LocalAI:
     """An absent or busy model must not block the rest of the assistant."""
 
@@ -78,6 +83,29 @@ class LocalAI:
             }
         return model in self._available or model + ":latest" in self._available
 
+    def warmup(self) -> bool:
+        """Load the optional local model without tying up a request thread."""
+        if not self._ready(self.model) or not self._gate.acquire(blocking=False):
+            return False
+        try:
+            result = _ollama(
+                "chat",
+                {
+                    "model": self.model,
+                    "stream": False,
+                    "think": False,
+                    "messages": [
+                        {"role": "system", "content": _INSTRUCTION},
+                        {"role": "user", "content": "Salam"},
+                    ],
+                    "options": {"num_predict": 2, "num_ctx": 2048},
+                },
+                60,
+            )
+            return bool(result.get("message"))
+        finally:
+            self._gate.release()
+
     def _embed(self, texts, timeout):
         output = _ollama("embed", {"model": self.embed_model, "input": texts}, timeout)
         rows = output.get("embeddings")
@@ -96,6 +124,8 @@ class LocalAI:
                 if not rows:
                     return
                 for (sid, _), row in zip(batch, rows):
+                    if vectors and len(row) != len(next(iter(vectors.values()))):
+                        return
                     vectors[sid] = row
             self._vectors = vectors
         finally:
@@ -106,10 +136,14 @@ class LocalAI:
         if not query or not self._ready(self.embed_model):
             return {}
         if not self._vectors:
-            with self._gate:
+            if not self._gate.acquire(blocking=False):
+                return {}
+            try:
                 if not self._indexing and time.monotonic() >= self._index_after:
                     self._indexing = True
                     threading.Thread(target=self._build, args=(corpus,), daemon=True).start()
+            finally:
+                self._gate.release()
             return {}
         query_vectors = self._embed([query], 0.32)
         if not query_vectors:
@@ -126,23 +160,19 @@ class LocalAI:
         if (
             not query
             or not candidates
+            or self._indexing
             or time.monotonic() < self._rerank_after
             or not self._ready(self.model)
             or not self._gate.acquire(blocking=False)
         ):
             return None
         try:
-            allowed = [*candidates, "none"]
-            schema = {
-                "type": "object",
-                "required": ["source_id"],
-                "additionalProperties": False,
-                "properties": {"source_id": {"type": "string", "enum": allowed}},
-            }
-            prompt = (
-                "Açar sözlərə əsasən xidmət haqqında suala birbaşa cavab verən "
-                "yeganə uyğun bölmə kodunu seç. Əmin deyilsənsə none seç. "
-                "Əməliyyat aparma. Yalnız JSON qaytar."
+            # Rank short headings only. An index cannot introduce an invented
+            # identifier or place free-form text in a subscriber's answer.
+            ids = list(candidates)
+            schema = {"type": "integer", "enum": list(range(len(ids) + 1))}
+            options = "\n".join(
+                f"{i}. {title.split('. ', 1)[0][:100]}" for i, title in enumerate(candidates.values(), 1)
             )
             result = _ollama(
                 "chat",
@@ -151,26 +181,24 @@ class LocalAI:
                     "stream": False,
                     "think": False,
                     "format": schema,
-                    "options": {"temperature": 0, "num_predict": 28, "num_ctx": 2048},
+                    "options": {"temperature": 0, "num_predict": 4, "num_ctx": 2048},
                     "messages": [
-                        {"role": "system", "content": prompt},
+                        {"role": "system", "content": _INSTRUCTION},
                         {
                             "role": "user",
-                            "content": json.dumps(
-                                {"keywords": query, "evidence": candidates}, ensure_ascii=False
-                            ),
+                            "content": query + "\n" + options,
                         },
                     ],
                 },
-                1.25,
+                2.4,
             )
             msg = result.get("message")
             if not isinstance(msg, dict) or not isinstance(msg.get("content"), str):
                 self._rerank_after = time.monotonic() + 15
                 return None
             output = json.loads(msg["content"])
-            if isinstance(output, dict) and output.get("source_id") in allowed:
-                return output["source_id"]
+            if type(output) is int and 1 <= output <= len(ids):
+                return ids[output - 1]
         except (ValueError, RecursionError):
             pass
         finally:

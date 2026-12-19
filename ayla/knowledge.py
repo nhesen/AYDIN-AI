@@ -80,14 +80,16 @@ _ALIASES = {
     "iphone": "ios",
     "yenileme": "yenile",
 }
-_ROOTS = tuple(sorted(set(_ROOTS), key=lambda k: (-len(k), k)))
+_ROOTS_BY_INITIAL = defaultdict(list)
+for _root in sorted(set(_ROOTS), key=lambda k: (-len(k), k)):
+    _ROOTS_BY_INITIAL[_root[0]].append(_root)
 
 
 def _stem(t):
     if t in _ALIASES:
         return _ALIASES[t]
     if len(t) >= 4:
-        for root in _ROOTS:
+        for root in _ROOTS_BY_INITIAL.get(t[0], ()):
             if t.startswith(root):
                 return _ALIASES.get(root, root)
     return t
@@ -95,6 +97,75 @@ def _stem(t):
 
 def _tokens(raw):
     return [_stem(x) for x in normalize(raw).split() if (len(x) > 1 or x.isdigit()) and x not in _STOP]
+
+
+# Only the FAQ reader expands colloquial language. Purchase amounts and
+# confirmation logic continue to rely on the original normalized message.
+_FAQ_EQUIVALENTS = tuple(
+    (re.compile(pattern), term)
+    for pattern, term in (
+        (r"\b(bir|1) yarim (?=gb|qb|gi[qg]a|gigabayt)", "1.5 "),
+        (r"\b(gigabayt|giqa|giga|qb)", "gb"),
+        (r"\b(meqabayt|megabayt)", "mb"),
+        (r"\bnet(?=(?:i[mn]?|e|den|de|le)?\b)", "internet"),
+        (r"\btezele", "yenile"),
+        (r"\bgundelik", "gunluk"),
+        (r"\bguzest", "endirim"),
+        (r"\b(olke|tarif) daxili", r"\1daxili"),
+        (r"\bkagizlar", "sened"),
+        (r"\b(ecnebi|xarici vetendas)", "xarici vetendas"),
+        (r"\b(senin|onun|menim|nomre sahibinin) yeri(ne|me|ve)", "numayende"),
+        (r"\b(shebek|sebeke)", "sebek"),
+    )
+)
+
+
+def _faq_terms(message):
+    for pattern, term in _FAQ_EQUIVALENTS:
+        message = pattern.sub(term, message)
+    return message
+
+
+def _question(message):
+    # Strip assigned identifiers before lexical matching so that substrings
+    # of an account id cannot be mistaken for a product name or service code.
+    text = re.sub(
+        r"(?i)\b[a-z_]*(?:token|secret|password|api_?key|id)\s*[:=]\s*\S+", " ", message[:1200]
+    )
+    text = re.sub(r"\b\d{7,}\b", " ", text)
+    return _faq_terms(normalize(text))
+
+
+def _roaming(has, price):
+    if has("1005|sms.*status|status.*sms"):
+        return ["BAL-03"]
+    if has("danisiq kart|odenis kart|kontur|balans.*(artir|yukle|kart)"):
+        return ["PAY-05"]
+    if has(r"\b2112\b|111 1 7") or (has("balans") and has("yoxla|sorgu|oyren|bax")):
+        return ["BAL-04", "BAL-02"]
+    if has("sms|mesaj") and has("gelm|daxil olmur|almir|qebul|catm|dusmur"):
+        return ["ROAM-04"]
+    if has(r"\bfon\b|arxa plan|data roaming|trafik|ozu|girmeden|isletmeden|pul (ged|cix)"):
+        return ["ROAM-05"]
+    if has("el ile|elle |manual|yene de|sina[dmy]|alinmadi|secdim"):
+        return ["ROAM-03"]
+    if price or has("tarif|1 mb|bir mb|terefdas|siyahi|hansi operator|operatorlar|razilasma"):
+        return ["ROAM-06", "SUP-01"]
+    if has("sebek|qosul|tutmur|islemi|tapmir|siqnal|xidmet yoxdur"):
+        return ["ROAM-02", "ROAM-03"]
+    return ["ROAM-01"]
+
+
+def _off_topic(s):
+    """Avoid reading location names or hardware specs as mobile service requests."""
+    return bool(
+        re.search(
+            r"\b(ram|ssd|hdd|disk|komputer yaddas\w*|telefon yaddas\w*|sesli poct\w*|hava|"
+            r"saat necedi\w*|futbol|dunya kubok\w*|teyyare bileti|polisle)\b",
+            s,
+        )
+        and not re.search(r"rominq|roaming|azercell|esim|tarif|internet paket", s)
+    )
 
 
 def _facet(s: str) -> list[str]:
@@ -110,42 +181,46 @@ def _facet(s: str) -> list[str]:
     def pick(key):
         return [key]
 
-    price = has(r"qiymet|ne[cs][ei]y|ne qeder|nece manat|odenis|haqq|pulsuz|bahadi|xerci")
-    stop = has(r"dayan|legv|sondur|silmek|silsem|deaktiv|imtina|baglama|stop|yenilenmesin")
-    join = has(r"qos|aktivles|almaq|nece ac|abune ol|kod|sms|emr")
+    price = has(r"qiymet|ne[cs][ei]y|ne qeder|nece (manat|qepik)|odenis|haqqi|pulsuz|pullu|bahadi|xerci")
+    stop = has(r"dayan|legv|sondur|silmek|silsem|deaktiv|imtina|bagla[mt]|stop|yenilenmesin")
+    join = has(r"qos|aktivles|almaq|nece ac|abune ol|kod|sms|emr|acar soz|yazil")
     if has(r"asan ?imza"):
         if has(r"esim"):
             return pick("ESIM-10" if has(r"blok|pin|puk") else "ESIM-09")
         if stop:
-            return ["OFF-01", "OFF-02"]
-        if has("muddet|uzad|mehdud|baglan") and not price:
-            return pick("ID-04")
+            return ["OFF-02", "OFF-01"] if has("sertifikat") else ["OFF-01", "OFF-02"]
         if has("xett|aktivlik") and has("ode|haqq"):
             return pick("PAY-07")
-        if has("sened|vesiqe|blank|adima"):
+        if has("muddet|uzad|uzat|mehdud|baglan|bitir") and not price:
+            return pick("ID-04")
+        if has("sened|vesiqe|blank|adima|teqdim|sirket|teskilat") and not price:
             return pick("ID-03")
         return pick("ID-02" if price or has("ayliq|manat|sahibkar") else "ID-01")
-    if has(r"esim|\beid\b|qr kod"):
-        if has(r"fiziki|plastik") and has("qayit|don|esimden|esim den"):
+    if has(r"\besim|\beid\b|qr kod"):
+        if has(r"fiziki|plastik|adi (sim|kart)") and has("qayit|don|esimden|esim den"):
             return pick("ESIM-08")
+        if has("kod.{0,15}(it|bit)|limit.{0,10}bit|yeni qr|qr.{0,20}it"):
+            return pick("ESIM-05")
         if has("telefon.{0,12}(itir|itib|ogur)|profil.{0,12}sil|esim.{0,12}sil"):
             return pick("ESIM-07")
-        if has("kod.{0,15}(it|bit)|limit.{0,10}bit|yeni qr|qr.{0,12}it"):
-            return pick("ESIM-05")
         if price:
             return pick("ESIM-06")
-        if has("qr|skan|nece defe|yeni (cihaz|telefon)|telefon.{0,12}deyis"):
+        if has("nece defe|yeni (cihaz|telefon)|telefon.{0,12}deyis|etibarli"):
             return pick("ESIM-04")
         if has("android|ios|iphone|qurasdir|yukle"):
             return pick("ESIM-03")
+        if has("qr|skan"):
+            return pick("ESIM-04")
         if has("kec|movcud|nomre|tarif|bonus|deyis"):
             return pick("ESIM-02")
         return pick("ESIM-01")
-    if has("fakturali.*fakturasiz|xett nov"):
+    if has("fakturali.*(fakturasiz|simsim)|xett nov"):
         return pick(
             "MIG-03" if has("etibar|numayende") else "MIG-02" if has("sened|vesiqe|sexs") else "MIG-01"
         )
-    if has(r"\bsim\b|dublikat") and has("deyis|dublikat|itir|itib|berpa|numayende|xarici|evez"):
+    if has(r"\bsim\b|dublikat") and has(
+        "deyis|dublikat|itir|itib|berpa|numayende|xarici|evez|sinib|xarab|yenisi"
+    ):
         return pick(
             "SIM-02"
             if has("xarici|pasport")
@@ -160,7 +235,7 @@ def _facet(s: str) -> list[str]:
             return pick("YAN-02")
         if has(r"\bid\b"):
             return pick("YAN-05")
-        if has("cihaz|offline|internetsiz|telefon|televizor"):
+        if has("cihaz|offline|internetsiz|internet olmadan|telefon|televizor|endir|noutbuk|planset"):
             return pick("YAN-07")
         if join:
             return pick("YAN-04" if has("kod|sms|emr|gunluk|ayliq") else "YAN-03")
@@ -178,16 +253,20 @@ def _facet(s: str) -> list[str]:
             return pick("KIN-07")
         return pick("KIN-03" if join and not price else "KIN-01")
     if has("aztele[kc]om|optik internet|ev internet|adsl"):
-        if has("sened|vesiqe"):
+        if has("sened|vesiqe|qeydiyyat|mulkiyyet"):
             return pick("FIB-03")
-        if has(r"\b170\b|elaqe|nece gun"):
+        if has(r"\b170\b|elaqe|nece (is )?gun|nece vaxta|muddet"):
             return pick("FIB-04")
         if has("ohdelik|pulsuz|12 ay"):
             return pick("FIB-01")
         if has("qosulma haqq|modem|adsl|muqavile"):
             return pick("FIB-02")
+        if has("uc xidmet|3 xidmet"):
+            return pick("FIB-07")
         if has("tv|televiz"):
-            return pick("FIB-07" if has("telefon") else "FIB-06")
+            return pick(
+                "FIB-07" if has("telefon") and not has("telefonsuz|telefon lazim deyil") else "FIB-06"
+            )
         if has("telefon"):
             return pick("FIB-05")
         return ["FIB-01", "FIB-02"] if join else ["FIB-05", "FIB-06", "FIB-07"]
@@ -200,20 +279,36 @@ def _facet(s: str) -> list[str]:
         return pick("TAR-08")
     if has(r"\b(050|051|010)\b|prefiks|nomre dasin"):
         return pick("GEN-04")
+    if has(r"\bpremium(?!\+| plus)") and has(r"kohne|\b(50|75) gb|30 gun"):
+        return pick("OLD-04")
     if has("supersen|genc ol|sade 8|gencsim|azercellim|istesen tarif|bolge tarif"):
+        if has("qayit|geri|yeniden|tezeden|yeni (qosul|abune)"):
+            return pick("OLD-01")
         if has("supersen"):
             return pick("OLD-03" if has(r"\b(11|22|32) gb|boyuk") else "OLD-02")
         return pick("OLD-06" if has("genc ol") else "OLD-05" if has("sade 8|istesen") else "OLD-07")
-    if has("deqiqe") and has("internet|meqabayt|gigabayt") and has("cevir|deyis|evez"):
-        return pick("TAR-01")
-    if has("deqiqe") and has("digimax|premium") and has("ehate|operator|seher|zeng"):
-        return pick("TAR-08")
-    if has("poct|mail") and not has("ofis"):
-        return pick("SUP-05")
-    if has(
-        r"\b1111\b|cagri merkezi|telefon merkezi|musteri xidmet|\boperatorla\b|destek|inzibati ofis|bas ofis|elaqe"
+    if (
+        has("deqiqe")
+        and has(r"internet|\b[mg]b")
+        and has("cevir|deyis|evez")
+        and not has("tarifi deyis")
     ):
-        if has("inzibati|tbilisi|ofis.*unvan|bas ofis"):
+        return pick("TAR-01")
+    if has("deqiqe") and has("digimax|premium") and has("ehate|operator|seher|zeng") and not has("gb"):
+        return pick("TAR-08")
+    if has(r"rominq|roming|rouminq|roaming|xaricde|xarice|sefer|turkiye|gurcustan|basqa olke") and not (
+        has(r"premium|\bdigimax") and has(r"\d+ gb")
+    ):
+        return _roaming(has, price)
+    if has(r"\b(poct|e?mail)") and not has("ofis|parol|sifre|berpa|kod|sesli"):
+        return pick("SUP-05")
+    if has("ev telefon|stasionar|seher telefon") and has("zeng|elaqe|destek|nomre|xidmet|azercell"):
+        return pick("SUP-04")
+    if has(
+        r"\b1111\b|cagri merkezi|telefon merkezi|musteri xidmet|\boperator(la|a)\b|destek|"
+        r"(inzibati|bas|merkezi) ofis|elaqe|canli (adam|operator|insan|numayende)|catda"
+    ):
+        if has("inzibati|tbilisi|ofis.*unvan|(bas|merkezi) ofis"):
             return pick("SUP-06")
         if has("poct|mail|yazili|mektub|yazmaq"):
             return pick("SUP-05")
@@ -222,22 +317,6 @@ def _facet(s: str) -> list[str]:
         if has("1111|zeng|telefon|cagri|nomre"):
             return pick("SUP-03" if has("premium") else "SUP-02")
         return pick("SUP-01")
-    if has("rominq|roming|rouminq|roaming|xaricde|xarice|sefer|turkiye|gurcustan"):
-        if has("balans") and has("artir|yukle|kart"):
-            return pick("PAY-05")
-        if has("balans") and has("yoxla|sorgu|oyren|2112"):
-            return ["BAL-04", "BAL-02"]
-        if has("sms|mesaj") and has("gelmir|daxil olmur|almir|qebul"):
-            return pick("ROAM-04")
-        if has("fon|arxa plan|xerc|data roaming|trafik"):
-            return pick("ROAM-05")
-        if price or has("tarif|1 mb|bir mb|terefdas|siyahi"):
-            return ["ROAM-06", "SUP-01"]
-        if has("se[bv]ek|shebeke|qosul|tutmur|islemi"):
-            return ["ROAM-02", "ROAM-03"]
-        if has("1005|sms.*status|status.*sms"):
-            return pick("BAL-03")
-        return pick("ROAM-01")
     if has("tehsil|teams"):
         if stop:
             return pick("NET-22")
@@ -247,38 +326,50 @@ def _facet(s: str) -> list[str]:
             return pick("NET-21")
         return ["NET-19", "NET-20", "NET-21"] if price else ["NET-19"]
     if has("limitsiz|saatliq internet|heftesonu internet"):
-        if has("hefte ?sonu"):
+        if has("hefte ?sonu|senbe|bazar gun"):
             return pick("NET-23")
-        if has("birge|eyni|birlik|eyni anda|paralel|basqa paket|28 gun"):
+        if has("birge|eyni|birlik|eyni anda|paralel|basqa paket|28 gun|ayliq|aylig"):
             return pick("NET-18")
         if has(r"\b(uc|3) saat"):
             return pick("NET-17")
         if has(r"\b(bir|1) saat"):
             return pick("NET-16")
         return ["NET-16", "NET-17"]
-    if has("1003|seriya nomre|kart.*istifade olun|kart.*yuklenib"):
+    if has(r"\b1003\b|seriya nomre|kart.*(istifade olun|yuklenib|islenib|islenmi)"):
         return pick("BAL-05")
     if has(r"\b1005\b"):
         return pick("BAL-03")
-    if has("yukle|odem|kart|balans.{0,12}artir|odenis|kosk|terminal"):
-        if has("sehv|blok|3 defe|uc defe|3 cehd|uc cehd"):
+    if has("endirim|kampaniya|ucuzlasdir") and has("tarif|digimax|premium|internet|paket|sms"):
+        return pick("NET-31" if has("internet|paket") and not has("tarif") else "TAR-04")
+    if has("xett|nomre") and has("aktivlik|aktivliy|aciq qal") and has("tarif"):
+        return pick("LINE-01" if has("odeme|yenilenme[zs]|catm") else "LINE-02")
+    if has("balans|mebleg") and has("evvelki|kohne") and has("yukle|odenis|vur"):
+        return pick("GEN-05")
+    if not has("pulqabi|wallet") and has(
+        r"yukle|odem|kart|balans.{0,12}artir|odenis|kosk|terminal|kontur|(manat|azn) (vur|at)"
+    ):
+        if has("sehv|yanlis|blok|3 defe|uc defe|3 cehd|uc cehd"):
             return pick("PAY-06")
-        if has("muddet|nece gun|aktiv qal|aciq qal"):
+        if has("muddet|nece gun|aktiv qal|aciq qal|acilacaq"):
             amount = re.search(r"(\d+(?:\.\d+)?) ?(?:azn|manat)", s)
             if amount:
+                if float(amount[1]) < 1:
+                    return pick("PAY-03")
                 return pick("PAY-01" if float(amount[1]) < 20 else "PAY-02")
-        if has("elektron|kosk|terminal|minimum|onlayn|gecik|oturm|dusm|gorunm|gelm|catm|ne vaxt|yansim"):
+        if has(
+            "elektron|kosk|terminal|minimum|onlayn|gecik|oturm|dusm|gorunm|gelm|catm|ne vaxt|yansim"
+        ) and not has("paket|tarif|internet"):
             return pick("PAY-03")
-        if has("odenis kart|danisiq kart|kontur kart|1001|kartla"):
+        if has(r"odenis kart|danisiq kart|kontur kart|\b1001\b|kartla|13 reqem|kart kod"):
             return pick("PAY-04")
     if has("2112|111 1 7"):
         return pick("BAL-02")
     if has("balans|simsim|sms dili") and not has("sms balans oyunu|balans oyunu"):
         if has(r"\bdil|rusca|ingilisc"):
             return pick("BAL-06")
-        if has("yaddas|yadda|saxla"):
+        if has("yadda|saxla|telefonda qal|mesaj.*qalir"):
             return pick("BAL-07")
-        if has("pulsuz|odenissiz|tetbiq"):
+        if has("pulsuz|odenissiz|tetbiq|pul cixmadan"):
             return pick("BAL-01")
         if has("ussd|kod|sms|sorgu|odenisli"):
             return pick("BAL-02")
@@ -286,33 +377,39 @@ def _facet(s: str) -> list[str]:
             return ["BAL-01", "BAL-02"]
     if has("xett|nomre") and has("aktivlik muddet|nece gun aktiv|nece gun aciq"):
         return ["LINE-01", "LINE-02"]
-    if has("birterefli|xett|nomre") and has("bagli|bagla|deaktiv|berpa|90 gun|aktivles|status|nece ac"):
-        if has("90 gun|nece gun|deaktiv|muddet|odemesem"):
+    if has("birterefli") or (
+        has("xett|nomre") and has("bagli|bagla|deaktiv|berpa|90 gun|aktivles|status|nece ac|veziyyet")
+    ):
+        if has("90 gun|nece gun|deaktiv|muddet|odemesem|ne qeder vaxt|itir"):
             return pick("LINE-05")
-        if has("status|hardan|haradan") and not has("berpa"):
+        if has("status|hardan|haradan|veziyyet") and not has("berpa"):
             return pick("LINE-06")
+        if has("berpa|acmaq|nece ac|minimum"):
+            return pick("LINE-04")
         return ["LINE-03", "LINE-04"]
-    if has("endirim"):
-        return pick("NET-31" if has("internet|paket") else "TAR-04")
     if has("tarif|digimax|premium"):
+        if has("ferq") and has("internet|paket") and not has("digimax|premium"):
+            return pick("GEN-01")
         if has("premium") and has("loyal"):
             return pick("PP-03")
-        if has("yenile") and has("erk[e]n|evvel|qabaq|el ile|muddet|nece defe|tez"):
-            return pick("TAR-07" if has("gunluk") else "TAR-06")
-        if has("aktivlesm|qosulmur"):
-            return pick("TAR-10")
-        if has("pul|vesait|balans") and has("catm|yox|kifayet|azdir"):
-            return pick("TAR-05")
-        if has("deyis|kecid|kecsem|kecende") and not has("deyismeden"):
-            if has("elave|ayrica"):
-                return pick("TAR-03")
-            if has("kecid|bonus|qiymet|silin|odenis|qalan"):
-                return pick("TAR-02")
-        if has("deyismeden|eyni vaxt|birlikde") and not has(r"\d+ gb"):
-            return pick("GEN-01")
         if stop and has("yenile"):
             return pick("GEN-02")
-        if has("tarif") and has("oyren|baxim|hara|yoxlay"):
+        if has("yenile|tezeden qos|yeniden qos") and has(
+            "erken|evvel|qabaq|el ile|muddet|nece defe|tez|ozum|gunluk|bonus"
+        ):
+            return pick("TAR-07" if has("gunluk") else "TAR-06")
+        if has("aktivlesm|qosulmur|kece bilmi|qosula bilmi|alinmir"):
+            return pick("TAR-10")
+        if has("pul|vesait|balans") and has("catm|yox|kifayet|azdir|yetm"):
+            return pick("TAR-05")
+        if has(r"deyismeden|eyni vaxt|birlikde|tarif\w* saxla") and not has(r"\d+ gb"):
+            return pick("GEN-01")
+        if has("deyis|kecid|kecsem|kecende") and not has("deyismeden"):
+            if has("elave|ayrica|aldigim|almisam"):
+                return pick("TAR-03")
+            if has("kecid|bonus|qiymet|silin|odenis|qalan|deqiqe|it[eim]|yanacaq"):
+                return pick("TAR-02")
+        if has("tarif") and has("oyren|baxim|hara|yoxlay|hansi tarifde|nece gor"):
             return pick("TAR-09")
         if has("digimax|premium"):
             if has("gunluk"):
@@ -329,22 +426,27 @@ def _facet(s: str) -> list[str]:
                 return [ids[size[1]]] if size[1] in ids else []
             if join:
                 return pick("PP-03" if has("premium") else "DM-07")
-    if has("internet|paket|trafik|gb|mb|gigabayt"):
-        if has("tez bit|tez qurt|cox (ged|serf|isle)|qenaet|serfiyyat|israf"):
+    if has(r"internet|paket|trafik|\b[mg]b|\bstop (hefte|gun|350|100)"):
+        if has("tez bit|tez qurt|cox (ged|serf|isle|yey)|qenaet|serfiyyat|israf|az isle|azald"):
             return pick("NET-30")
-        if has("ki[c]ik|95|asagi hecm|az hecm|kicilt"):
+        sizes = [float(n) for n in re.findall(r"\b(\d+(?:\.\d+)?) gb", s)]
+        if has(r"kicik|\b95\b|asagi hecm|az hecm|kicilt|balaca") or (
+            len(sizes) == 2 and sizes[0] > sizes[1] and has("dus|kec|deyis|islet")
+        ):
             return pick("NET-24")
-        if has("eyni vaxt|eyni anda|bir nece|iki paket|2 paket|sonuncu"):
+        if has(r"eyni vaxt|eyni anda|bir nece|(iki|\b2) (internet )?paket|sonuncu|her ikisi"):
             return pick("NET-25")
         if has("tesdiq|aktivlesme.*sms|sms.*gelm"):
             return pick("NET-27")
-        if has("novbeti|k[e]cir|90 gun|vesait|pul catm") and has("qal|yenile|muddet|it|kecir|catm"):
+        if has("novbeti|kecir|90 gun|vesait|pul catm|gelen ay") and has(
+            "qal|yenile|muddet|it|kecir|catm"
+        ):
             return pick("NET-26")
-        if has("muddetden evvel|vaxtindan tez|vaxtindan qabaq"):
+        if has("muddetden evvel|vaxtindan tez|vaxtindan qabaq|dolmamis|paketsiz|bitse|qurtarsa"):
             return pick("NET-08")
         if stop:
             preserve = has("qal|itirm|saxla|yenile|qoru")
-            if has(r"hefte|\b2 gb"):
+            if has(r"hefte|\b2 gb|\b7 gun"):
                 return ["NET-10", "NET-11"] if preserve else ["NET-11", "NET-10"]
             if has(r"\b1[.]5 gb") and has("ayliq|28 gun"):
                 return pick("NET-06")
@@ -355,12 +457,12 @@ def _facet(s: str) -> list[str]:
             if has("butun|hamisi|derhal") and not preserve:
                 return pick("NET-29")
             return []
-        if has("qalig|qaliq|qalan|qalib") and has("yoxla|oyren|kod|sorgu|sms|bax"):
+        if has("qalig|qaliq|qalan|qalib") and has("yoxla|oyren|kod|sorgu|sms|bax|emr"):
             return pick("NET-28")
         if has(r"\b350 mb"):
             return pick("NET-12")
         if has(r"\b1[.]5 gb|\b1 ?500 mb"):
-            if has("ayliq|28 gun"):
+            if has(r"ayliq|\bayda\b|28 gun"):
                 return pick("NET-06")
             if has("gunluk|gundelik|24 saat|1500 mb"):
                 return pick("NET-13")
@@ -372,6 +474,9 @@ def _facet(s: str) -> list[str]:
                 return ["NET-09"]
         size = re.search(r"\b(\d+) gb", s)
         if size and not has("tarif|digimax|premium"):
+            requested_days = re.search(r"\b(\d+) gun", s)
+            if requested_days and int(requested_days[1]) != (7 if size[1] == "2" else 28):
+                return []
             ids = {
                 "2": "NET-09",
                 "3": "NET-01",
@@ -396,6 +501,8 @@ class Knowledge:
         self._vocabulary = {}
         self._corpus = []
         self._length = {}
+        self._evidence_terms = {}
+        services = {}
         for name in ("core", "policy", "optional"):
             file = folder / "kb" / "jsonl" / (name + ".jsonl")
             if name == "optional" and not file.is_file():
@@ -410,25 +517,77 @@ class Knowledge:
                         raise ValueError(f"Duplicate KB id {sid}")
                     self.docs[sid] = row
                     text = row["title"] + ". " + row["text"]
-                    self._corpus.append((sid, text))
+                    if name != "policy":
+                        self._corpus.append((sid, row.get("topic", "") + ". " + text))
+                    if sid.startswith("VAS-") and sid != "VAS-01":
+                        # Exact provider/product names are stronger than generic
+                        # terms such as "balans", "SMS" and "əlaqə nömrəsi".
+                        title = row["title"].split(" üzrə ")[0].split(" viktorina")[0]
+                        names = re.split(", | və ", title) + re.findall("“([^”]+)”", row["text"])
+                        names.extend(
+                            re.findall(r"\b(?:[A-Za-z]+\.(?:online)|[A-Z][a-z]+[A-Z]\w+)\b", row["text"])
+                        )
+                        names.extend(re.findall(r"\b([A-Z][a-zA-Z0-9]{4,}) xidmətinin\b", row["text"]))
+                        for item in names:
+                            term = normalize(item)
+                            if len(term) >= 5 and not term.startswith("stop"):
+                                services.setdefault(term, sid)
                     counts = Counter(_tokens(text))
+                    self._evidence_terms[sid] = frozenset(counts)
                     counts.update(_tokens(row["title"]) * 2)
                     counts.update(_tokens(row.get("topic", "")))
                     self._length[sid] = sum(counts.values())
                     for term, count in counts.items():
                         self._postings[term][sid] = count
                     # Only these original public vocabulary terms may reach Ollama.
+                    if name == "policy":
+                        continue
                     for w in re.findall(r"[a-zA-ZəƏğĞşŞüÜçÇöÖıİ]{3,}", text):
                         key = _stem(normalize(w))
                         if key and len(w) < len(self._vocabulary.get(key, " " * 32)):
                             self._vocabulary[key] = w
         self._avg = sum(self._length.values()) / len(self.docs)
+        self._services = services
+        self._service_pattern = (
+            re.compile(
+                r"\b(?:" + "|".join(map(re.escape, sorted(services, key=len, reverse=True))) + ")"
+            )
+            if services
+            else None
+        )
+
+    def _service(self, s):
+        if not self._service_pattern:
+            return None
+        # Providers and their individual subscriptions have separate STOP commands.
+        # Never confuse a balance inquiry (or a calculation) with a game.
+        matches = self._service_pattern.findall(s)
+        for term in matches:
+            if term in {"sms balans", "hesablama"} and not re.search(
+                r"oyun|abune|viktorina|intellic|bg mobile|dayandir|legv|8008|3000", s
+            ):
+                continue
+            if term in {"bg mobile", "intellic"} and len(matches) > 1:
+                continue
+            return self._services[term]
+        return None
+
+    def matched(self, message):
+        """High-confidence service topics for routing, with no inference or network I/O."""
+        s = _question(message)
+        if not s or _off_topic(s):
+            return []
+        service = self._service(s)
+        return [service] if service else [sid for sid in _facet(s) if sid in self.docs]
+
+    def relevant(self, message):
+        return not _off_topic(_question(message))
 
     def _rank(self, message):
-        s = normalize(message[:1200])
-        if not s:
+        s = _question(message)
+        if not s or _off_topic(s):
             return [], [], ""
-        selected = [sid for sid in _facet(s) if sid in self.docs]
+        selected = self.matched(message)
         terms = dict.fromkeys(_tokens(s))
         scores = Counter()
         for term in terms:
@@ -463,18 +622,26 @@ class Knowledge:
             # Avoid spurious matches on a number, a common noun, or policy prose.
             if score < 4 or sid.startswith("HP-"):
                 return None
-            # A lone match in body prose (e.g. "between") is not evidence.
-            terms = set(_tokens(message[:1200]))
-            overlap = terms & set(_tokens(self.docs[sid]["title"] + " " + self.docs[sid]["text"]))
-            if len(overlap) < 2 and not (sid.startswith("VAS-") and overlap):
+            question = _question(message)
+            if re.search(r"\b\d+(?:\.\d+)? (gb|mb)\b", question):
                 return None
-            if re.search(r"\b\d+(?:\.\d+)? (gb|mb)\b", normalize(message)):
+            terms = set(_tokens(question))
+
+            # All reranker options must meet the same lexical grounding floor.
+            # Service names are matched above, but one incidental word from a
+            # product description is insufficient for a cancellation reply.
+            def supported(key):
+                if key.startswith("HP-"):
+                    return False
+                return len(terms & self._evidence_terms[key]) >= 2
+
+            if not supported(sid):
                 return None
             if len(ranked) > 1 and score < ranked[1][1] * 1.28:
                 candidates = {
                     k: self.docs[k]["title"] + ". " + self.docs[k]["text"]
                     for k, val in ranked[:4]
-                    if not k.startswith("HP-") and val >= 3.5
+                    if val >= 3.5 and supported(k)
                 }
                 chosen = self.ai.choose(query, candidates)
                 if chosen not in candidates:

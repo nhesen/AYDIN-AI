@@ -27,7 +27,7 @@ def port_number(raw: str) -> int:
     return port
 
 
-def check_port(port: int) -> None:
+def check_port(port: int, option: str = "--port") -> None:
     with socket.socket() as sock:
         if os.name == "nt":
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -36,7 +36,7 @@ def check_port(port: int) -> None:
         try:
             sock.bind((HOST, port))
         except OSError as exc:
-            raise RuntimeError(f"{port} portu açılmır. Başqa port seçin.") from exc
+            raise RuntimeError(f"{port} portu açılmır. {option} ilə başqa port seçin.") from exc
 
 
 def wait_ready(proc, port, path, expected):
@@ -57,7 +57,6 @@ def wait_ready(proc, port, path, expected):
 
 @contextmanager
 def process(args, env, port, path, status):
-    check_port(port)
     proc = subprocess.Popen([sys.executable, "-u", *args], cwd=ROOT, env=env)
     try:
         wait_ready(proc, port, path, status)
@@ -81,11 +80,14 @@ def process(args, env, port, path, status):
 
 def start(args):
     env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+    # Do not create a sandbox or start a process if the API cannot bind.
+    check_port(args.port)
     with ExitStack() as stack:
         services = []
         if not env.get("HP_URL", "").strip():
             if args.service_port == args.port:
                 raise RuntimeError("İki xidmət üçün fərqli port seçin.")
+            check_port(args.service_port, "--service-port")
             tmp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="aydin-")))
             env["HP_URL"] = f"http://{HOST}:{args.service_port}"
             env.setdefault("AYDIN_STATE_DIR", str(tmp))
@@ -110,9 +112,18 @@ def start(args):
         else:
             env.setdefault("AYDIN_PRACTICE", "0")
 
-        practice = env["AYDIN_PRACTICE"].lower() in {"1", "yes", "true"} and urlsplit(
-            env["HP_URL"]
-        ).hostname in {HOST, "localhost", "::1"}
+        try:
+            endpoint = urlsplit(env["HP_URL"])
+            hp_port = endpoint.port or (443 if endpoint.scheme == "https" else 80)
+        except ValueError:
+            raise RuntimeError("HP_URL ünvanı düzgün deyil.") from None
+        if endpoint.hostname in {HOST, "localhost"} and hp_port == args.port:
+            raise RuntimeError("HP_URL tətbiqin özünə yönəlir. --port ilə başqa port seçin.")
+        practice = env["AYDIN_PRACTICE"].lower() in {"1", "yes", "true"} and endpoint.hostname in {
+            HOST,
+            "localhost",
+            "::1",
+        }
         if not practice:
             env["AYDIN_PRACTICE"] = "0"
         services.append(
