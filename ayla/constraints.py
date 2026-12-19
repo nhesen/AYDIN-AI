@@ -162,20 +162,62 @@ def _unsafe_number(raw: str) -> bool:
     return bool(re.search(r"(?<!\d)[.,]\d|(?:^|[\s.,!])[.,]\s*\d", raw))
 
 
+_PHONE_FROM = r"(?:(?:mobil |esas )?balans(?:im|in)?dan|nomre(?:m)?den|kontur(?:um)?dan)"
+_PACK_OBJECT = rf"(?:{_REFERENCE} )?(?:elave |yeni )?paketi"
+_PACKAGE = rf"(?:(?:{_PACK_OBJECT}|son dediyin(?:iz)?i|sonuncunu) )?"
+_ACTIVATE = rf"(?:{_PACKAGE}(?:aktiv (?:et|edin|ele|eleyin)|aktivlesdir(?:in)?|qos(?:un| getsin)?)|{_PACK_OBJECT} ac(?:in)?)"
+_FINISH = rf"(?:{_ACTIVATE}|{_PACKAGE}al(?:in)?)"
+# One explicit debit can be coupled only with activation of the same package.
+_DEBIT = r"(?:tutmaga|cixmaga|goturmeye|odemeye|cixilmasina|tutulmasina|odenilmesine)"
+_CHARGE = rf"(?:{_DEBIT} {_AGREE}|tutub|cixib|goturub|odeyib)"
+_TRANSFER = r"(?:getsin|cixsin|cixilsin|tutulsun|silinsin|odenilsin)"
+_WITHDRAW = r"(?:tut(?:un)?|cix(?:in)?|gotur(?:un)?|sil(?:in)?|ode(?:yin)?)"
+_EXECUTE = rf"(?:{_CHARGE} {_FINISH}|(?:{_WITHDRAW}|{_TRANSFER}) (?:ve )?(?:{_ACTIVATE}|{_APPROVAL}))"
+_ASSENT = rf"(?:{_YES}|{_AGREE}|oldu|yaxsi|tesdi[qk](?:leyirem| edirem))"
+_QUOTE_FIELDS = ("gb", "days", "price", "mobile", "wallet")
+
+
+def _has_terms(offer: dict | None) -> bool:
+    return (
+        isinstance(offer, dict)
+        and all(type(offer.get(k)) is int and offer[k] >= 0 for k in _QUOTE_FIELDS)
+        and min(offer["gb"], offer["days"], offer["price"]) > 0
+        and offer["mobile"] + offer["wallet"] == offer["price"]
+    )
+
+
 def qualified_consent(s: str, raw: str, offer: dict) -> bool | None:
-    """Match a whole affirmation that restates one verifiable offer property.
+    """Only execute a whole affirmation of the quoted terms.
 
     None denotes an unrelated message. A mismatch is a refusal, never an
     instruction to alter the payment split or pick a different product.
     """
-    if _unsafe_number(raw):
+    if not _has_terms(offer) or _unsafe_number(raw):
+        return False
+    if matches_offer(s, raw, offer):
+        # One accurately quoted component is still only partial consent.
+        if offer["mobile"] and offer["wallet"]:
+            phone = re.search(rf"\b{_PHONE_FROM}\b", s)
+            purse = re.search(rf"\b{_WALLET_FROM}\b", s)
+            if bool(phone) != bool(purse):
+                return False
+        return True
+    # A failed restatement must not silently become a new order. A stated
+    # ceiling or unrelated question still belongs to the dialogue handler.
+    if (
+        re.search(rf"\b(?:{_PHONE_FROM}|{_WALLET_FROM}|manat\w*|azn|qepik|gb)\b", s)
+        and (re.match(rf"(?:{_ASSENT}|ele) ", s) or re.search(rf"\b{_EXECUTE}$", s))
+        and re.search(rf"\b(?:{_FINISH}|ode|tesdi[qk](?:leyirem| edirem))$", s)
+    ):
         return False
     if not re.fullmatch(r"[a-zA-ZƏəıİÖöÜüÇçŞşĞğ0-9.,!\s]+", raw) or ".." in raw:
-        return True if matches_offer(s, raw, offer) else None
+        return None
     prefix = rf"(?:(?:{_YES}|oldu) )?"
     accept = rf"(?:{_ACTIVATE}|{_CONFIRM})"
     if re.fullmatch(rf"{prefix}(?:{_TERMS} )?ikinci paketi {accept}", s):
-        return len(offer.get("snapshot", {}).get("packs", [])) == 1
+        snapshot = offer.get("snapshot")
+        packs = snapshot.get("packs") if isinstance(snapshot, dict) else None
+        return isinstance(packs, list) and len(packs) == 1
     period = re.fullmatch(
         rf"{prefix}(?:{_REFERENCE} )?(?:dediyin(?:iz)? )?(hefteliyi|ayligi|heftelik paketi|ayliq paketi) "
         rf"{accept}",
@@ -185,33 +227,47 @@ def qualified_consent(s: str, raw: str, offer: dict) -> bool | None:
         return offer["days"] == (7 if period[1].startswith("hefte") else 28)
     if re.fullmatch(rf"{prefix}(?:yalniz|tekce|ancaq) (?:mobil |esas )?balansla olan {_APPROVAL}", s):
         return offer["wallet"] == 0
-    # Full-price, single-source restatements only. A partial amount or a new
-    # funding source requires a new quote, including when no split was needed.
-    payment = re.fullmatch(
-        rf"{prefix}(?:bu alis ucun )?(\d{{1,4}}(?:\.\d{{1,2}})?) (?:manat(?:i|in)?|azn) "
-        rf"(?:hamisini )?(pul ?qabi(?:m)?dan|(?:mobil )?balans(?:im)?dan) "
-        rf"(?:tutub|tutmaga raziyam) (?:aktiv et|aktiv edin|aktivlesdir(?:in)?|qos(?:un)?)",
-        s,
-    )
-    if payment:
-        field = "wallet" if payment[2].startswith("pul") else "mobile"
-        return offer[field] == offer["price"] == int(Decimal(payment[1]) * 100)
-    return True if matches_offer(s, raw, offer) else None
+    return None
+
+
+# Catalogue totals and their whole-manat shares, in normalized Azerbaijani.
+_SPOKEN = ("sifir", "bir", "iki", "uc", "dord", "bes", "alti", "yeddi", "sekkiz", "doqquz") + (
+    "on",
+    "on bir",
+    "on iki",
+)
+_SHARES = ("", "biri", "ikisi", "ucu", "dordu", "besi", "altisi", "yeddisi", "sekkizi", "doqquzu") + (
+    "onu",
+    "on biri",
+    "on ikisi",
+)
 
 
 def _quoted_amount(q: int) -> str:
     """Only spellings of this exact number of qəpik can match."""
     whole, coins = divmod(q, 100)
+    spoken = rf"(?:{whole}|{_SPOKEN[whole]})" if whole < len(_SPOKEN) else str(whole)
+    coin = r"qepi(?:k|yi|ye)"
+    unit = r"(?:manat(?:a|i|in|liq|ligi)?|azn(?: [aei]| in| li[kq])?)"
     if coins:
         fraction = f"{coins:02d}"
         decimal = rf"{whole}\.{fraction[0]}0?" if not coins % 10 else rf"{whole}\.{fraction}"
-    else:
-        decimal = rf"{whole}(?:\.00?)?"
-    return rf"(?:{decimal} (?:manat(?:a|i|in|liq)?|azn(?: [aei]| in| li[kq])?)|{q} qepi(?:k|yi|ye))"
+        return rf"(?:{decimal} {unit}|{q} {coin}|{spoken} manat(?: ve)? {coins} {coin})"
+    return rf"(?:(?:{whole}\.00?|{spoken}) {unit}|{q} {coin})"
 
 
 def _portion(source: str, amount: int, price: int) -> str:
     money = _quoted_amount(amount)
+    if 0 < amount <= price and amount % 100 == 0 and amount // 100 < len(_SHARES):
+        n = amount // 100
+        # Without units, distinguish a named share from the whole amount
+        # ("dördü də", "on ikisini də"). Never accept a bare total.
+        suffix = "nu" if _SHARES[n].endswith("u") else "ni"
+        share = rf"{_SHARES[n]}(?:{suffix})?"
+        if amount < price:
+            money = rf"(?:{money}|{n}|{_SPOKEN[n]}|{share})(?: d[ae])?"
+        else:
+            money = rf"(?:{money}|{share} d[ae])"
     all_of_it = r"(?: hamisini)?" if amount == price else ""
     return rf"(?:{money}{all_of_it} {source}|{source} {money}{all_of_it})"
 
@@ -222,52 +278,133 @@ def matches_offer(s: str, raw: str, prior: dict | None) -> bool:
     A repeated order alone requests a quote. Every named quantity, payment
     source and package qualifier must agree with the quote before execution.
     """
-    if not isinstance(prior, dict) or _unsafe_number(raw):
+    if not _has_terms(prior) or _unsafe_number(raw):
         return False
-    keys = ("gb", "days", "price", "mobile", "wallet")
-    if any(type(prior.get(k)) is not int or prior[k] < 0 for k in keys):
-        return False
-    gb, days, price, mobile, wallet = (prior[k] for k in keys)
-    if not (gb and days and price and mobile + wallet == price):
-        return False
+    gb, days, price, mobile, wallet = (prior[k] for k in _QUOTE_FIELDS)
 
     # Allow grammatical hyphens after units, never signs or unknown symbols
     # that normalize() might otherwise erase (questions, quotes, emoji, etc.).
     surface = re.sub(r"(?<![a-z])(azn|[gq]b|₼)-(?=[a-zəıöüçşğ])", r"\1 ", raw, flags=re.IGNORECASE)
+    # Quote rendering always lists mobile first. Require a literal plus,
+    # an explicit reference to that split and independent confirmation.
+    if "+" in raw:
+        if not mobile or not wallet or mobile % 100 or wallet % 100:
+            return False
+        first, second = mobile // 100, wallet // 100
+        pair = rf"(?<!\d){first}\s*\+\s*{second}(?!\d)"
+        if not re.search(pair, raw):
+            return False
+        surface = re.sub(pair, " ", surface, count=1)
+        if not re.fullmatch(r"[a-zA-ZƏəıİÖöÜüÇçŞşĞğ.,!\s]+", surface) or ".." in raw:
+            return False
+        return bool(
+            re.fullmatch(
+                rf"(?:(?:{_YES}|{_AGREE}) )?{first} {second} bolgusu(?:yle| ile) {_APPROVAL}", s
+            )
+        )
     if not re.fullmatch(r"[a-zA-ZƏəıİÖöÜüÇçŞşĞğ0-9₼.,!\s]+", surface) or ".." in raw:
         return False
-    lead = re.match(rf"(?:(?P<yes>{_YES}|{_AGREE}) |oldu )?(?:{_TERMS} )?(?:bu alis ucun )?", s)
+    lead = re.match(
+        rf"(?:(?P<yes>{_ASSENT}) )?(?:{_AGREE} )?(?:{_TERMS} )?(?:bu alis ucun |bu defe )?", s
+    )
     body = s[lead.end() :]
+    total = _quoted_amount(price)
+    phone = _portion(_PHONE_FROM, mobile, price)
+    purse = _portion(_WALLET_FROM, wallet, price)
+    single = mobile == price or wallet == price
+    if single:
+        source = _PHONE_FROM if mobile else _WALLET_FROM
+        full = phone if mobile else purse
+        # An explicit debit and activation of this exact quote form a single
+        # instruction. A source alone cannot authorize a split.
+        if re.fullmatch(
+            rf"(?:ele )?(?:indi )?(?:{_REFERENCE} )?(?:{full}|hamisini {source}) {_EXECUTE}", body
+        ):
+            return True
+        location = r"(?:mobil )?balans(?:im)?daki" if mobile else r"pul ?qabi[mn]?daki"
+        snapshot = prior.get("snapshot")
+        if (
+            isinstance(snapshot, dict)
+            and snapshot.get("mobile_q" if mobile else "wallet_q") == price
+            and re.fullmatch(rf"{location} {total} hamisi(?:ni)? {_EXECUTE}", body)
+        ):
+            return True
+        if (lead["yes"] or body.startswith("ele ")) and re.fullmatch(
+            rf"(?:ele )?{source} ode(?: {_ACTIVATE})?", body
+        ):
+            return True
+    terms = rf"(?:{_REFERENCE} )?(?:bolgu|sertler) mene (?:uygundu[r]?|serf edir)"
+    if not single and re.fullmatch(
+        rf"{terms} (?:her ikisinden|ikisinden de) (?:dediyin|gosterdiyin)(?:iz)? (?:qeder|meblegi) {_EXECUTE}",
+        body,
+    ):
+        return True
     if not lead["yes"] and not re.search(
         rf"\b(?:{_AGREE}|tesdi[qk](?:leyirem| edirem)|qebul edirem)\b", body
     ):
         return False
 
+    approve = rf"(?:{_APPROVAL}(?: {_COMMAND})?|{_COMMAND})"
+    manner = rf"(?:{_TERMS}|(?:{_REFERENCE}|dediyin(?:iz)?) (?:qaydada|sertle|sert ile))"
+    if re.fullmatch(rf"(?:ele )?(?:bele|bu cur|{manner}) olsun {_APPROVAL}", body):
+        return True
+    if re.fullmatch(rf"(?:olar )?{manner} (?:{_FINISH} {_APPROVAL}|{_APPROVAL} {_FINISH})", body):
+        return True
+    if re.fullmatch(rf"{terms} (?:{approve}|pulu {_EXECUTE})", body):
+        return True
+    if re.fullmatch(rf"(?:ele )?(?:bu cur|bele|bu qaydada) {_FINISH}", body):
+        return True
+    if re.fullmatch(rf"bu yeni (?:sifarisi|teklifi) {_APPROVAL}(?: {_FINISH})?", body):
+        return True
     # Only the quote's own size, term, price and applicable references.
-    term = rf"{days} gunluk" if days != 7 else rf"(?:{days} gunluk|heftelik)"
-    targets = [
-        rf"(?:{term} )?{gb} gb(?: li[qk]| n?i)?(?: (?:elave )?(?:internet )?paketi(?:ni)?)?",
-        rf"{term} paketi(?:ni)?",
-    ]
-    if days == 7:
-        targets.append("hefteliyi")
+    term = rf"{days} gunluk"
+    targets = []
+    if days in (7, 28):
+        period = "heftelik" if days == 7 else "ayliq"
+        term = rf"(?:{term}|{period})"
+        targets.append("hefteliyi" if days == 7 else "ayligi")
+        possessive = "hefteliyin" if days == 7 else "ayligin"
+        if single and re.fullmatch(rf"(?:{_REFERENCE} )?{possessive} pulunu {source} {_EXECUTE}", body):
+            return True
+    targets.append(
+        rf"(?:{term} )?{gb} gb(?: li[qk]| n?i)?(?: (?:elave )?(?:internet )?paketi(?:ni)?| teklifini)?"
+    )
+    targets.append(rf"{term} (?:paketi(?:ni)?|olani)")
+    nickname = {2: "ikiliyi", 3: "ucluyu", 6: "altiligi"}.get(gb)
+    if nickname:
+        targets.append(nickname)
     snapshot = prior.get("snapshot") or {}
     packs = snapshot.get("packs") if isinstance(snapshot, dict) else None
     if isinstance(packs, list) and len(packs) == 1:
         targets.append("ikinci paketi")
+        if (
+            nickname
+            and prior.get("id")
+            and isinstance(packs[0], dict)
+            and packs[0].get("pack_id") == prior["id"]
+        ):
+            targets.append(rf"ikinci (?:{nickname}|{gb} gb(?: (?:paketi|paketini|i))?)")
     reference = rf"(?:(?:{_REFERENCE}|(?:son )?dediyin(?:iz)?) )?"
     target = reference + "(?:" + "|".join(targets) + ")"
-    total = _quoted_amount(price)
-    named = rf"(?:{target}(?: {total})?|{total}(?: {target})?)"
-    approve = rf"(?:{_APPROVAL}(?: {_COMMAND})?|{_COMMAND})"
-    if re.fullmatch(rf"{named} {approve}|{_CONFIRM} {target} (?:indi )?{_ACTIVATE}", body):
+    if re.fullmatch(rf"{_CONFIRM} {target} (?:indi )?{_ACTIVATE}", s):
+        return True
+    one = r"(?:(?:bir dene|birce|bir) )?"
+    product = rf"{one}(?:{target}|(?:elave |yeni )?paket(?:i)?)"
+    named = rf"(?:{target}|{product}(?: ucun)? {total}|{reference}{total}(?: {product})?)"
+    if re.fullmatch(
+        rf"{named} (?:{approve}|(?:aliram|gotururem) {_ACTIVATE}|{manner} {_FINISH} {_APPROVAL})", body
+    ):
+        return True
+    if re.fullmatch(rf"(?:{product}(?: ucun)? )?{reference}{total} {_EXECUTE}", body):
         return True
 
     # A source may authorize only its own share. "All" and "only" must
     # describe a single-source quote, even if the account can afford more.
     only = r"(?:tekce|yalniz|ancaq|sirf)"
-    phone = _portion(r"(?:mobil )?balans(?:im|in)?dan", mobile, price)
-    purse = _portion(_WALLET_FROM, wallet, price)
+    if single:
+        source = r"(?:mobil )?balans(?:im)?la" if mobile else r"pul ?qabi(?:m)?la"
+        if re.fullmatch(rf"{only} {source}(?: olan)? {approve}", body):
+            return True
     if mobile and wallet:
         full = rf"(?:{phone}(?: ve)? {purse}|{purse}(?: ve)? {phone})"
         split = rf"(?:{full}|{phone}|{purse})"
@@ -278,12 +415,7 @@ def matches_offer(s: str, raw: str, prior: dict | None) -> bool:
     if re.fullmatch(rf"(?:{target} ucun )?{full} (?:tutulmasini|cixilmasini) {_CONFIRM}", body):
         return True
     body = re.sub(rf"^{target} ", "", body, count=1)
-    if mobile == price or wallet == price:
-        source = r"(?:mobil )?balans(?:im)?la" if mobile else r"pul ?qabi(?:m)?la"
-        if re.fullmatch(rf"{only} {source}(?: olan)? {approve}", body):
-            return True
-    charge = rf"(?:(?:tutmaga|cixmaga|goturmeye|odemeye) {_AGREE}|tutub|cixib|goturub|odeyib)"
-    return bool(re.fullmatch(rf"{split} (?:{charge} {_COMMAND}|{approve}|tut|cix|gotur)", body))
+    return bool(re.fullmatch(rf"{split} (?:{_CHARGE} {_COMMAND}|{_EXECUTE}|{_FINISH}|{approve}|tut|cix|gotur)", body))
 
 
 def wallet_permission(s: str, raw: str) -> bool:

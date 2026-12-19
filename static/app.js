@@ -243,7 +243,7 @@ function demo(){draw('HackProp demosu',`<div class="about"><img src="${avatarURL
  ${HP.provider==='openai'?`<h3 class="group">${esc(HP.ai_model)} · ${HP.ai_mode==='ultrafast'?'Ultrafast':'Fast'}${HP.ai_effort?' · '+esc(HP.ai_effort):''}</h3>
  <p>OpenAI sualınızı söhbətin kontekstinə görə şərh edir və uyğun mənbələri seçməyə kömək edir. Hesablamaları və alış təsdiqini Ayla özü yoxlayır.</p>
  <p>OpenAI-yə göndərilən hər sorğu API balansından vəsait sərf edə bilər. Sınaqda şəxsi məlumat yazmayın.</p>
- <div class="stack">${button('tryOpenAI','DigiMax sualını sına','chat','primary')}</div>`:''}
+ <div class="stack">${button('tryOpenAI','DigiMax sualını sına','chat','primary')}</div>`:HP.provider==='qwen'?`<h3 class="group">Lokal rejim</h3><p>Qwen əlçatandırsa, sualın məqsədini və əvvəlki mövzuya istinadları təhlil edir. Ayla qiyməti, qalıqları və alışa razılığı ayrıca yoxlayır.</p>`:''}
  <p>Bu demo HackProp sınaq məlumatlarından istifadə edir. Paketlər bölməsində büdcəni dəyişib alışdan sonra nə qədər vəsait qalacağını görə bilərsiniz.</p>
  <p>Kart və təsdiq kodlarını paylaşmayın. Paket alışı və ödəniş simulyasiyadır.</p>
  <h3 class="group">Bölünmüş ödənişi yoxlayın</h3><p>3 GB paketi seçin. Təklifi nəzərdən keçirin və ya təsdiqləyin, ya da imtina edin.</p>
@@ -363,7 +363,12 @@ function replyHTML(m,latest){
   if(r.kind==='balance')content+=accountPanel(m.account);
  }
  if(r.ai_status){
-  const label={
+  const local={
+   planned:'Qwen sualı təhlil etdi',applied:'Ayla Qwen-in şərhindən istifadə etdi',
+   fallback:'Ayla yerli qaydalarla cavab verdi',slow:'Qwen gecikdi, Ayla yerli qaydalarla cavab verdi',
+   invalid:'Yerli modeldən uyğun cavab alınmadı',unavailable:'Qwen hazırda əlçatan deyil'
+  };
+  const label=HP.provider==='qwen'?local[r.ai_status]:{
    planned:'OpenAI sualı təhlil etdi',applied:'Ayla OpenAI-nin şərhindən istifadə etdi',
    fallback:'Ayla yerli qaydalarla cavab verdi',selected:'Mənbəni OpenAI seçdi',
    cached:'Mənbə əvvəlki OpenAI seçimindən götürüldü',slow:'OpenAI cavabı gecikdi',

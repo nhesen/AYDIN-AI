@@ -87,6 +87,8 @@ class LocalAI:
 
     def warmup(self) -> bool:
         """Load the optional local model without tying up a request thread."""
+        from .local_plan import _PROMPT
+
         if not self._ready(self.model) or not self._gate.acquire(blocking=False):
             return False
         try:
@@ -97,7 +99,7 @@ class LocalAI:
                     "stream": False,
                     "think": False,
                     "messages": [
-                        {"role": "system", "content": _INSTRUCTION},
+                        {"role": "system", "content": _PROMPT},
                         {"role": "user", "content": "Salam"},
                     ],
                     "options": {"num_predict": 2, "num_ctx": 2048},
@@ -159,8 +161,11 @@ class LocalAI:
 
     def choose(self, query: str, candidates: dict[str, str]) -> str | None:
         """Model may choose an existing reference or abstain. No free text is used."""
+        from .openai_api import _attempt
+
         if (
-            not query
+            _attempt.get()
+            or not query
             or not candidates
             or self._indexing
             or time.monotonic() < self._rerank_after

@@ -266,11 +266,20 @@ def run(mode, suite="challenge"):
         # never export request bodies, session identifiers or credentials.
         target, method = (local_ai, "_ollama") if mode == "qwen" else (openai_api, "_send")
         transport = replay_transport() if mode == "replay" else getattr(target, method)
-        counter = cleanup.enter_context(patch.object(target, method, wraps=transport))
         if mode == "qwen":
-            selector = cleanup.enter_context(patch.object(KB.ai, "choose", wraps=KB.ai.choose))
+            # Count dialogue inference only. Ollama availability probes and
+            # embedding requests are not language-model replies.
+            from unittest.mock import Mock
+
+            counter = Mock(wraps=transport)
+
+            def observe_local(path, body, timeout):
+                return (counter if path == "chat" else transport)(path, body, timeout)
+
+            cleanup.enter_context(patch.object(target, method, observe_local))
         else:
-            selector = cleanup.enter_context(patch.object(dialogue_ai, "plan", wraps=dialogue_ai.plan))
+            counter = cleanup.enter_context(patch.object(target, method, wraps=transport))
+        selector = cleanup.enter_context(patch.object(dialogue_ai, "plan", wraps=dialogue_ai.plan))
         traces = []
 
         @contextmanager

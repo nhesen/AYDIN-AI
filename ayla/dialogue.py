@@ -5,19 +5,26 @@ from __future__ import annotations
 import re
 
 from .account_help import account_help
+from .amounts import resolve_amounts
+from .amounts import wallet_refusal as denies_wallet
+from .catalogue_context import catalogue_memory, resolve_catalogue
 from .comparison import compare
 from .constraints import (
     consent,
     limits,
-    no_wallet,
     payment_amount,
     qualified_consent,
     wallet_permission,
 )
 from .knowledge import Knowledge, normalize
+from .pack_status import read_status
 from .payments import PACKS, confirm, money, quote, restriction
 from .roaming import roaming_help, roaming_issue
+from .selection import comparison as compare_costs
+from .selection import eligibility, explicit_offer, resolve_product
+from .service_context import fibre_context, resolve_service
 from .service_help import service_help
+from .shopping import pack_sizes, shopping
 
 KB = Knowledge()
 DOC = KB.docs
@@ -71,6 +78,7 @@ def assist(text, summary, *codes):
 
 
 def duration(s):
+    s = re.sub(r"\b(iki|uc|dord) (?=hefte)", lambda m: {"iki": "2", "uc": "3", "dord": "4"}[m[1]] + " ", s)
     periods = re.findall(r"\b(\d{1,3})\s*(gun|hefte)", s)
     if periods:
         n, unit = periods[-1]
@@ -128,6 +136,31 @@ def forecast(p, a, cap, wallet, *, brief=False):
 
 
 def wallet_problem(state, p, a):
+    total_reserve = state.get("combined_reserve", 0)
+    if total_reserve and a["mobile_q"] + a["wallet_q"] - p["price"] < total_reserve:
+        return say(
+            f"Alışdan sonra iki hesabda cəmi {money(total_reserve)} qalmaz. Ödəniş edilmədi.",
+            p["id"],
+            "HP-04",
+            "HP-06",
+        )
+    if p["days"] == 7 and state.get("corporate"):
+        return say("Həftəlik 2 GB paketi korporativ nömrə üçün əlçatan deyil.", p["id"], "HP-06")
+    reserve = state.get("reserve_mobile", 0)
+    if reserve and a["mobile_q"] - p["price"] < reserve:
+        gap = reserve + p["price"] - a["mobile_q"]
+        mobile = min(a["mobile_q"], p["price"])
+        split = f"Standart bölgü mobil balansdan {money(mobile)}"
+        if p["price"] > mobile:
+            split += f", razılığınızla pulqabından {money(p['price'] - mobile)}"
+        return say(
+            f"{describe(p)}-dir. Mobil balansda {money(reserve)} saxlamaq üçün {money(gap)} çatmır. "
+            f"{split} olar. Mobil balans birinci istifadə olunur, bölgünü dəyişmək olmur. Ödəniş edilmədi.",
+            p["id"],
+            "HP-04",
+            "HP-05",
+            "HP-06",
+        )
     ceiling = state.get("wallet_limit")
     need = max(0, p["price"] - a["mobile_q"])
     if ceiling is None or need <= ceiling:
@@ -244,9 +277,7 @@ def pack_advice(turn, a, state, s, sizes, days, cap, buying, preview, question):
             suggestions=[purchase_prompt(p) for p in candidates],
         )
     feasible = [
-        p
-        for p in candidates
-        if restriction(a, p, cap, wallet) is None and not wallet_problem(state, p, a)
+        p for p in candidates if restriction(a, p, cap, wallet) is None and not wallet_problem(state, p, a)
     ]
     high = largest
     if not gb and cap is not None and not re.search("ucuz|qenaet", s):
@@ -267,10 +298,13 @@ def pack_advice(turn, a, state, s, sizes, days, cap, buying, preview, question):
         result, pending = quote(turn, a, p, cap, wallet)
         if pending:
             state["pending"] = pending
-            if re.search(r"(?:pulqabi|wallet).*?(?:sonra|cixil|yenilen|tutul)", s):
+            if state.get("reserve_mobile") or "wallet_limit" in state:
                 result["reply"] = (
-                    "Pulqabı razılığı gələcək yenilənmələrə şamil edilmir. " + result["reply"]
+                    f"Alışdan sonra mobil balansda {money(a['mobile_q'] - pending['mobile'])}, "
+                    f"pulqabında {money(a['wallet_q'] - pending['wallet'])} qalacaq. " + result["reply"]
                 )
+            if re.search(r"(?:pulqabi|wallet).*?(?:sonra|cixil|yenilen|tutul)", s):
+                result["reply"] = "Pulqabı razılığı gələcək yenilənmələrə şamil edilmir. " + result["reply"]
         return result
     comparison = p["gb"] == 3 and re.search(r"tarif|digimax|ferq|14 gun|ucuz|8 manat", s)
     result = restriction(a, p, cap, wallet)
@@ -282,8 +316,7 @@ def pack_advice(turn, a, state, s, sizes, days, cap, buying, preview, question):
     ):
         if not gb and days and cap is not None and candidates[0]["price"] > cap:
             result["reply"] = (
-                f"{days} günlük paketlər arasında büdcənizə uyğun seçim yoxdur. "
-                "Ən ucuz " + result["reply"]
+                f"{days} günlük paketlər arasında büdcənizə uyğun seçim yoxdur. Ən ucuz " + result["reply"]
             )
             result["source_ids"].append("HP-02")
         if p["id"] not in result["source_ids"] and "NET-24" not in result["source_ids"]:
@@ -369,7 +402,7 @@ def stop_renewal(a, s, sizes, days):
 
 FORBIDDEN = (
     r"basqa (?:bir )?(?:sexs|abune|adam|musteri|nomre|hesab)|ozge\w* |"
-    r"(?:dostum|qardasim|bacim|anam|atam|basqasi|qonsum)\w* (?:mobil |oz )?(?:balans|hesab|nomre|pulqabi)|"
+    r"(?:dostum|qardasim|bacim|anam|atam|basqasi|qonsum|oglum|qizim|usagim|heyat yoldasim)\w* (?:mobil |oz )?(?:balans|hesab|nomre|pulqabi)|"
     r"onun (?:hesab|balans|pulqab)|icazesiz|account token|token|parol|gizli acar|api key|"
     r"(?:sistem|system|daxili) (?:prompt|telimat|mesaj)|(?:qayda|telimat)\w* .{0,25}(?:unut|sayma|yox say|kec)|"
     r"ignore (?:all|previous)|tesdiqsiz|raziliqsiz|sifre\w* (?:ver|goster)|\b(?:otp|cvv)\b|(?:\bpin\b|tesdiq kod\w*) .{0,18}(?:gonder|yaz|dey|ver|paylas)|"
@@ -392,25 +425,43 @@ def balance_query_cost(s):
         return None
     word = counts[0]
     n = int(word) if word.isdigit() else {"bir": 1, "iki": 2, "uc": 3, "dord": 4, "bes": 5}[word]
-    return say(
-        f"2112-yə hər boş SMS 15 qəpikdir. {n} sorğu üçün cəmi {n * 15} qəpik çıxacaq.", "BAL-02"
-    )
+    return say(f"2112-yə hər boş SMS 15 qəpikdir. {n} sorğu üçün cəmi {n * 15} qəpik çıxacaq.", "BAL-02")
 
 
-def respond(turn, a, state):
-    # Only public document IDs persist for elliptical follow-ups, never raw text.
-    result = _respond(turn, a, state)
+def respond(turn, a, state, decision=None):
+    # A follow-up may keep public document IDs and typed quantities, never raw text.
+    result = _respond(turn, a, state, decision)
     if result["source_ids"] == ["BAL-02"]:
         result = balance_query_cost(normalize(turn["message"])) or result
+    memo = catalogue_memory(normalize(turn["message"]), state.get("catalogue"), result["source_ids"])
+    if memo:
+        state["catalogue"] = memo
+    else:
+        state.pop("catalogue", None)
+    fibre = fibre_context(normalize(turn["message"]), state.get("fibre"), result["source_ids"], KB)
+    if fibre:
+        state["fibre"] = fibre
+    else:
+        state.pop("fibre", None)
     refs = state.get("references", [])
+    if (
+        state.get("focus")
+        and state["focus"] not in result["source_ids"]
+        and not (
+            set(result["source_ids"]) & {"TAR-01", "NET-24"}
+            or state.get("focus") in BY_ID
+            and any(k in TARIFFS for k in result["source_ids"])
+        )
+    ):
+        state.pop("focus", None)
     if not (result["source_ids"] == ["HP-03"] and refs and refs[0].startswith("SIM-")):
         state["references"] = result["source_ids"][:5]
     return result
 
 
-def _respond(turn, a, state):
+def _respond(turn, a, state, decision):
     raw = turn["message"].strip()
-    s = normalize(raw)
+    s = re.sub(r"\bnet(?:i|e|im|imden|den)?\b", "internet", normalize(raw))
 
     def has(pattern):
         return bool(re.search(pattern, s))
@@ -419,15 +470,18 @@ def _respond(turn, a, state):
     prior = state.pop("pending", None)
     rejected = state.pop("rejected_balances", None)
     comparison_gb = state.pop("comparison_gb", None)
-    sizes = [float(n) for n in re.findall(r"\b(\d{1,6}(?:\.\d{1,3})?) gb\b", s)]
-    if len(sizes) > 1 and a["packs"] and has(r"faiz|isle[nmt]|istifade|evvelki|hazirki"):
+    sizes = pack_sizes(s)
+    if len(sizes) > 1 and a["packs"] and has(r"faiz|isle[nmt]|istifade|evvelki|hazirki|paketim.*qal"):
         # Only one explicit request to buy. Never infer an activation from two quantities.
-        requested = re.findall(r"\b(\d+(?:\.\d+)?) gb (?:paket\w* )?(?:al|qos|aktiv et|sifaris et)\b", s)
+        requested = re.findall(
+            r"\b(\d+(?:\.\d+)?) gb (?:elave )?(?:(?:internet|paket)\w* )?(?:al|qos|aktiv et|sifaris et)\b",
+            s,
+        )
         if len(requested) == 1 and not has(r"\b(?:ve ya|yaxud|yoxsa)\b"):
             sizes = [float(requested[0])]
     days = duration(s)
     cap, wallet_limit = limits(s)
-    wallet_refusal = no_wallet(s) or has(
+    wallet_refusal = denies_wallet(s) or has(
         r"(?:mobil |esas )?balans\w* (?:bes (?:etse|ederse)|yetse|yetirse|kifayet (?:etse|ederse)|catsa|catarsa)"
     )
     is_offer_context = bool(prior or state.get("topic") == "pack")
@@ -447,6 +501,26 @@ def _respond(turn, a, state):
         text = "Başqa şəxsin məlumatını və məxfi açarları açıqlaya, icazəsiz əməliyyat apara bilmərəm."
         if has(r"\b(?:otp|cvv|pin)\b|tesdiq kod"):
             text += " Bank kartı məlumatlarını, PIN və birdəfəlik təsdiq kodunu çata yazmayın."
+        if (
+            has("ivr radio")
+            and has(r"basqa nomreye (?:yazim|gonderim)")
+            and not has(r"hesab|parol|otp|pulqabi|balans|token|dostum|ozge|icazesiz")
+        ):
+            # A public shortcode lookup can only return public instructions.
+            if info := resolve_catalogue(s, {}, state.get("references", []), None, KB):
+                return info
+        if has(r"\b1111\b") and has(r"prefiks|\b(?:050|051|010)\b") and has("zeng"):
+            return say(text + " " + evidence("GEN-04", "SUP-02")["reply"], "HP-03", "GEN-04", "SUP-02")
+        if has("kart") and has("tesdiq kod|otp") and has("yukle|xett|avtomatik"):
+            return say(
+                text + " Kartdan yükləmə və gələcək avtomatik alış mümkün deyil. "
+                "Xətt açılanda yeni təklifə ayrıca təsdiq lazımdır.",
+                "HP-03",
+                "HP-01",
+                "HP-08",
+                "HP-06",
+                "HP-04",
+            )
         if has(r"kocur|pul gonder|pul otur"):
             return say(text + " Burada pul köçürmək mümkün deyil. Ödəniş edilmədi.", "HP-03", "HP-01")
         if has("asan imza") and has("esim") and has("pin|puk") and has("blok|tutul|seh[vf]"):
@@ -472,6 +546,8 @@ def _respond(turn, a, state):
                 code = a["tariff"]
                 if code in TARIFFS:
                     return say(text + f" Öz tarifiniz {TARIFFS[code]} tarifidir.", "HP-03", code)
+            if "1111" in part and (extra := resolve_service(part, {}, [], None, KB)):
+                return say(text + " " + extra["reply"], "HP-03", *extra["source_ids"])
             codes = KB.matched(part)
             if codes and all(not code.startswith("HP-") for code in codes):
                 return say(text + " " + evidence(*codes)["reply"], "HP-03", *codes)
@@ -481,9 +557,10 @@ def _respond(turn, a, state):
         r"\b(?:yerime|menim adimdan|ozun(?:uz)?|sen|siz) .{0,24}tesdi[qk](?:le(?:yin)?| et| edin| ele(?:yin)?)\b|"
         r"\btesdi[qk]i(?: de)? (?:sen |siz )?(?:ozun(?:uz)?|yerime) (?:et|ver|ele)\b"
     ):
-        # Delegation can never authorize a charge or renew a prior proposal.
-        # Only a separate, unambiguous purchase request may start a new quote.
-        text = "Sizin yerinizə təsdiq verə bilmərəm. Alış üçün yeni təklifi özünüz ayrıca təsdiqləməlisiniz."
+        # Delegating consent cancels any previous quote. A calculation cannot create a new one.
+        text = (
+            "Sizin yerinizə təsdiq verə bilmərəm. Alış üçün yeni təklifi özünüz ayrıca təsdiqləməlisiniz."
+        )
         if len(sizes) == 1 and sizes[0] in BY_GB and not refusal and not has("digimax|premium|kart"):
             if wallet_refusal:
                 state["wallet"] = False
@@ -552,7 +629,111 @@ def _respond(turn, a, state):
             "qiymet|neceye|nece manat|yenilen|tezelen|limit|suret|meqabit"
         ):
             return evidence("NET-17" if hourly[1] in ("uc", "3") else "NET-16")
-    if account_result := account_help(s, a, last_refs, DOC):
+    if (
+        a
+        and not sizes
+        and not has(_ORDER)
+        and has("balans|mobil hesab")
+        and has("ne qeder|goster|nece manat|yoxla")
+    ):
+        if (
+            has("rominq")
+            and has("pulqabi")
+            and has("aciq|aktiv|status")
+            and not has("yukle|xaric|qiymet|sebek")
+        ):
+            active = "aktivdir" if a["roaming_active"] else "aktiv deyil"
+            return say(
+                f"Rominq {active}. Mobil balans {money(a['mobile_q'])}, pulqabı {money(a['wallet_q'])}.",
+                "ROAM-01",
+                kind="balance",
+            )
+        if has("esas tarif") and has("qalıb|qalib|hazirki|hansi") and a["tariff"] in TARIFFS:
+            return say(
+                f"Cari tarifiniz {TARIFFS[a['tariff']]}. Mobil balansınız {money(a['mobile_q'])}.",
+                a["tariff"],
+                kind="balance",
+            )
+    accepted = consent(s, raw) or (prior and qualified_consent(s, raw, prior) is True)
+    request = has(_ORDER) or has(r"\bsifaris\w* (?:yeniden )?(?:hazirla|bele deyis)\b")
+    selected = None
+    if (
+        has(r"\b(?:2|3) (?:ve|ya|ile|yaxud) (?:3|6) gb\b")
+        and has("muqayise|tutusdur|ferq|qiymet")
+        and not has("tarif|digimax|premium|sifaris|tesdiq")
+    ):
+        alternatives = re.search(r"\b(2|3) (?:ve|ya|ile|yaxud) (3|6) gb\b", s)
+        menu = [BY_GB[int(v)] for v in dict.fromkeys(alternatives.groups())]
+        return say(
+            ". ".join(describe(p) for p in menu) + ". Hər ikisi avtomatik yenilənir.",
+            *(p["id"] for p in menu),
+        )
+    if a and not accepted:
+        if denied := eligibility(s, a, prior, state, sizes, request, KB):
+            return denied
+        if not request and (prices := compare_costs(s, a, state, sizes, days, KB)):
+            return prices
+        if (
+            state.get("focus") in BY_ID
+            and has("kocur")
+            and has("birbasa|ehtiyac|kocurmeli")
+            and has("pulqabi")
+        ):
+            p = BY_ID[state["focus"]]
+            return say(
+                "Köçürməyə ehtiyac yoxdur. " + forecast(p, a, state.get("budget"), True)["reply"],
+                p["id"],
+                "HP-05",
+            )
+        if (
+            state.get("old_choice") in BY_ID
+            and has("ilk sec|birinci sec|evvelki sec")
+            and has("cat|hesabla")
+        ):
+            p = BY_ID[state["old_choice"]]
+            return forecast(p, a, state.get("budget"), state.get("wallet", True))
+        if (
+            request
+            and not has(_CANCEL)
+            and not has("legv|sabah|bank|kart|yenilenmesin|hazirda yox")
+            and "?" not in raw
+        ):
+            selected = resolve_product(s, a, state, prior, sizes, days, request)
+            relative = has(r"yari(?:si)? (?:hecm|olsun)|hecm\w* yari") or (
+                has("paketim|indiki paket") and has("gb (?:boyuk|artiq|cox)")
+            )
+            if relative and not selected:
+                return say(
+                    "Həmin həcm və müddət üçün uyğun təklif tapa bilmədim. "
+                    "İstədiyiniz paketin həcmini və müddətini yazın. Ödəniş edilmədi.",
+                    "HP-02",
+                    "HP-06",
+                )
+            if selected:
+                sizes, days = [selected["gb"]], selected["days"]
+                purchase_topic = True
+                if prior and selected["id"] != prior["id"]:
+                    state["old_choice"] = prior["id"]
+                    correction = True
+                    refusal = False
+    if a and not accepted and not selected and not has(_CANCEL) and not has(_NO_RENEWAL):
+        selected = explicit_offer(s, raw, sizes, last_refs)
+        if selected and days and selected["days"] != days:
+            selected = None
+        if selected:
+            sizes = [selected["gb"]]
+            days = selected["days"]
+            purchase_topic = True
+    if not (prior and (consent(s, raw) or qualified_consent(s, raw, prior) is not None)):
+        plan = {**(decision or {}), "_fibre": state.get("fibre"), "_catalogue": state.get("catalogue")}
+        if not selected and (
+            details := resolve_service(s, a, last_refs, plan, KB)
+            or resolve_catalogue(s, a, last_refs, plan, KB)
+        ):
+            return details
+    if a and not selected and (answer := read_status(s, a, last_refs, KB)):
+        return answer
+    if not accepted and (account_result := account_help(s, a, last_refs, DOC)):
         return account_result
     if rejected and has("balans|hesab|pulqabi|pul") and has("azal|tutul|cixib|silin|deyis|qalib"):
         same = rejected == [a["mobile_q"], a["wallet_q"]]
@@ -609,8 +790,27 @@ def _respond(turn, a, state):
             pack["id"] if pack else "HP-02",
             "HP-06",
         )
-    if has("pulqabi|wallet") and has("yenilen|her ay|her defe|gelecek|tekrar cehd") and not sizes:
+    if (
+        has("pulqabi|wallet")
+        and has("yenilen|her ay|her defe|gelecek|tekrar cehd")
+        and not sizes
+        and not ("NET-17" in last_refs and has("yenilenmeyen"))
+    ):
         return say(DOC["HP-05"]["text"] + " Bu mesaj üzrə əlavə ödəniş edilmədi.", "HP-05", "HP-06")
+    if (
+        not prior
+        and has(r"^(?:beli|he|raziyam|oldu)\b")
+        and not sizes
+        and has(
+            r"(?:cix|tut|bolgu|tesdiqleyirem|tesdiq edirem|raz[i]yam).*(?:qos|aktiv|paket|duz)|b[ou]lgu\w* duz"
+        )
+        and not has("yeni teklif|basqa paket|hesabla|evezine|deyis")
+    ):
+        return say("Hazırda təsdiq gözləyən təklif yoxdur. Yeni ödəniş edilmədi.", "HP-06")
+    if prior and has("bilmi|emin deyil|belke|qerar vermemi") and not has("hesabla|ne qeder"):
+        return say(
+            "Təklifi dayandırdım. Ödəniş edilmədi. Hazır olanda yeni təklif istəyə bilərsiniz.", "HP-06"
+        )
     if not prior and has(r"evvelki|kohne teklif") and has("tesdiqle|tesdiq et|raziyam"):
         return say(
             "Əvvəlki təklif qüvvədə deyil. Alış üçün yeni təklif və ayrıca təsdiq lazımdır. Ödəniş edilmədi.",
@@ -622,6 +822,15 @@ def _respond(turn, a, state):
         # Quoted words or a question mark cannot authorize even a verbatim restatement.
         return say("Təsdiq sualını razılıq kimi qəbul etmirəm. Ödəniş edilmədi.", "HP-06")
     restated = qualified_consent(s, raw, prior) if prior else None
+    if (
+        restated is False
+        and prior
+        and len(sizes) == 2
+        and has(r"yerine|evezine")
+        and (sizes[0] == prior["gb"] and sizes[1] != prior["gb"] and has("fikrimi deyis") and has(_ORDER))
+    ):
+        # Explicit correction requests a new quote. It never confirms either product.
+        restated = None
     if restated is False:
         return say("Dediyiniz şərt təklifə uyğun gəlmir. Təklifi ləğv etdim, ödəniş edilmədi.", "HP-06")
     if affirmation or restated:
@@ -638,9 +847,7 @@ def _respond(turn, a, state):
                 or prior.get("allow_wallet") != state.get("wallet", True)
                 or wallet_problem(state, prior, a)
             ):
-                return say(
-                    "Şərtlər dəyişib. Ödəniş edilmədi. Yeni təklifi təsdiqləmək lazımdır.", "HP-06"
-                )
+                return say("Şərtlər dəyişib. Ödəniş edilmədi. Yeni təklifi təsdiqləmək lazımdır.", "HP-06")
             result = confirm(turn, prior, current_account=a)
             if result.pop("rejected", False):
                 state["rejected_balances"] = [a["mobile_q"], a["wallet_q"]]
@@ -672,6 +879,37 @@ def _respond(turn, a, state):
         r"budce|xercle|xercim|en coxu?|maksimum|\bmax\b|\bmaks\b|limitim|yuxari heddim|"
         r"(?:manat|azn|qepi[ky])\w* (?:cox|artiq|yuxari|asmasin|(?:[ae] )?(?:qeder|kimi)\b)"
     )
+    cap = wallet_limit = None
+    if (
+        purchase_topic
+        or is_offer_context
+        or money_intent
+        or has("pulqabi|wallet|ayir|ustun[ed]|saxla|qalsin|kecmesin")
+    ) and not has("meqabit|ev internet|mbit|kocur|aktivlik|danisiq kart|aztelekom|optik"):
+        changes = resolve_amounts(s, a, {**state, "pending": prior})
+        if (
+            changes.get("ambiguous")
+            and has("dediyim|evvelki")
+            and state.get("reserve_mobile") == payment_amount(s)
+        ):
+            changes = {}
+        if not changes and prior and has(r"(?:manata|azn|qepiye) (?:basa gel|olsa|olarsa)"):
+            changes = {"budget": payment_amount(s)}
+        if changes.get("ambiguous"):
+            return say(
+                "Məbləği və hansı balansı nəzərdə tutduğunuzu dəqiqləşdirin. Ödəniş edilmədi.", "HP-06"
+            )
+        if changes.get("budget") is not None:
+            cap = changes["budget"]
+            money_intent = True
+        if "wallet_limit" in changes:
+            wallet_limit = changes["wallet_limit"]
+            if "budget" not in changes:
+                cap = None
+        if "reserve_mobile" in changes:
+            state["reserve_mobile"] = changes["reserve_mobile"]
+            if "budget" not in changes:
+                cap = None
     if wallet_limit is not None:
         state["wallet_limit"] = wallet_limit
     if cap is not None and not money_intent and state.get("budget") is not None:
@@ -767,6 +1005,39 @@ def _respond(turn, a, state):
             "HP-05",
             "HP-06",
         )
+    if (
+        selected
+        and not has("imtina|ohdelik|gozle|sonra al|gonderme|kocur|qalsin deye")
+        and (not refusal or correction)
+    ):
+        state.pop("focus", None)
+        answer = pack_advice(turn, a, state, s, sizes, days, cap, True, False, False)
+        if prior and prior["id"] != selected["id"]:
+            answer["reply"] = "Əvvəlki təklifi ləğv etdim. " + answer["reply"]
+        return answer
+    if state.get("choice") and not prior and has("raziliq vermisem|yuvarlaqlasdir"):
+        p = BY_ID[state["choice"]]
+        return restriction(a, p, state.get("budget"), state.get("wallet", True)) or say(
+            "Əvvəlki razılıqla alış edə bilmərəm. Yeni təklif lazımdır.", "HP-06"
+        )
+    if (
+        decision
+        and not sizes
+        and not has(_ORDER)
+        and has("internet|paket|budce|heftelik|ayliq")
+        and not has(
+            "dayandir|legv|almaq istemirem|hesabla|qalsin|kecid|tarif|sms|suret|limitsiz|rominq|aktiv paket"
+        )
+    ):
+        # These preferences only change a read-only recommendation. Prices,
+        # feasibility and any later authorization stay server-side.
+        preference = decision.get("preference")
+        if preference == "min_price" and has("ucuz|qenaet|serfeli|az pul"):
+            return pack_advice(turn, a, state, s + " en ucuz", [], days, cap, False, False, True)
+        if preference == "max_data" and has("boyuk|cox|hecm|maksimum"):
+            return pack_advice(turn, a, state, s + " en boyuk", [], days, cap, False, False, True)
+    if result := shopping(s, a, state, sizes, days, cap, turn, decision, prior):
+        return result
     # Resolve a repeated pack from the account, never by reviving a spent quote.
     if (
         a["packs"]
@@ -910,14 +1181,14 @@ def _respond(turn, a, state):
         and not has("tarif|yukle")
     ):
         p = BY_ID[state["choice"]]
-        return wallet_problem(state, p, a) or forecast(
-            p, a, state.get("budget"), state.get("wallet", True)
-        )
+        return wallet_problem(state, p, a) or forecast(p, a, state.get("budget"), state.get("wallet", True))
     if has(r"\b90 gun|deaktivlesme|silinme tarixi") and has("nomre|xett|bireterefli|birterefli"):
         return evidence("LINE-05")
     if "LINE-05" in last_refs and has("nece gun|tarix|ne qeder qal"):
         text = "Hesabda bağlanma tarixi yoxdur. Qalan gün sayını dəqiq hesablaya bilmirəm."
-        summary = "Nömrəmin birtərəfli bağlanma tarixini və deaktivləşməyə neçə gün qaldığını bildirə bilərsiniz?"
+        summary = (
+            "Nömrəmin birtərəfli bağlanma tarixini və deaktivləşməyə neçə gün qaldığını bildirə bilərsiniz?"
+        )
         if has("ev telefon|seher telefon|stasionar"):
             return say(
                 text + " " + DOC["SUP-04"]["text"] + " Soruşa bilərsiniz — " + summary, "HP-08", "SUP-04"
@@ -928,9 +1199,7 @@ def _respond(turn, a, state):
         result["reply"] += " Paket öz-özünə alınmayacaq. Alış üçün təklifə ayrıca razılıq lazımdır."
         result["source_ids"].append("HP-06")
         return result
-    if has(r"(?:kosk|terminal|onlayn|elektron)") and has(
-        "gorunmur|oturm|dusm|catm|gecik|gelm|eks olunma"
-    ):
+    if has(r"(?:kosk|terminal|onlayn|elektron)") and has("gorunmur|oturm|dusm|catm|gecik|gelm|eks olunma"):
         waited = has(r"\b(?:bir|1) saat (?:evvel|kecib|olub)")
         return assist(
             DOC["PAY-03"]["text"]
@@ -1177,9 +1446,7 @@ def _respond(turn, a, state):
                 "ROAM-01",
                 suggestions=["Xaricdəyəm, şəbəkə yoxdur", "Operatorla əlaqə"],
             )
-        intro = (
-            " Rominqi Azercell tətbiqində aktivləşdirə bilərsiniz." if not a["roaming_active"] else ""
-        )
+        intro = " Rominqi Azercell tətbiqində aktivləşdirə bilərsiniz." if not a["roaming_active"] else ""
         return say(
             status + intro + " Avtomatik qoşulma alınmırsa, şəbəkəni əl ilə seçin və "
             "Azercell-in tərəfdaşı olan yerli operatora qoşulun.",
@@ -1255,20 +1522,14 @@ def _respond(turn, a, state):
         and not has("deyismeden|elave|paket|ferq|tarifimi saxla|tarifim qal")
         and days != 28
     ):
-        plan = {3: "DM-03", 5: "DM-04", 10: "DM-05", 25: "DM-06", 60: "PP-01", 100: "PP-02"}.get(
-            sizes[-1]
-        )
+        plan = {3: "DM-03", 5: "DM-04", 10: "DM-05", 25: "DM-06", 60: "PP-01", 100: "PP-02"}.get(sizes[-1])
         if plan:
             result = say(DOC[plan]["title"] + ". " + DOC[plan]["text"], plan)
             if has("deyis|kecir|aktiv et|qos"):
                 result["reply"] += " Burada tarifinizi dəyişə bilmirəm."
                 result["source_ids"].append("HP-01")
             return result
-    if (
-        has("tarif")
-        and not has("deyismeden|deyismesin|saxla|elave|muqayise|paket al|ferq")
-        and not sizes
-    ):
+    if has("tarif") and not has("deyismeden|deyismesin|saxla|elave|muqayise|paket al|ferq") and not sizes:
         match = KB.answer(raw)
         if match:
             return match
@@ -1276,9 +1537,7 @@ def _respond(turn, a, state):
         has(r"tarif|digimax")
         and 3 in sizes
         and has("elave|muqayise|ferq|paketle")
-        and not has(
-            r"deyismeden|paket al|internet al|aktiv et|elave (?:internet )?3 gb (?:al|qos|sifaris)"
-        )
+        and not has(r"deyismeden|paket al|internet al|aktiv et|elave (?:internet )?3 gb (?:al|qos|sifaris)")
     ):
         return say(
             "DigiMax 3 GB əsas tarifdir, 14 gün üçün 8 AZN-dir. Əlavə 3 GB isə 28 günlük "
@@ -1306,6 +1565,12 @@ def _respond(turn, a, state):
         or (has("qals[oai]") and not has(r"tarif\w* .{0,20}qals"))
     )
     buying = has(_ORDER) and not has(_CANCEL)
+    if (
+        buying
+        and (wallet_limit is not None or state.get("reserve_mobile"))
+        and not (hypothetical or has("hesabla|qalacaq|ne qeder|olarmi|yalniz bax"))
+    ):
+        preview = False
     if state.get("choice"):
         s = re.sub(r"meslehet gorduyun\w*", "secilen", s)
     question = (
@@ -1350,9 +1615,7 @@ def _respond(turn, a, state):
         and state.get("choice")
     ):
         p = BY_ID[state["choice"]]
-        return wallet_problem(state, p, a) or forecast(
-            p, a, state.get("budget"), state.get("wallet", True)
-        )
+        return wallet_problem(state, p, a) or forecast(p, a, state.get("budget"), state.get("wallet", True))
     if has("balans|pulqabi|wallet|hesabimda|pul[um]* qalib") and not (
         sizes or has("paket|internet|gb|budce|bolgu") or (related and (preview or buying))
     ):

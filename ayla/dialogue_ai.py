@@ -159,8 +159,7 @@ def protocol(kb):
         "No intent grants consent. For offer or estimate put the target add-on first if known. Available here: NET-09 2GB weekly, NET-01 3GB 28d, NET-02 6GB 28d. "
         "A tariff and an internet pack differ. For multiple questions include a source for each. Never guess unknown subscriber details. "
         "Prefixes DM DigiMax, PP Premium+, OLD legacy plans, ID and OFF Asan Imza, KIN Kinon, YAN Yandex, FIB fibre. "
-        "Use [] when no document applies. Catalogue:\n"
-        + "\n".join(f"{k} {v}" for k, v in titles.items())
+        "Use [] when no document applies. Catalogue:\n" + "\n".join(f"{k} {v}" for k, v in titles.items())
     )
     schema = {
         "type": "object",
@@ -209,6 +208,10 @@ def plan(kb, data, trace):
     if trace:
         return None
     trace["status"] = "fallback"
+    if kb.ai.provider == "qwen":
+        from .local_plan import local_plan
+
+        return local_plan(kb, data, trace)
     start = time.monotonic()
     ai = kb.ai
     with ai._lock:
@@ -235,16 +238,14 @@ def plan(kb, data, trace):
     if value is None and status != "slow":
         with ai._lock:
             ai._retry_after = max(ai._retry_after, now + (2 if status == "unavailable" else 15))
-    trace.update(
-        status="planned" if value else status, tier=used, elapsed_ms=round((now - start) * 1000)
-    )
+    trace.update(status="planned" if value else status, tier=used, elapsed_ms=round((now - start) * 1000))
     return value
 
 
 def respond(turn, account, state, trace):
     from . import dialogue as d
 
-    if d.KB.ai.provider != "openai" or not d.KB.ai.enabled:
+    if not d.KB.ai.enabled:
         return d.respond(turn, account, state)
     raw = turn["message"]
     bearer = turn.get("account_token")
@@ -253,9 +254,20 @@ def respond(turn, account, state, trace):
     # Close the legacy reranker even on a local-only turn. No second API call.
     trace.setdefault("status", "fallback")
     previous = state.get("references", [])
-    result = d.respond(turn, account, state)
+    result = d.respond(turn, account, state, decision)
     if decision:
+        trace["intent"] = decision["intent"]
         answer = apply_plan(decision, raw, account, state, previous, result)
+        # Verified multi-part answers take priority over an individual FAQ.
+        if (
+            d.KB.ai.provider == "qwen"
+            and (
+                len(result["source_ids"]) >= 2
+                or any(c in result["source_ids"] for c in ("NET-24", "NET-30", "NET-18"))
+            )
+            and result.get("kind") != "quote"
+        ):
+            answer = result
         if answer != result:
             trace["status"] = "applied"
             result = answer
@@ -326,6 +338,10 @@ def apply_plan(decision, raw, account, state, previous, result):
         proposed = next((k for k in refs if k in d.BY_ID), None)
         # A likely misunderstanding always requires a new, explicit choice.
         # The model may retract a proposal but cannot replace or accept it.
+        if d.KB.ai.provider == "qwen" and proposed != offer["id"]:
+            # Locally the model classifies the goal, not the quoted volume.
+            # Multiple quantities and conditional alternatives are resolved in Python.
+            proposed = None
         if intent in {"offer", "estimate"} and proposed and proposed != offer["id"]:
             # Currency amounts are deliberately hidden from the planner. It can
             # mistake an over-budget comparison for the preceding recommendation.
@@ -347,17 +363,18 @@ def apply_plan(decision, raw, account, state, previous, result):
                 "HP-06",
                 suggestions=[d.purchase_prompt(p) for p in [offer, d.BY_ID[proposed]]],
             )
-        if proposed == offer["id"] and (
+        if (
+            proposed == offer["id"]
+            or (not proposed and d.KB.ai.provider == "qwen" and intent in ("offer", "estimate"))
+        ) and (
             intent == "estimate"
-            or (
-                intent in ("offer", "guard") and (offer["wallet"] or has("pulqabi|wallet|balans|qalsin"))
-            )
+            or (intent in ("offer", "guard") and (offer["wallet"] or has("pulqabi|wallet|balans|qalsin")))
         ):
             # Cost questions associated with a quotation deserve an exact preview.
             left = d.money(account["mobile_q"] - offer["mobile"])
             other = d.money(account["wallet_q"] - offer["wallet"])
             ending = "Bu bölgü ilə alışı təsdiq edirsiniz?"
-            if result["reply"].endswith(ending):
+            if result["reply"].endswith(ending) and "Alışdan sonra mobil balansda" not in result["reply"]:
                 return {
                     **result,
                     "reply": result["reply"][: -len(ending)]
