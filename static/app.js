@@ -2,6 +2,11 @@
 (()=>{
 const $=s=>document.querySelector(s);
 const paths={
+ home:'<path d="M3 10.2 12 3l9 7.2v9.3A1.5 1.5 0 0 1 19.5 21h-5v-6.5h-5V21h-5A1.5 1.5 0 0 1 3 19.5Z"/>',
+ eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.2"/>',
+ eyeOff:'<path d="M3 3l18 18M10 5.2A11 11 0 0 1 22 12a14 14 0 0 1-3 4M6 6.6A14 14 0 0 0 2 12s3 7 10 7a11 11 0 0 0 5-1.2M10 10a3 3 0 0 0 4 4"/>',
+ sms:'<rect x="2.2" y="4.5" width="19.6" height="15" rx="3"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+ call:'<path d="m6 3 3 5-2 2q2 5 7 7l2-2 5 3q-1 5-6 3C9 19 5 15 3 9q-2-5 3-6Z"/>',
  right:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
  next:'<path d="m9 6 6 6-6 6"/>',
  upRight:'<path d="M5 19 19 5M6 5h13v13"/>',
@@ -39,7 +44,7 @@ const shortcuts=['İnternet paketlərini müqayisə et','Balansımı göstər','
 const refreshBalance=shortcuts[1];
 const refreshHint='Paket seçməzdən əvvəl balansı yenidən yoxlayın.';
 const services=[
- ['layers','İnternet paketləri',shortcuts[0]],['wallet','Balans və pulqabı',shortcuts[1]],['sim','Cari tarif',shortcuts[2]],['globe','Rouminq',shortcuts[3]],['phone','Aktiv paketlər','Aktiv paketlərim'],['cycle','Yenilənməni dayandırmaq','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['support','Operatorla əlaqə','Operatorla danışmaq istəyirəm']
+ ['layers','İnternet paketləri',shortcuts[0]],['wallet','Balans və pulqabı',shortcuts[1]],['sim','Cari tarif',shortcuts[2]],['globe','Rouminq',shortcuts[3]],['phone','Aktiv paketlər','Aktiv paketlərim'],['cycle','Yenilənməni necə dayandırım?','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['support','Operatorla necə əlaqə saxlayım?','Operatorla danışmaq istəyirəm']
 ];
 const button=(cmd,title,ico='',cls='subtle')=>`<button data-act="${cmd}" class="${cls}">${ico?icon(ico):''}${esc(title)}</button>`;
 const askButton=(msg,title,cls='chip',ico='')=>`<button data-q="${esc(msg)}" class="${cls}">${ico?icon(ico):''}${esc(title)}</button>`;
@@ -80,13 +85,14 @@ async function api(path,payload){
 }
 function lock(active){
  busy=active;
- for(const el of document.querySelectorAll('header,footer,.quick,.suggest,.feature,#page,.threadtop'))el.inert=active;
+ for(const el of document.querySelectorAll('header,footer,.quick,.suggest,.feature,.portrait,.overview,#page,.threadtop'))el.inert=active;
  // Inert on the form ancestor can leave Chromium's textarea shadow tree uneditable.
  // Keep the next draft editable while the server responds. send() rejects repeats.
  for(const btn of document.querySelectorAll('#composer button'))btn.disabled=active;
  stream.setAttribute('aria-busy',String(active));
 }
 
+function clearMessage(){clearTimeout(noticeTimer);$('#snack').classList.remove('show')}
 function message(txt){const n=$('#snack');n.textContent=txt;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),3700)}
 async function newSession(fixture=current?.fixture||'split'){
  if(busy)return false;
@@ -97,6 +103,7 @@ async function newSession(fixture=current?.fixture||'split'){
   if(!HP?.sources||!HP?.tariffs||!HP?.fixtures||!Array.isArray(HP.packs)||!HP.packs.length||
      !HP.packs.every(p=>typeof p?.id==='string'&&[p.gb,p.days,p.price].every(v=>Number.isSafeInteger(v)&&v>0)))throw Error('Config');
   if(HP.provider==='openai')$('#demo-mode').textContent='OpenAI sınağı';
+  if(HP.provider==='offline')$('#demo-mode').textContent='Oflayn demo';
   const initial=await api('start',{fixture});
   if(typeof initial?.session!=='string'||!initial.session.trim()||!accountOK(initial.account))throw Error('Missing account');
   current={id:++seq,fixture,session:initial.session,account:initial.account,messages:[],draft:'',time:null,
@@ -122,12 +129,64 @@ function draw(title,contents){
 function close(){if(dialog.open)dialog.close()}
 function resize(){input.style.height='auto';input.style.height=Math.min(114,input.scrollHeight)+'px';if(current)current.draft=input.value}
 
+let hiddenAmounts=false;
+function privacy(){
+ hiddenAmounts=!hiddenAmounts;
+ const el=$('#privacy');
+ const label=hiddenAmounts?'Məbləğləri göstər':'Məbləğləri gizlət';
+ el.setAttribute('aria-pressed',String(hiddenAmounts));
+ el.setAttribute('aria-label',label);
+ el.title=label;
+ el.innerHTML=icon(hiddenAmounts?'eyeOff':'eye');
+ showAmounts();
+}
+function showAmounts(){
+ const a=current.account;
+ $('#balance').textContent=hiddenAmounts?'••••':fmt(a.mobile_q);
+ $('#purse').textContent=hiddenAmounts?'••••':fmt(a.wallet_q);
+}
+function tariff(){
+ const id=current.account.tariff;
+ draw('Cari tarif',`<div class="source"><h3>${esc(HP.tariffs[id])}</h3>
+  <p>${esc(HP.sources[id]?.text || 'Tarif haqqında məlumatı Ayladan soruşun.')}</p></div>
+  <div class="stack">${askButton(shortcuts[2],'Ayladan soruş','primary','chat')}${button('packs','İnternet paketləri','globe')}</div>`);
+}
+function dashboard(){
+ const a=current.account;
+ showAmounts();
+ $('#planName').textContent=HP.tariffs[a.tariff]||a.tariff;
+ // The fixture exposes tariff allowances, not remaining voice/SMS usage.
+ // Hide any figure that cannot be read from this plan's own catalogue entry.
+ const text=HP.sources[a.tariff]?.text||'';
+ const amount=pattern=>text.match(pattern)?.[1];
+ const quotas=[
+  ['globe','İnternet',amount(/(\d+ (?:GB|MB))\b/)],
+  ['call','Dəqiqə',amount(/(\d+(?: \d{3})?) ölkədaxili dəqiqə/)],
+  ['sms','SMS',amount(/(\d+(?: \d{3})?) (?:ölkədaxili )?SMS/)]
+ ];
+ $('#allowances').innerHTML=quotas.filter(row=>row[2]).map(([name,title,value])=>
+  `<button data-act="tariff"><i>${icon(name)}</i><span>${title}<b>${esc(value)}</b></span></button>`).join('');
+ const active=a.packs.at(-1);
+ const pack=active&&HP.packs.find(p=>p.id===active.pack_id);
+ const usage=$('#usage');
+ if(!pack){
+  usage.innerHTML=`<i class="object globe"></i><strong>Aktiv əlavə paket yoxdur</strong>
+   <p>${a.line_status==='active'?'Büdcənizə uyğun internet paketi seçin.':'Xəttiniz birtərəfli bağlıdır.'}</p>
+   ${a.line_status==='active'?button('packs','Paket seç','layers','primary'):button('support','Dəstək','support','primary')}`;
+  return;
+ }
+ usage.innerHTML=`<strong>${pack.gb} GB · ${pack.days} gün</strong>
+   <p>${active.used_pct}% istifadə edilib · Yenilənmə ${active.auto_renew?'aktivdir':'bağlıdır'}</p>
+   <progress aria-label="Son əlavə paketin istifadəsi" max="100" value="${active.used_pct}"></progress>
+   ${button('account','Paketlərim ('+a.packs.length+')','layers','subtle')}`;
+}
+
 function view(mode){
  if(current.stale&&!current.outbox&&mode!=='thread'){mode='thread';message(refreshHint)}
  if(current.outbox && mode!=='thread'){mode='thread';message('Gözləyən sorğunu yoxlayın və ya yeni söhbət açın.')}
  close();stopMic();document.body.dataset.view=mode;
  document.querySelectorAll('nav button').forEach(el=>{
-   if(el.dataset.act===((mode==='home'||mode==='thread')?'chat':mode))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
+   if(el.dataset.act===(mode==='thread'?'chat':mode))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
  });
  $('#home').hidden=mode!=='home';$('#thread').hidden=mode!=='thread';page.hidden=!['packs','support'].includes(mode);
  // Move the one composer only when switching between the landing page and chat.
@@ -135,6 +194,7 @@ function view(mode){
  const dock=$('#dock'),host=mode==='home'?$('#ask'):$('main');
  if(dock.parentNode!==host)host.append(dock);
  dock.hidden=!page.hidden;
+ if(mode==='home')dashboard();
  if(mode==='packs')showPacks();
  if(mode==='support')showSupport();
  const latest=current.messages.at(-1),last=latest?.result,alert=$('#awaitingOffer');
@@ -179,11 +239,12 @@ function scenarios(){
  return `<button class="choice ${current.fixture===f?'active':''}" aria-pressed="${current.fixture===f}" data-fix="${esc(f)}"><span>${esc(name)}</span>${current.fixture===f?icon('check'):''}</button>`}).join('')}</div>`)
 }
 function demo(){draw('HackProp demosu',`<div class="about"><img src="${avatarURL}" alt=""><h3>AYDIN AI · Ayla</h3><p>Azercell abunəçiləri üçün virtual köməkçi konsepti</p></div>
+ ${HP.provider==='offline'?'<p>Bu faylda Ayla sınaq məlumatları və yerli qaydalarla işləyir. Canlı AI üçün AYDIN AI layihəsini serverlə başladın.</p>':''}
  ${HP.provider==='openai'?`<h3 class="group">${esc(HP.ai_model)} · ${HP.ai_mode==='ultrafast'?'Ultrafast':'Fast'}${HP.ai_effort?' · '+esc(HP.ai_effort):''}</h3>
  <p>OpenAI sualınızı söhbətin kontekstinə görə şərh edir və uyğun mənbələri seçməyə kömək edir. Hesablamaları və alış təsdiqini Ayla özü yoxlayır.</p>
  <p>OpenAI-yə göndərilən hər sorğu API balansından vəsait sərf edə bilər. Sınaqda şəxsi məlumat yazmayın.</p>
  <div class="stack">${button('tryOpenAI','DigiMax sualını sına','chat','primary')}</div>`:''}
- <p>Ayla HackProp hesab xidmətindən və bilik bazasından istifadə edir. Paketlər bölməsində büdcəni dəyişib alışdan sonra nə qədər vəsait qalacağını görə bilərsiniz.</p>
+ <p>Bu demo HackProp sınaq məlumatlarından istifadə edir. Paketlər bölməsində büdcəni dəyişib alışdan sonra nə qədər vəsait qalacağını görə bilərsiniz.</p>
  <p>Kart və təsdiq kodlarını paylaşmayın. Paket alışı və ödəniş simulyasiyadır.</p>
  <h3 class="group">Bölünmüş ödənişi yoxlayın</h3><p>3 GB paketi seçin. Təklifi nəzərdən keçirin və ya təsdiqləyin, ya da imtina edin.</p>
  <div class="stack">${button('try','3 GB ilə sınağa başla','layers','primary')}${button('scenarios','Digər sınaq hesabları','sliders')}</div>
@@ -277,7 +338,7 @@ function forecast(){
 function showSupport(){
  page.innerHTML=`<div class="sectionhead"><h1>Sizə necə kömək edim?</h1><img src="${avatarURL}" alt=""></div>
  <p>Mövzu seçin. Cavabı söhbətdə göstərəcəyəm.</p>
- <div class="helpgrid">${links([['globe','Xaricdə şəbəkə yoxdur','Xaricdəyəm, şəbəkəyə qoşula bilmirəm.'],['cycle','Yenilənməni dayandırmaq','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['phone','Xəttin vəziyyəti','Xəttim aktivdir?'],['wallet','Balansı yoxlamaq',shortcuts[1]],['sim','Tarifin şərtləri',shortcuts[2]],['support','Operatorla əlaqə','Operatorla danışmaq istəyirəm']])}</div>
+ <div class="helpgrid">${links([['globe','Xaricdə şəbəkə yoxdur','Xaricdəyəm, şəbəkəyə qoşula bilmirəm.'],['cycle','Yenilənməni necə dayandırım?','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['phone','Xəttin vəziyyəti','Xəttim aktivdir?'],['wallet','Balansı yoxlamaq',shortcuts[1]],['sim','Tarifin şərtləri',shortcuts[2]],['support','Operatorla necə əlaqə saxlayım?','Operatorla danışmaq istəyirəm']])}</div>
  <div class="call"><h3>Telefon mərkəzi · *1111</h3><p>Hər gün 24 saat. Premium seqmentinə daxil olmayan Azercell abunəçiləri üçün bir zəng 0,10 ₼-dir.</p>${refs(['SUP-02'])}</div>`;
 }
 function quoteCard(m,latest){
@@ -327,6 +388,14 @@ function rememberThread(){
 function renderThread(){
  const pending=current.outbox;
  stream.innerHTML=current.messages.map((m,i)=>replyHTML(m,!pending&&i===current.messages.length-1)).join('');
+ if(!pending&&!current.messages.length){
+  stream.innerHTML=`<div class="welcome">
+   <img src="${avatarURL}" alt="">
+   <h2>Sizə necə kömək edim?</h2>
+   <p>${HP.provider==='offline'?'Oflayn demo üçün hazır mövzu seçin və ya qısa sual yazın.':'Balans, tarif və əlavə internet barədə sual verin.'}</p>
+   ${chips(['Balansımı göstər','Tarifim nədir?','İnternet paketlərini müqayisə et'])}
+  </div>`;
+ }
  if(pending){
   const status=pending.expired?
    `<p>${pending.expired} Nəticəni yoxlamaq mümkün olmadı.</p>${button('new','Yeni söhbət','edit','subtle')}`:
@@ -350,6 +419,7 @@ async function send(raw,retry=false,fromInput=false){
  const user=retry?current.outbox?.message:raw?.trim();
  if(current.stale&&user!==refreshBalance){view('thread');message(refreshHint);return}
  if(!user){input.focus();message('Göndərmək üçün sualınızı yazın.');return}
+ clearMessage();
  if(user.length>1200){input.focus();message('Mesaj 1200 simvoldan uzun ola bilməz.');return}
  stopMic();close();
  const prev=current.messages.at(-1);
@@ -404,12 +474,12 @@ async function send(raw,retry=false,fromInput=false){
 
 function stopMic(){
  if(recognition){const old=recognition;recognition=null;old.abort()}
- document.querySelector('.mic').setAttribute('aria-pressed','false');input.placeholder='Sualınızı yazın...'
+ document.querySelector('.mic').setAttribute('aria-pressed','false');input.placeholder='Aylaya yazın…'
 }
 function mic(){
  if(recognition){stopMic();return}
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){message('Bu brauzer səsli daxiletməni dəstəkləmir. Mesajınızı yazın.');return}
+ if(!Speech){draw('Səsli daxiletmə',`<p>Bu brauzer səsli daxiletməni dəstəkləmir. Mesajınızı yaza bilərsiniz.</p><div class="stack">${button('chat','Mesaj yaz','chat','primary')}</div>`);return}
  draw('Səsli daxiletmə',`<p>Brauzer səsinizi mətnə çevirmək üçün öz nitq xidmətinə göndərə bilər. Şəxsi məlumatları səsləndirməyin.</p><p>Mətn əvvəlcə yazı sahəsində görünəcək. Nəzərdən keçirib özünüz göndərə bilərsiniz.</p><div class="stack">${button('listen','Dinləməyə başla','mic','primary')}${button('close','Bağla')}</div>`)
 }
 function listen(){
@@ -425,6 +495,7 @@ function listen(){
 }
 document.addEventListener('click',async e=>{
  const btn=e.target.closest('button');if(!btn||btn.disabled)return;
+ clearMessage();
  const {q,act,fix,source,filter,load,delete:del,discard}=btn.dataset;
  if(act==='reconnect'){await newSession();return}
  if(busy||!current)return;
@@ -444,7 +515,7 @@ document.addEventListener('click',async e=>{
   $('#choices [aria-pressed=true]')?.focus({preventScroll:true});return;
  }
  if(source){
-  const ref=HP.sources[source];if(!ref)return;
+  const ref=HP.sources[source];if(!ref){message('Mənbə hazırda əlçatan deyil.');return}
   draw('Mənbə · '+source,`<div class="source"><small>HackProp bilik bazası</small><h3>${esc(ref.title)}</h3><p>${esc(ref.text)}</p></div>${button('close','Geri qayıt','','subtle full')}`);return
  }
  if(load){const saved=history.find(x=>x.id===Number(load));if(saved){current=saved;view('thread')}return}
@@ -457,10 +528,10 @@ document.addEventListener('click',async e=>{
   return;
  }
  const actions={
-  home:()=>view('home'),chat:()=>{
-   view(current.messages.length||current.outbox?'thread':'home');
+  privacy,tariff,home:()=>view('home'),chat:()=>{
+   view('thread');
    if(!$('#dock').hidden)input.focus({preventScroll:true});
-  },new:()=>newSession(),
+  },new:async()=>{if(await newSession())message('Yeni söhbət açıldı.')},
   packs:()=>view('packs'),support:()=>view('support'),mic,listen,account,history:archive,demo,scenarios,close,
   services:()=>draw('Digər xidmətlər',links(services)),
   retry:()=>send('',true),

@@ -92,9 +92,11 @@ python3 -m venv .venv
 
 ## Ayla ilə söhbət
 
-Ana səhifədə sualınızı yazın və ya **Sürətli keçidlər** bölməsindən internet, balans, tarif və rouminq mövzularından birini seçin. Kompüterdə **Xidmətlər** menyusu, telefonda **Bütün xidmətlər** düyməsi eyni siyahını açır. **Paketlər** bölməsində müddət, büdcə və pulqabı seçimi ilə alışdan sonrakı qalığı müqayisə edə bilərsiniz.
+Ana səhifədə mobil balans, pulqabı və cari tarif görünür. Göz işarəsi ana səhifədəki məbləğləri gizlədir. **Ətraflı** düyməsi tarifin şərtlərini açır. İnternet, dəqiqə və SMS rəqəmləri tarifə daxil olan həcmlərdir. Son aktiv əlavə paketin istifadəsi **Əlavə internetim** bölməsində göstərilir.
 
-**3 GB ilə sınağa başla** ayrıca sınaq hesabında təklif yaradır. Alış yalnız ayrıca təsdiqlə simulyasiya edilir. Əvvəlki söhbətlərə tarixçə düyməsindən qayıda bilərsiniz.
+Sualını ana səhifədə yaz və ya **Ayla** düyməsi ilə söhbəti aç. Telefonda **Əsas**, **Paketlər**, **Ayla**, **Dəstək** və **Hesabım** aşağı menyudadır. **Xidmətlər** bölməsindəki **Hamısı** düyməsi və yazı sahəsinin yanındakı **+** eyni siyahını açır.
+
+**Paketlər** bölməsində müddəti, büdcəni və pulqabı seçimini dəyişərək alışdan sonrakı qalığı müqayisə et. **Bölünmüş ödəniş** bölməsindəki **Sınağa başla** düyməsi ayrıca hesabda 3 GB üçün təklif yaradır. Sınaq alışı ayrıca təsdiq tələb edir. Əvvəlki söhbətlərə tarixçə düyməsindən qayıda bilərsən.
 
 ## İki dəqiqəlik sınaq
 

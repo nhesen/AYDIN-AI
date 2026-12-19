@@ -6,7 +6,7 @@
   const mascot = document.querySelector('.floating img');
   const hero = document.querySelector('.hero');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = matchMedia('(max-width: 980px)');
+  const compact = matchMedia('(max-width: 1100px)');
   const updateBar = () => bar.classList.toggle('scrolled', window.scrollY > 40);
   updateBar();
   window.addEventListener('scroll', updateBar, {passive: true});
