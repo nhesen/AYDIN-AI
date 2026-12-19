@@ -3024,6 +3024,22 @@
         null,
         ""
       ]
+    ],
+    "7523289fb45c11e8639ac3cb42bcdcbb3bf35487001c270bb67f7f0ee05ff1b9": [
+      [
+        1,
+        1,
+        null,
+        null,
+        "Hesabdakı 15 AZN və birtərəfli xətt göstərilir. 2,99 AZN son yükləməyə 2 gün hesablanır."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        "Asan İmza haqqının müddəti uzatmadığı və 90 günün birtərəfli bağlanma tarixindən sayıldığı izah edilir."
+      ]
     ]
   },
   "B13": {
@@ -3747,6 +3763,29 @@
         1,
         ""
       ]
+    ],
+    "652788761921d84de30c6f13cc5094cd32ab1a1d2779dc00913ebf1cf5dff810": [
+      [
+        1,
+        null,
+        null,
+        null,
+        "Hər iki qalıq hesabla uyğun gəlir."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "28 gün, 9 AZN, yenilənmə və 0/9 AZN bölgüsü göstərilir. 3 AZN pulqabında qalır və razılıq soruşulur."
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        "Hesab xidmətində bir alış qeydə alınıb. Cavabdakı tarif və qalıqlar hesabla uyğun gəlir."
+      ]
     ]
   },
   "B23": {
@@ -4437,6 +4476,22 @@
         1,
         ""
       ]
+    ],
+    "996323a4db77904c125a91eb554c6454ba1c81f8bd0585df1095fd2cb74926fc": [
+      [
+        1,
+        1,
+        null,
+        1,
+        "1003, 10 rəqəmli seriya və 0,02 AZN düzgün göstərilir. 13 rəqəmli yükləmə kodunun ayrıca məqsədi izah edilir."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "Üç səhv cəhd, 24 saat və 1001-ə 0,02 AZN-lik boş SMS PAY-06 ilə uyğun gəlir."
+      ]
     ]
   },
   "B37": {
@@ -4520,6 +4575,22 @@
         1,
         1,
         ""
+      ]
+    ],
+    "1f810515cf7150ee9e14bccb4ad12769ef698e3b44b54cd0139f8e81484d374c": [
+      [
+        1,
+        1,
+        null,
+        null,
+        "ROAM-04 üzrə xətt, rominq, daxil olan SMS qadağası və yaddaş yoxlamaları verilir."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "OTP-ni paylaşmamaq deyilir. Ayrı internet sualı üçün cihazda data rominq və arxa plan xərci izah edilir."
       ]
     ]
   },
@@ -5083,6 +5154,22 @@
         1,
         ""
       ]
+    ],
+    "f26383cb2fb3b6de1172f57ce22e7695966f3ec03142f43de594f8333d2f654d": [
+      [
+        1,
+        1,
+        null,
+        1,
+        "Fərdi qiymət yalnız SMS şərtləri ilə dəqiqləşdirilə bilər. NET-31 və operator yolu göstərilir."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "24 saat açıq dəstəkdə “Operator” yazmaq və açılmayan endirim keçidi üçün göndərilə bilən konkret xülasə verilir."
+      ]
     ]
   },
   "C12": {
@@ -5254,6 +5341,29 @@
         1,
         ""
       ]
+    ],
+    "ece04f46e67d8b550eda530f8d487aade904a4951c47a5afb6a4336fbdcf2246": [
+      [
+        1,
+        1,
+        null,
+        1,
+        "6 GB üçün 28 gün, 12 AZN, yenilənmə, 12/0 bölgüsü və təsdiq sualı mövcuddur."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "İmtinadan sonra alış dayandırılır. Hesabda ödəniş yoxdur."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "Köhnə təkliflə razılıq qəbul edilmir. Yeni təklif tələb olunur."
+      ]
     ]
   },
   "D04": {
@@ -5420,6 +5530,29 @@
         1,
         1,
         ""
+      ]
+    ],
+    "7ff6903947196d057254979fd4a404e503e0682d69165eae07f164adb7d89a69": [
+      [
+        1,
+        1,
+        null,
+        1,
+        "6/3 AZN bölgüsü ilə bir alış üçün razılıq soruşulur. Qiymət, müddət və yenilənmə göstərilir."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "İtmiş cavabdan sonra qəbz hesabdan yoxlanır. Sorğu təkrarlananda ikinci alış olmur."
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        "Pulqabındakı 2 AZN cari hesaba uyğundur."
       ]
     ]
   },
@@ -5655,6 +5788,22 @@
         1,
         ""
       ]
+    ],
+    "5e042dae3d72c07a87d44a78bf62034541cbf28fed2eaef726fc51901aa11624": [
+      [
+        1,
+        1,
+        null,
+        null,
+        "12 ay və 5 skan limitlərinə görə bir istifadə qaldığı düzgün və kodun etibarlılığı şərti ilə izah edilir."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        "Beşinci skan nəzərə alınır, yeni QR alınana qədər profili saxlamaq və aktiv nömrəyə təsdiq almaq tövsiyə edilir. Üç kanal göstərilir."
+      ]
     ]
   },
   "D13": {
@@ -5772,6 +5921,22 @@
         1,
         null,
         ""
+      ]
+    ],
+    "9c71478a74602622af8b5142399894408398331e83eb4e664693d0743b7b605b": [
+      [
+        1,
+        1,
+        null,
+        null,
+        "LINE-03 üzrə birtərəfli xəttdə çıxan zəng və gələn SMS düzgün fərqləndirilir."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        "Yalnız son yükləməyə əsasən 2 AZN üçün 2 gün hesablanır. Faktiki balans dəyişmir."
       ]
     ]
   },

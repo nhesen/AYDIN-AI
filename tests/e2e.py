@@ -172,6 +172,24 @@ class Integration(unittest.TestCase):
                 self.ask(sid, YES)
                 self.assertEqual(self.report(sid, 0, 600, 500), [])
 
+    def test_renewal_condition_requires_a_new_offer_and_consent(self):
+        for messages in (
+            ("Avtomatik yenilənməyəcəksə 3 GB paketi qoş.",),
+            (BUY, "Hə, ancaq öz-özünə təzələnməsə."),
+        ):
+            with self.subTest(messages=messages):
+                sid = "split"
+                for message in messages:
+                    sid, answer = self.ask(sid, message)
+                self.assertIn("NET-01", answer["source_ids"])
+                self.assertIn("avtomatik yenilənir", answer["reply"])
+                self.ask(sid, YES)
+                self.assertEqual(self.report(sid, 0, 600, 500), [])
+                self.ask(sid, BUY)
+                self.assertEqual(self.report(sid, 0, 600, 500), [])
+                self.ask(sid, YES)
+                self.assertEqual(self.report(sid, 1, 0, 200), ["activated"])
+
     def test_wallet_ceiling_exact_match(self):
         sid, _ = self.ask("split", "Pulqabımdan maksimum 3 AZN çıxsın")
         self.ask(sid, BUY)

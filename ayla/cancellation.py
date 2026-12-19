@@ -88,6 +88,10 @@ _RECIPIENT = re.compile(
 )
 _ONE_OFF = re.compile(
     r"\b(?:(?:bir|1) ?defelik|(?:yalniz|ancaq|tekce|sadece) (?:bir|1) defe|"
+    # Negative conditions ("yenilənməyəcəksə") constrain the purchase.
+    # The particle in "yenilənməsə də" makes it concessive instead.
+    r"(?:yenilen|tezelen)(?:mese|mezse|meyecekse)(?! (?:de|da)\b)|"
+    r"(?:uzan|uzadil|tekrarlan)(?:masa|mazsa|mayacaqsa)(?! (?:da|de)\b)|"
     r"(?:yenilen|tezelen)me(?:sin|siz|yen|diyi halda)|(?:uzan|uzadil|tekrarlan)masin|"
     r"(?:yenilen\w*|tezelen\w*|uzadilma\w*|tekrar\w* (?:odenis|pul|tutulma)\w*|"
     r"her (?:ay|hefte)|novbeti (?:ay|hefte)) (?:\w+ ){0,6}"

@@ -78,6 +78,19 @@ class OrderConditionTests(unittest.TestCase):
                 result = self.decline(message, "renewal", "NET-01")
                 self.assertIn("avtomatik yenilənir", result["reply"])
 
+    def test_negative_renewal_condition_selects_no_package(self):
+        for message, source in (
+            ("Avtomatik yenilənməyəcəksə 3 GB paketi qoş.", "NET-01"),
+            ("Öz-özünə təzələnməsə iki giqa al.", "NET-09"),
+            ("Müddəti avtomatik uzadılmayacaqsa 6 GB aktiv et.", "NET-02"),
+            ("Hər ay təkrarlanmazsa 3 GB al.", "NET-01"),
+            ("Paket yenilənməzsə 2 GB qoş.", "NET-09"),
+        ):
+            with self.subTest(message=message):
+                self.state.clear()
+                result = self.decline(message, "renewal", source)
+                self.assertIn("avtomatik yenilənir", result["reply"])
+
     def test_other_recipients(self):
         for message in (
             "Anamın telefonuna 3 GB internet qoş.",
@@ -94,6 +107,7 @@ class OrderConditionTests(unittest.TestCase):
         for message, reason, source in (
             ("Bəli, amma birigün səhər.", "future", "HP-01"),
             ("Ancaq avtomatik təzələnməsin.", "renewal", "NET-01"),
+            ("Hə, yalnız bir də yenilənməyəcəksə.", "renewal", "NET-01"),
             ("Ancaq oğlumun telefonuna.", "recipient", "HP-03"),
         ):
             with self.subTest(message=message):
@@ -105,6 +119,8 @@ class OrderConditionTests(unittest.TestCase):
         for message in (
             "3 GB al, mənim nömrəmdə aktivləşdir.",
             "3 GB indi qoş. Avtomatik yenilənməyə də razıyam.",
+            "Avtomatik yenilənəcəksə 3 GB paketi qoş.",
+            "Yenilənməsə də 3 GB qoş.",
             "3 GB əlavə internet paketini al, bu gün başlasın.",
             "Dörd həftəlik 3 GB internet sifariş et.",
             "3 GB indi al, istifadəni sabah edəcəyəm.",
