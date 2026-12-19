@@ -51,12 +51,12 @@ class OpenAIClientTests(unittest.TestCase):
         self.reply.status = 200
         self.reply.read.return_value = json.dumps(response(2)).encode()
 
-    def test_fast_still_available_on_63(self):
+    def test_fast_defaults_to_luna(self):
         with patch.dict(os.environ, AYDIN_OPENAI_MODE="fast"):
             selector = OpenAISelector()
             self.assertEqual(selector.choose("balans", self.options), "B")
             data = json.loads(self.conn.request.call_args.args[2])
-            self.assertEqual((data["model"], data["service_tier"]), ("gpt-6.3-astra", "fast"))
+            self.assertEqual((data["model"], data["service_tier"]), ("gpt-6-luna", "fast"))
             self.assertEqual(data["reasoning"], {"effort": "low"})
 
     def test_wire_format_and_endpoint(self):
@@ -69,7 +69,7 @@ class OpenAIClientTests(unittest.TestCase):
         payload = json.loads(data)
         self.assertFalse(payload["store"])
         self.assertNotIn("tools", payload)
-        self.assertEqual(payload["model"], "gpt-6.3-astra")
+        self.assertEqual(payload["model"], "gpt-6-luna")
         self.assertEqual(payload["service_tier"], "fast")
         self.assertEqual(payload["reasoning"], {"effort": "low"})
         self.assertGreaterEqual(payload["max_output_tokens"], 512)

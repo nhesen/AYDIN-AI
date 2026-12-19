@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 DEFAULT_TIER = "fast"
-PROFILES = {"fast": "gpt-6.3-astra", "ultrafast": "gpt-6.2-astra"}
+PROFILES = {"fast": "gpt-6-luna", "ultrafast": "gpt-6.2-astra"}
 DEFAULT_EFFORTS = {"fast": "low", "ultrafast": "medium"}
 MODEL = PROFILES[DEFAULT_TIER]
 MEASURED_PROFILES = tuple(

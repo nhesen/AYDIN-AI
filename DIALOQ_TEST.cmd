@@ -7,7 +7,7 @@ set "VENV=.venv\Scripts\python.exe"
 setlocal
 set "OPENAI_API_KEY="
 chcp 65001 >nul
-echo AYDIN AI - GPT-6.3 Astra / Fast / Low
+echo AYDIN AI - GPT-6 Luna / Fast / Low
 echo 80 dialoq, 195 mesaj. OpenAI API-yə ən çox 195 ödənişli sorğu göndərilə bilər.
 choice /c 12 /n /m "1. Canlı sınağa başla    2. Çıx   "
 if not errorlevel 1 goto done

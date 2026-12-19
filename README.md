@@ -5,7 +5,7 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 ## Windows-da başla
 
 1. ZIP faylını ayrıca qovluğa çıxar və ya repozitoriyanı klonla. Python 3.10 və ya daha yeni versiya lazımdır.
-2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6.3 Astra · Fast · Low** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
+2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6 Luna · Fast · Low** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
 3. OpenAI rejimində `OPENAI_API_KEY` təyin edilməyibsə, terminal açarı istəyəcək. Öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar yalnız həmin sessiyada istifadə olunur və fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
 4. Lokal hesab xidməti və tətbiq birlikdə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) səhifəsinə keç. Serveri dayandırmaq üçün terminalda Ctrl+C bas. Lokal demonu yenidən başladanda sınaq hesabları ilkin vəziyyətə qayıdır.
 
@@ -13,10 +13,12 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 
 ### OpenAI ilə sınaq
 
+Adi işəsalma və `DIALOQ_TEST.cmd` üçün **GPT-6 Luna · Fast · Low** seçilib. Əvvəlki serverdə `AYDIN_OPENAI_PROFILE` təyin edilibsə, onu `gpt-6-luna:low` ilə yenilə. `ULTRAFAST.cmd`, `MODEL_TEST.cmd` və `--best-measured` daha bahalı modellərdən istifadə edə bilər. Hibrid axtarışda vektor sorğuları ayrıca ödənişlidir. OpenAI xərci olmayan lokal sınaq üçün `LOCAL.cmd` faylını aç.
+
 | Windows-da işə sal | Model | Rejim | PowerShell-də bir sorğu ilə yoxla |
 | --- | --- | --- | --- |
 | `ULTRAFAST.cmd` | GPT-6.2 Astra | [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) | `.\ULTRAFAST.cmd --check-openai` |
-| `OPENAI.cmd` və ya `FAST.cmd` | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\FAST.cmd --check-openai` |
+| `OPENAI.cmd` və ya `FAST.cmd` | [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\FAST.cmd --check-openai` |
 
 `BASLA.cmd` mühitdə verdiyin seçimləri saxlayır. Cədvəldəki skriptlər isə göstərilən modeli və rejimi seçir. Ultrafast rejimində standart düşünmə səviyyəsi `medium`, Fast rejimində isə `low`-dur. Mühitdə `AYDIN_OPENAI_PROFILE` verildikdə həmin profilin modeli, rejimi və səviyyəsi üstünlük qazanır. Rejimi dəyişmək üçün serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejim avtomatik dəyişmir.
 
@@ -169,7 +171,7 @@ Hər yük sınağı iki tətbiq prosesi və ayrıca yerli hesab simulyatoru baş
 
 [Canlı sınaq](https://github.com/nhesen/AYDIN-AI/actions/runs/50473451237) · [Sınaqdan keçən kod](https://github.com/nhesen/AYDIN-AI/commit/ceda9ebef3c98846b8b738e899d2205b83bfdaed) · [6.3 müqayisəsi](https://github.com/nhesen/AYDIN-AI/actions/runs/50472925587) · [D dəstinin ilk sınağı](https://github.com/nhesen/AYDIN-AI/actions/runs/50473047935)
 
-Standart profil **GPT‑6.3 Astra · Fast · Low** seçildi. Düzəlişlərdən əvvəl eyni 195 mesajda hər üç profil 49,93/50 topladı. Low ilə cavabların 95%-i 1,276 saniyə ərzində hazır oldu. Gecikən model sorğularında Ayla yerli cavabı saxladı. Sınaqlar ayrı vaxtlarda aparıldığı üçün şəbəkə yükü nəticələrə təsir edə bilər.
+Bu əvvəlki sınaqda profil kimi **GPT‑6.3 Astra · Fast · Low** seçildi. Düzəlişlərdən əvvəl eyni 195 mesajda hər üç profil 49,93/50 topladı. Low ilə cavabların 95%-i 1,276 saniyə ərzində hazır oldu. Gecikən model sorğularında Ayla yerli cavabı saxladı. Sınaqlar ayrı vaxtlarda aparıldığı üçün şəbəkə yükü nəticələrə təsir edə bilər.
 
 | Profil | Etibarlı AI qərarı | Gecikmə | Median | P95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -305,8 +307,8 @@ Təhvil üçün komandanın **öz tətbiqinin** tam HTTPS `/chat` ünvanını ve
 | `REDIS_URL` | Bir neçə işçi və ya server replikası üçün eyni Redis bazası |
 | `AYDIN_STATE_DIR` | Bir hostda ortaq, yazıla bilən SQLite qovluğu |
 | `AYDIN_PROVIDER` | `openai` və ya `qwen`. Birbaşa Uvicorn ilə işə salanda seçim verilməyibsə, açar olduqda OpenAI, əks halda Qwen seçilir. |
-| `AYDIN_OPENAI_MODE` | Standart `fast` rejimi `gpt-6.3-astra` modelini `low` səviyyəsində seçir. `ultrafast` seçimi `gpt-6.2-astra` modelini `medium` səviyyəsində işlədir. |
-| `AYDIN_OPENAI_PROFILE` | Könüllü seçim, məsələn `gpt-6.2-astra:medium`. Rejim modelə uyğun seçilir. |
+| `AYDIN_OPENAI_MODE` | Standart `fast` rejimi `gpt-6-luna` modelini `low` səviyyəsində seçir. `ultrafast` seçimi `gpt-6.2-astra` modelini `medium` səviyyəsində işlədir. |
+| `AYDIN_OPENAI_PROFILE` | Könüllü seçim, məsələn `gpt-6-luna:low`. Rejim modelə uyğun seçilir. |
 | `OPENAI_API_KEY` | Serverdə OpenAI sorğuları üçün istifadə olunur. `run.py` açarı interaktiv terminalda gizli qəbul edə bilir. |
 | `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |
 | `AYDIN_WARMUP=1` | Başlanğıcda Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
