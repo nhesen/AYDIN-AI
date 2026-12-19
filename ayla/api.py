@@ -342,11 +342,21 @@ async def _admit_approval():
             _approvals -= 1
 
 
+def _route_turn(body):
+    # A reversal must reach its gate in this worker, without rejoining a
+    # potentially saturated worker queue behind the approvals it cancels.
+    observed = _observed_quote(body)
+    if not observed:
+        return chat(body), None
+    return None, observed
+
+
 @app.post("/chat")
 async def receive_chat(body: Turn):
-    observed = await run_in_threadpool(_observed_quote, body)
-    if observed:
-        await _admit_approval()
+    response, observed = await run_in_threadpool(_route_turn, body)
+    if response is not None:
+        return response
+    await _admit_approval()
     return await run_in_threadpool(chat, body, observed)
 
 

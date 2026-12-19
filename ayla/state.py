@@ -8,6 +8,7 @@ import os
 import random
 import secrets
 import sqlite3
+import threading
 import time
 from contextlib import closing, contextmanager, nullcontext
 from pathlib import Path
@@ -123,6 +124,10 @@ class Store:
                 raise RuntimeError("Configured Redis session store unavailable")
         else:
             self._store_errors = (sqlite3.Error, OSError)
+            # WAL permits one writer. Keep local threads out of SQLite's
+            # competing busy-timeout loops. This covers only the short lease
+            # transactions, never account I/O, model calls or lease waits.
+            self._writer = threading.Lock()
             folder = Path(os.getenv("AYDIN_STATE_DIR", ".runtime"))
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
             self.path = folder / "sessions.sqlite3"
@@ -162,6 +167,14 @@ class Store:
             raw = row[0] if row else None
         return json.loads(raw) if raw else {}
 
+    def _write(self, operation, *args):
+        if not self._writer.acquire(timeout=_WAIT):
+            raise TimeoutError("Session writer is busy")
+        try:
+            return operation(*args)
+        finally:
+            self._writer.release()
+
     @contextmanager
     def update(self, namespace, session):
         name = "aydin:" + namespace + ":" + key(session)
@@ -178,7 +191,7 @@ class Store:
                 raw = (
                     db.eval(_CLAIM, 2, name, name + ":lock", owner, _LEASE)
                     if remote
-                    else _claim_sqlite(db, name, owner)
+                    else self._write(_claim_sqlite, db, name, owner)
                 )
                 if raw is not None:
                     break
@@ -195,7 +208,7 @@ class Store:
                 committed = (
                     db.eval(_FINISH, 2, name, name + ":lock", owner, TTL, payload)
                     if remote
-                    else _finish_sqlite(db, name, owner, payload)
+                    else self._write(_finish_sqlite, db, name, owner, payload)
                 )
                 if not committed:
                     raise TimeoutError("Session lease expired")

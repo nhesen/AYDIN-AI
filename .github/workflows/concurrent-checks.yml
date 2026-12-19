@@ -43,7 +43,7 @@ jobs:
           docker build -t ayla-candidate .
           docker run --rm --network none ayla-candidate python -m ayla.vector_store verify
       - name: One bounded API comparison on the reviewed branch
-        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/api-latency' && github.event.before == '2322b9e91411a12cd8dcf0d8b8106c0f01e15c30' && github.run_attempt == 1
+        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/api-latency' && github.event.before == '9c21e95ce105843bafc156de4f084b0c80b973db' && github.run_attempt == 1
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
