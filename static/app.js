@@ -4,12 +4,20 @@
   const panel = $('#workspace'), detail = $('#detail'), gate = $('#gateway');
   const key = 'ayla.practice.v1';
   const titles = {chat:'Ayla', packages:'Paketlər', account:'Hesabım', support:'Dəstək',
-    history:'Tarixçə', detective:'Pul detektivi', security:'SMS yoxlaması'};
+    history:'Tarixçə', detective:'Xərc hesablayıcısı', security:'SMS yoxlaması'};
   const balance = 'Balansımı göstər';
   const approve = 'Bəli, təsdiq edirəm.';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
-  const mask = text => String(text ?? '')
+  // A draft is never serialized. Redact private text before rendering a turn,
+  // copying a summary or putting a server-provided suggestion into an attribute.
+  const redact = text => String(text ?? '')
+    .replace(/\b(?:sk-[\w-]{8,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)\b/gi, '••••')
+    .replace(/(?:api[_ -]?key|account[_ -]?token|bearer)\s*["':= ]+\S+/gi, '••••')
+    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/gu, '••••')
+    .replace(/(?:\+?994|0)[\s(.-]*\d{2}[)\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}\b/g, '••••')
+    .replace(/((?:otp|p[iıİ]n|parol|şifrə|(?:təsdiq |sınaq )?kod(?:u|um|udur)?|code)[\s:=-]*)(?:\d[ -]?){3,}\d/giu, '$1••••');
+  const mask = text => redact(text)
     .replace(/(?<![\p{L}\d])(?:\d[ -]?){3,}\d(?![\p{L}\d])/gu, '••••')
     .replace(/((?:otp|p[iıİ]n|parol|şifrə|(?:təsdiq |sınaq )?kod(?:u|um|udur)?|code)[\s:=-]+)([\p{L}\d-]*\d[\p{L}\d-]*)/giu, '$1••••');
   const price = q => (q / 100).toFixed(2).replace('.', ',') + ' ₼';
@@ -25,6 +33,36 @@
   let config, ticket, account, plan, edits, view, busy = false, draft = '', messages = [];
   const currentQuote = () => messages.at(-1)?.kind === 'quote' && !messages.at(-1).closed;
 
+  const topics = {
+    balance:'Balans sorğusu', packages:'Paketlərin müqayisəsi', tariff:'Tarif məlumatı',
+    quote:'Paket təklifi', order:'Sınaq alışı', decline:'Təklifdən imtina',
+    support:'Dəstək', chat:'Ayla ilə söhbət'
+  };
+  // Store only allowlisted topic codes. The API does not provide a transcript.
+  // No server response, free text, balance, chosen package or consent can be replayed.
+  const trailKey = key + '.topics';
+  function rememberTopic(m) {
+    const topic = m.user === 'İmtina edirəm' ? 'decline' : m.kind === 'success' ? 'order' :
+      m.user === 'Tarifim nədir?' ? 'tariff' : Object.hasOwn(topics, m.kind) ? m.kind : 'chat';
+    try {
+      const list = [...readTopics(), topic].slice(-12);
+      sessionStorage.setItem(trailKey, JSON.stringify(list));
+    } catch { /* A history hint must not affect the receipt. */ }
+  }
+  function readTopics() {
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(trailKey) || '[]');
+      return Array.isArray(parsed) ? parsed.filter(k => typeof k === 'string' && Object.hasOwn(topics,k)) : [];
+    } catch { return []; }
+  }
+  let previous = [], privateBalance = false;
+  function restoredTopics() {
+    if (!previous.length) return '';
+    return `<details class="card past"><summary>Əvvəlki söhbət · ${previous.length} mövzu</summary>
+      <small>Məxfilik üçün yalnız mövzular saxlanılıb. Əvvəlki təkliflər bağlanıb.</small>
+      <ol>${previous.map(k => `<li>${topics[k]}</li>`).join('')}</ol></details>`;
+  }
+
   // Only opaque handles live across a reload. Neither account snapshots, drafts,
   // planner edits nor the text needed to replay a confirmation go into storage.
   function save(next) {
@@ -32,7 +70,10 @@
     ticket = next;
   }
   function restore() {
-    const stored = JSON.parse(sessionStorage.getItem(key) || 'null');
+    const raw = sessionStorage.getItem(key);
+    let stored;
+    try { stored = JSON.parse(raw || 'null'); }
+    catch { throw Object.assign(Error('Invalid session'), {status:410}); }
     if (!stored) return null;
     if (!validHandle(stored.session) || ![stored.pending, stored.check].every(
       value => value === undefined || /^[a-f0-9]{32}$/.test(value))) {
@@ -43,6 +84,12 @@
   const validHandle = s => typeof s === 'string' && /^[\w-]{1,128}$/.test(s);
   async function api(path, data) {
     const controller = new AbortController();
+    const slow = setTimeout(() => {
+      const status = $('#waiting');
+      if (!status) return;
+      status.textContent = 'Cavab gecikir. Sorğunu təkrar göndərmədən gözlə.';
+      $('#announcement').textContent = status.textContent;
+    }, 3500);
     const timeout = setTimeout(() => controller.abort(), 23000);
     try {
       const options = {cache:'no-store', credentials:'same-origin', redirect:'error',
@@ -55,7 +102,7 @@
       const res = await fetch('/ui/' + path, options);
       if (!res.ok) throw Object.assign(Error('Practice request failed'), {status:res.status});
       return await res.json();
-    } finally { clearTimeout(timeout); }
+    } finally { clearTimeout(slow); clearTimeout(timeout); }
   }
   function checkAccount(a) {
     if (!a || ![a.mobile_q, a.wallet_q, a.version].every(integer) ||
@@ -94,21 +141,31 @@
     panel.close();
     panel.innerHTML = '';
     $('#home').hidden = true;
-    $('#balance').textContent = '…';
+    $('#summary').replaceChildren();
+    $('#catalogue').replaceChildren();
+    $('.dock').hidden = true;
+    $('.brand').disabled = true;
     gate.hidden = false;
-    gate.innerHTML = `<img src="assets/mascot.png" alt=""><h2>Ayla · Sınaq rejimi</h2><p>${esc(text)}</p>${controls}`;
+    gate.innerHTML = `<img src="assets/mascot.png" alt=""><h2>Ayla · Sınaq rejimi</h2><p id="waiting">${esc(text)}</p>${controls}`;
     gate.querySelector('button')?.focus();
   }
   function failure(err) {
-    if (err.status === 410 || (ticket && [401,403,404,409].includes(err.status))) {
-      showGate('Sınaq sessiyası bitib və ya sorğu uyğun gəlmir. Əvvəlki nəticəni yoxlamaq mümkün olmadı.',
+    if (err.status === 410 || (ticket && [401,403,404].includes(err.status))) {
+      showGate('Sınaq sessiyasının vaxtı bitib. Əvvəlki əməliyyatı təkrarlamadan yeni hesab aça bilərsən.',
         button('new','Yeni sınaq hesabı aç','solid'));
-    } else if (ticket) {
-      showGate('Cavab gəlmədi. Nəticə məlum deyil. Yalnız balans və aktiv paketlər yoxlanacaq.',
-        button('check','Nəticəni yoxla','solid') + button('reset','Yeni sınağa keç'));
+    } else if (err.status === 409) {
+      showGate('Sorğu əvvəlki əməliyyatla uyğun gəlmir. Təhlükəsizlik üçün təsdiq dayandırıldı.',
+        button('new','Yeni sınaq hesabı aç','solid'));
     } else {
-      showGate('Sınaq xidmətinə qoşulmaq alınmadı. Şəbəkəni və brauzerin sessiya yaddaşını yoxlayın.',
-        button('connect','Yenidən qoşul','solid'));
+      const reason = !navigator.onLine ? 'İnternet bağlantısı kəsilib. Şəbəkəni yoxla.' :
+        err.name === 'AbortError' ? 'Server vaxtında cavab vermədi.' :
+        err.name === 'SecurityError' || err.name === 'QuotaExceededError' ? 'Sessiya yaddaşı əlçatan deyil.' :
+        err.status >= 500 ? 'Server müvəqqəti əlçatan deyil.' :
+        err.status === 404 ? 'Bu serverdə sınaq rejimi açıq deyil.' : 'Xidmətə qoşulmaq alınmadı.';
+      if (ticket) showGate(reason + (ticket.pending ? ' Son sorğunun nəticəsi məlum deyil.' : '') +
+        ' Yalnız balans və aktiv paketlər yoxlanacaq.',
+        button('check','Nəticəni yoxla','solid') + button('reset','Yeni sınağa keç'));
+      else showGate(reason, button('connect','Yenidən qoşul','solid'));
     }
   }
   async function start(fixture = 'split') {
@@ -116,6 +173,9 @@
     if (!validHandle(data.session)) throw Error('Invalid session');
     checkAccount(data.account);
     save({session:data.session});
+    sessionStorage.removeItem(trailKey);
+    previous = [];
+    privateBalance = false;
     plan = undefined;
     messages = [];
     draft = '';
@@ -145,13 +205,14 @@
     messages.push({kind:'balance', user:balance, source_ids:r.source_ids, account,
       reply:uncertain ? 'Son sorğunun cavabı alınmadı. Təsdiq təkrar göndərilmədi. Cari balans və aktiv paketləri yoxla.'
         : 'Sınaq sessiyan bərpa olundu. Cari balans və aktiv paketlərin aşağıdadır.', recovered:true});
-    open(uncertain ? 'chat' : 'home');
+    open(uncertain || previous.length ? 'chat' : 'home');
   }
   async function connect(fixture, fresh = false) {
     if (busy) return;
     busy = true;
     showGate('Hesab yoxlanılır…');
     try {
+      if (!navigator.onLine) throw Error('Offline');
       if (!config) {
         const c = await api('config');
         if (!c?.sources || !c.tariffs || !c.fixtures?.split || !Array.isArray(c.packs) ||
@@ -159,7 +220,10 @@
               [p.gb,p.days,p.price].every(n => integer(n) && n > 0))) throw Error('Invalid config');
         config = c;
       }
-      if (!fresh) ticket = restore();
+      if (!fresh) {
+        ticket = restore();
+        if (ticket && !messages.length) previous = readTopics();
+      }
       if (ticket && !fresh) await reconcile();
       else await start(fixture);
     } catch (e) { failure(e); }
@@ -167,14 +231,20 @@
   }
 
   async function send(raw) {
-    const text = raw.trim();
+    const text = redact(raw.trim());
     if (busy || !text || ticket.pending || ticket.check) return;
+    if (!navigator.onLine) {
+      $('#announcement').textContent = 'İnternet bağlantısı kəsilib. Sorğu göndərilmədi.';
+      return;
+    }
     busy = true;
     draft = '';
+    const checkingApproval = currentQuote();
     const pending = id();
     try {
       save({session:ticket.session, pending});
       open('chat', mask(text));
+      $('#announcement').textContent = 'Ayla cavab hazırlayır…';
       const r = await api('message', {session:ticket.session, client_id:pending, message:text, planner:edits});
       validate(r);
       const item = {kind:r.kind, user:mask(text), reply:mask(r.reply), summary:mask(r.summary),
@@ -183,11 +253,17 @@
       save({session:ticket.session});
       if (currentQuote()) messages.at(-1).closed = true;
       messages.push(item);
+      rememberTopic(item);
       updateAccount(r.account, r);
       open('chat');
       $('#announcement').textContent = item.reply;
-    } catch (e) { failure(e); }
-    finally { busy = false; }
+    } catch (e) {
+      // One read-only check after a lost approval. Never send the approval again.
+      if (checkingApproval && navigator.onLine && ticket.pending && ![401,403,404,409,410].includes(e.status)) {
+        showGate('Təsdiqin cavabı alınmadı. Balans və aktiv paketlər yoxlanılır…');
+        try { await reconcile(); } catch (readError) { failure(readError); }
+      } else failure(e);
+    } finally { busy = false; }
   }
 
   function sources(ids) {
@@ -200,13 +276,32 @@
     if (!detail.open) detail.showModal();
     detail.scrollTop = 0;
   }
+  function accountSummary() {
+    const tariff = config.tariffs[account.tariff] || account.tariff;
+    return `<div class="bar"><h2>Hesabım</h2>
+      <button class="privacy" data-act="privacy" aria-label="${privateBalance?'Məbləğləri göstər':'Məbləğləri gizlət'}"
+       aria-pressed="${privateBalance}">${icon(privateBalance?'hide':'eye')}</button></div>
+      <div class="amounts">
+        <button data-open="account"><span>Mobil balans</span><strong>${privateBalance?'••••':price(account.mobile_q)}</strong></button>
+        <button data-open="account"><span>Pulqabı</span><strong>${privateBalance?'••••':price(account.wallet_q)}</strong></button>
+      </div>
+      <button data-act="tariff" class="tariff">${icon('sim')}<span><small>Cari tarif</small><b>${esc(tariff)}</b></span>${icon('next')}</button>`;
+  }
+  function catalogue() {
+    return config.packs.map(p =>
+      `<button class="package" data-plan="${esc(p.id)}">
+        <span class="pack-icon">${icon('globe')}</span>
+        <span class="volume"><b>${p.gb} GB</b><small>${p.days} gün</small></span>
+        <strong>${price(p.price)}</strong>${icon('next')}
+      </button>`).join('');
+  }
   function balances(a) {
     return `<div class="funds">
       <div>Mobil balans<b data-mobile>${price(a.mobile_q)}</b></div>
       <div>Pulqabı<b data-wallet>${price(a.wallet_q)}</b></div></div>`;
   }
   function active(a) {
-    return `<h3>Aktiv paketlər</h3>` + (a.packs.length ? a.packs.map(p => {
+    return `<h2 class="section-title">Aktiv paketlər</h2>` + (a.packs.length ? a.packs.map(p => {
       const pack = findPack(p);
       return `<div class="card active-pack">${row(pack.gb + ' GB · ' + pack.days + ' gün', p.used_pct + '% istifadə edilib')}
         <progress aria-label="İstifadə" max="100" value="${p.used_pct}"></progress>
@@ -231,9 +326,9 @@
   function quote(m, live) {
     const p = m.offer;
     return `<section class="card proposal" aria-label="Sınaq təklifi" tabindex="-1">
-      <span class="kicker">Sınaq təklifi</span><h2>${p.gb} GB · ${p.days} gün</h2>
+      <span class="kicker">Sınaq təklifi · Real ödəniş edilmir</span><h2>${p.gb} GB · ${p.days} gün</h2>
       ${row('Cəmi', price(p.price))}${split(m.account,p)}
-      <p>Avtomatik yenilənir. Tarif dəyişmir. ${p.wallet ? 'Pulqabı razılığı yalnız bu alış üçündür.' : ''}</p>
+      <p><strong>Avtomatik yenilənir.</strong> Tarif dəyişmir. ${p.wallet ? 'Pulqabı razılığı yalnız bu alış üçündür.' : ''}</p>
       <details><summary>Təklifin tam mətni</summary><p>${esc(m.reply)}</p></details>
       ${live ? `<div class="stack">${button('confirm','Təsdiq edirəm','solid')}
         ${button('decline','İmtina edirəm')}${p.wallet ? button('mobile','Pulqabımdan istifadə etmə','link') : ''}</div>`
@@ -242,7 +337,7 @@
   function turn(m, i, isLast) {
     const live = isLast && !m.closed;
     let content = m.kind === 'quote' ? quote(m, live) : `<p>${esc(m.reply)}</p>`;
-    if (m.kind === 'success') content = `<h3 class="ok">${icon('check')} Sınaq paketi aktivləşdi</h3>` + content;
+    if (m.kind === 'success') content = `<h2 class="ok">${icon('check')} Sınaq paketi aktivləşdi</h2>` + content;
     if (['success','balance'].includes(m.kind)) content += balances(m.account);
     if (m.recovered) content += active(m.account);
     if (m.kind === 'packages' && live) content += button('packages','Büdcəmə uyğun paket tap','solid');
@@ -258,11 +353,13 @@
   function chat(sending) {
     let thread = messages.map((m,i) => turn(m,i,!sending && i === messages.length-1)).join('');
     if (sending) thread += `<article class="turn"><p class="mine">${esc(sending)}</p>
-      <p role="status">Ayla cavab hazırlayır…</p></article>`;
+      <div class="typing" role="status"><span aria-hidden="true"><i></i><i></i><i></i></span>
+      <p id="waiting">${currentQuote() ? 'Sorğu yoxlanılır…' : 'Ayla cavab hazırlayır…'}</p></div></article>`;
+    if (previous.length) thread = restoredTopics() + thread;
     if (!thread) thread = `<div class="welcome"><img src="assets/mascot.png" alt="">
       <h2>Salam, mən Aylayam!</h2><p>Balans, tarif və internet paketləri barədə sual ver.</p>
       ${shortcuts([balance, 'Tarifim nədir?', 'Aktiv paketlərim', 'Paketləri müqayisə et'])}</div>`;
-    return `<div class="scrolling" id="thread" tabindex="0">${thread}</div>
+    return `<div class="scrolling" id="thread" tabindex="0" aria-label="Söhbət" aria-busy="${Boolean(sending)}">${thread}</div>
       ${sending ? '' : `<form id="composer" autocomplete="off">
         <textarea id="input" rows="1" aria-label="Aylaya yaz" placeholder="Aylaya yaz…" maxlength="1200"
           autocomplete="off" spellcheck="false" required>${esc(draft)}</textarea>
@@ -270,7 +367,7 @@
           <path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>`}`;
   }
   function historyPage() {
-    return `<p class="note">Yalnız bu səhifə açıq olduğu müddətdə saxlanılır.</p>` +
+    return restoredTopics() + '<p class="note">Mesajlar yalnız səhifə açıq olduğu müddətdə görünür.</p>' +
       (messages.length ? messages.map((m,i) => `<button class="card record" data-jump="${i}">
         <b>${esc(m.user)}</b><span>${esc(m.reply.slice(0,110))}</span></button>`).reverse().join('') :
       '<p>Hələ mesaj yoxdur.</p>') + button('chat','Söhbətə qayıt','solid');
@@ -300,7 +397,7 @@
       `<p class="card">${plan.budget === null ? 'Düzgün büdcə daxil et.' : 'Bu şərtlərə uyğun paket yoxdur.'}</p>`;
     $('#choices').innerHTML = options.map(p => `<div class="card choice" data-selected="${choice === p}">
       <div><b>${p.gb} GB</b> · ${p.days} gün<br><small>${price(p.price)}</small></div>
-      <button class="secondary" data-preview="${esc(p.id)}" aria-label="Önizləməyə bax · ${p.gb} GB">Önizləmə</button>
+      <button class="secondary" data-preview="${esc(p.id)}" aria-label="Önizləməyə bax · ${p.gb} GB">Önizləməyə bax</button>
       ${p.reason ? `<small>${esc(p.reason)}</small>` : ''}</div>`).join('');
   }
   function edit(change = {}) {
@@ -322,20 +419,23 @@
   function inspector() {
     const cost = view === 'detective';
     return `<h2>${cost ? 'Xərc haradan gəlir?' : 'SMS-ə etibar etmək olar?'}</h2>
-      <p>${cost ? 'Abunə bildirişindəki gündəlik haqqı 30 günə hesabla.' :
-        'Mesajı yoxlamadan keçidə daxil olma. Kod, PIN və şəxsi məlumat yazma.'}</p>
+      <p>${cost ? 'Abunə bildirişində gündəlik haqqı və valyutanı göstər. 30 günlük xərci cihazda hesablayırıq.' :
+        'Yalnız mətnin risk əlamətləri cihazda yoxlanır. Kod, PIN və şəxsi məlumat yazma.'}</p>
       <form id="inspect" autocomplete="off" class="stack">
-      <textarea id="sample" rows="4" maxlength="1200" aria-label="Bildiriş mətni" required>${cost ?
-        'videoaz.online xidmətinin gündəlik abunə haqqı 0,45 AZN-dir.' : ''}</textarea>
+      <textarea id="sample" rows="4" maxlength="1200" aria-label="Bildiriş mətni" required
+        spellcheck="false" autocomplete="off" placeholder="Şəxsi məlumatları silib mətni daxil et…"></textarea>
       <button class="solid">Mətni araşdır</button></form><div id="analysis" aria-live="polite"></div>`;
   }
   function analyze() {
     const text = $('#sample').value.trim();
-    if (!text) return;
+    if (!text) {
+      $('#analysis').textContent = 'Bildiriş mətnini daxil et.';
+      return;
+    }
     const match = text.match(/(?:gündəlik|günlük|gündə)[^\d]{0,40}(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:₼|azn|manat)/iu);
     $('#sample').value = mask(text);
     const value = match ? Math.round(Number(match[1].replace(',', '.')) * 100) : null;
-    const risk = /https?:|www\.|şifrə|kod|otp|pin\b|kart|pul köçür/i.test(text);
+    const risk = /https?:|www\.|şifrə|kod|otp|p[iıİ]n\b|kart|pul köçür/iu.test(text);
     const body = view === 'detective' ? (value === null ?
       '<p>Gündəlik haqq tapılmadı. Məbləği və valyutanı yoxla.</p>' :
       row('Gündəlik haqq', price(value)) + row('30 günlük ehtimal',price(value * 30)) +
@@ -354,40 +454,55 @@
   function open(mode, sending = '') {
     detail.close();
     gate.hidden = true;
+    gate.replaceChildren();
     view = mode;
+    $('.dock').hidden = false;
+    $('.dock').inert = Boolean(sending);
+    $('.brand').disabled = Boolean(sending);
+    for (const b of document.querySelectorAll('.dock button')) {
+      if (b.dataset.open === mode) b.setAttribute('aria-current','page');
+      else b.removeAttribute('aria-current');
+    }
     $('#home').hidden = mode !== 'home';
+    $('#summary').replaceChildren();
+    $('#catalogue').replaceChildren();
     if (mode === 'home') {
       panel.close();
       panel.innerHTML = '';
-      const p = planNow().best || findPack(account.packs.at(-1));
-      $('#balance').textContent = price(account.mobile_q);
-      $('#volume').textContent = p ? p.gb + ' GB' : 'Müqayisə et';
-      $('#period').textContent = p ? p.days + ' gün' : '';
+      $('#summary').innerHTML = accountSummary();
+      $('#catalogue').innerHTML = catalogue();
       $('#cta').textContent = currentQuote() ? 'Təklifə qayıt' : 'Söhbətə başlayaq';
-      $('.scroll').scrollTop = 0;
+      $('#home').scrollTop = 0;
+      $('#home').focus({preventScroll:true});
       return;
     }
     const pages = {account:accountPage, history:historyPage, packages, support, security:inspector, detective:inspector};
-    panel.innerHTML = `<header class="panel-head"><div class="bar">
-      <div class="title">${icon('pulse')}<h1 id="heading" tabindex="-1">${titles[mode]}</h1></div>
-      <button class="theme-toggle" type="button"></button>
-      ${mode === 'chat' ? button('history','Tarixçə','link') : button('chat','Ayla','link')}</div>
-      <small>Sınaq rejimi · Real ödəniş edilmir</small></header>
-      ${mode === 'chat' ? chat(sending) : `<section class="scrolling" tabindex="0">${pages[mode]()}</section>`}
-      <nav class="dock" aria-label="Əsas menyu">${window.buildDock(mode)}</nav>`;
+    panel.dataset.page = mode;
+    panel.innerHTML = `<div class="pane">
+      <header class="panel-head"><div class="bar">
+        <div class="title"><button data-open="home" aria-label="Ana səhifəyə qayıt">${icon('back')}</button>
+        <h1 id="heading" tabindex="-1">${titles[mode]}</h1></div>
+        ${mode === 'chat' ? button('history','Tarixçə','link') : button('chat','Ayla ilə söhbət','link')}</div>
+        <small>Sınaq rejimi · Real ödəniş edilmir</small>
+      </header>
+      ${mode === 'chat' ? chat(sending) : `<section class="scrolling" tabindex="0" aria-label="${titles[mode]}">${pages[mode]()}</section>`}
+      </div>${mode === 'account' || sending ? '' :
+        `<aside><section class="summary">${accountSummary()}</section>
+          <div class="side-links">${button('support','Dəstək') + button('security','SMS yoxla')}</div></aside>`}`;
     if (!panel.open) panel.show();
     panel.inert = Boolean(sending);
-    window.syncTheme();
     if (mode === 'packages') forecast();
+    if (!navigator.onLine) connection();
     if (mode === 'chat' && (messages.length || sending)) {
       const last = $('#thread').lastElementChild;
       const target = last.querySelector('.proposal') || last;
       target.scrollIntoView({block:'start'});
-      if (!sending) (currentQuote() ? target : $('#input')).focus({preventScroll:true});
+      if (!sending && currentQuote()) target.focus({preventScroll:true});
+      else if (!sending && matchMedia('(pointer:fine)').matches) $('#input').focus({preventScroll:true});
     } else $('#heading').focus({preventScroll:true});
   }
   window.NabzApp = {
-    open(mode) { if (!busy && gate.hidden && Object.hasOwn(titles,mode)) open(mode); },
+    open(mode) { if (!busy && gate.hidden && (mode === 'home' || Object.hasOwn(titles,mode))) open(mode); },
     close() { if (!busy && gate.hidden) open('home'); }
   };
 
@@ -395,7 +510,23 @@
     const b = event.target.closest('button');
     if (!b || busy || !b.isConnected) return;
     const {act, ask:question, source, days, select, preview:packId, fixture, copy, jump} = b.dataset;
-    if (source) {
+    if (act === 'privacy') {
+      privateBalance = !privateBalance;
+      const summary = b.closest('.summary');
+      summary.innerHTML = accountSummary();
+      summary.querySelector('.privacy').focus({preventScroll:true});
+    } else if (act === 'tariff') {
+      const ref = config.sources[account.tariff];
+      if (ref) sheet(ref.title, `<p>${esc(ref.text)}</p>${ask('Tarifim nədir?', 'Ayladan soruş')}`);
+      else send('Tarifim nədir?');
+    } else if (b.dataset.plan) {
+      const pack = config.packs.find(p => p.id === b.dataset.plan);
+      if (!pack) return;
+      edit();
+      plan.days = 'all';
+      open('packages');
+      preview(pack.id);
+    } else if (source) {
       const ref = config.sources[source];
       if (ref) sheet('Mənbə · ' + source, `<h3>${esc(ref.title)}</h3><p>${esc(ref.text)}</p>`);
     } else if (question) send(question);
@@ -415,7 +546,7 @@
       forecast();
     } else if (jump !== undefined) {
       open('chat');
-      const target = $('#thread').children[Number(jump)];
+      const target = panel.querySelectorAll('.turn')[Number(jump)];
       target.tabIndex = -1;
       target.focus();
       target.scrollIntoView({block:'start'});
@@ -441,7 +572,12 @@
           `<button class="secondary" data-fixture="${esc(k)}">${esc(name)}</button>`).join('')}</div>`);
   });
   document.addEventListener('input', ({target}) => {
-    if (target.id === 'input') draft = target.value;
+    if (target.id === 'input') {
+      draft = target.value;
+      target.style.height = 'auto';
+      target.style.height = Math.min(target.scrollHeight + 2,128) + 'px';
+    }
+    if (target.id === 'sample') $('#analysis').replaceChildren();
     if (target.id === 'budget') {
       const raw = target.value.trim().replace(',', '.');
       const ok = /^\d{1,4}(?:\.\d{1,2})?$/.test(raw);
@@ -458,12 +594,15 @@
   });
   document.addEventListener('submit', e => {
     e.preventDefault();
-    if (e.target.id === 'composer') send($('#input').value);
+    if (e.target.id === 'composer') {
+      if ($('#input').value.trim()) send($('#input').value);
+      else $('#input').focus();
+    }
     if (e.target.id === 'inspect') analyze();
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !detail.open && panel.open) window.NabzApp.close();
-    if (e.target.id === 'input' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    if (e.target.id === 'input' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && !e.repeat) {
       e.preventDefault();
       send(e.target.value);
     }
@@ -476,12 +615,16 @@
       let tab = sessionStorage.getItem(tabKey);
       const fresh = () => {
         sessionStorage.removeItem(key);
+        sessionStorage.removeItem(trailKey);
         tab = id();
         sessionStorage.setItem(tabKey, tab);
       };
       if (performance.getEntriesByType('navigation')[0]?.type === 'navigate') fresh();
       if (!navigator.locks) return connect();
-      if (!tab) sessionStorage.setItem(tabKey, tab = id());
+      if (!tab) {
+        tab = id();
+        sessionStorage.setItem(tabKey, tab);
+      }
       const claim = () => navigator.locks.request('ayla:' + tab, {ifAvailable:true}, lock => {
         if (!lock) {
           fresh();
@@ -491,8 +634,19 @@
         return new Promise(resolve => window.addEventListener('pagehide', resolve, {once:true}));
       });
       await claim();
-    } catch { failure(new Error('Session storage unavailable')); }
+    } catch (err) { failure(err); }
   }
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  function connection() {
+    const notice = $('#network');
+    notice.hidden = navigator.onLine;
+    notice.textContent = navigator.onLine ? '' : 'İnternet bağlantısı kəsilib. Şəbəkəni yoxla.';
+    // Keep drafts in this document. Reconnecting must not submit anything.
+    document.querySelectorAll('#composer button, [data-ask], [data-act=confirm], [data-act=offer], [data-act=mobile], [data-act=decline]')
+      .forEach(b => { b.disabled = !navigator.onLine; });
+  }
+  window.addEventListener('online', connection);
+  window.addEventListener('offline', connection);
+  connection();
   document.addEventListener('DOMContentLoaded', init);
 })();

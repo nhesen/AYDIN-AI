@@ -5,7 +5,8 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
-const {chromium} = require('playwright');
+const {chromium, webkit} = require('playwright');
+const safari = process.argv.includes('--webkit');
 const origin = 'http://127.0.0.1:' + Number(process.env.UI_PORT || 8080);
 const url = origin + '/static/index.html';
 const root = path.resolve(__dirname, '../static');
@@ -25,7 +26,7 @@ async function snap(page, name) {
 }
 
 async function context(browser, width, height) {
-  const ctx = await browser.newContext({viewport:{width,height}, serviceWorkers:'block',reducedMotion:'reduce'});
+  const ctx = await browser.newContext({viewport:{width,height}, colorScheme:'light',serviceWorkers:'block',reducedMotion:'reduce'});
   ctx.setDefaultTimeout(10000);
   ctx.on('page', page => page.on('pageerror', error => errors.push(error.name)));
   if (!served) {
@@ -51,7 +52,7 @@ async function launchPage(ctx) {
 }
 async function fits(page) {
   const issues = await page.evaluate(() => {
-    const nodes = document.querySelectorAll('html, #surface, .scroll, .scrolling, #workspace *, #home button, #detail');
+    const nodes = document.querySelectorAll('html, #surface, #home, .dashboard, .dock, .dock button, .top, .scrolling, #workspace *, #home button, #detail');
     return [...nodes].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1 &&
       !el.matches('input,textarea,svg,svg *')).map(el => el.id || el.className || el.tagName);
   });
@@ -81,6 +82,13 @@ async function layout(browser,width,height,scale) {
   const prefix = width + '-' + scale;
   await fits(page);
   await snap(page,prefix+'-home');
+  await click(page,'Məbləğləri gizlət');
+  assert.doesNotMatch(await page.locator('#summary').innerText(),/6,00/);
+  await click(page,'Məbləğləri göstər');
+  await page.locator('.tariff').click();
+  await wait(page,'#detail');
+  await fits(page);
+  await click(page,'Bağla');
   await button(page,'Söhbətə başlayaq').focus();
   await page.keyboard.press('Enter');
   await wait(page,'#input');
@@ -118,6 +126,8 @@ async function layout(browser,width,height,scale) {
   await haveBalance(page,'6,00','5,00',0);
   await fits(page);
   await click(page,'Yoxla');
+  assert.equal(await page.locator('#sample').inputValue(),'');
+  await page.locator('#sample').fill('Abunə üçün günlük haqq 0,45 AZN');
   await click(page,'Mətni araşdır');
   assert.match(await page.locator('#analysis').innerText(),/13,50/);
   await fits(page);
@@ -130,7 +140,7 @@ async function recovery(browser, delivered) {
   const timeoutTest = delivered && process.env.UI_SLOW === '1';
   let unblock, started;
   const withheld = new Promise(resolve => { unblock = resolve; });
-  let starts = 0, confirmations = 0, checkFailure = true, approvedId, firstCheck, elapsed;
+  let starts = 0, confirmations = 0, checkFailures = 2, approvedId, firstCheck, elapsed;
   const checks = [];
   const page = await ctx.newPage();
   page.on('request', r => { if (r.url() === origin + '/ui/start') starts++; });
@@ -156,9 +166,8 @@ async function recovery(browser, delivered) {
       assert.equal(data.message,balance);
       assert.deepEqual(data.planner,{});
       checks.push(data.client_id);
-      if (checkFailure) {
-        checkFailure = false;
-        firstCheck = data.client_id;
+      if (checkFailures-- > 0) {
+        firstCheck ??= data.client_id;
         return route.abort('internetdisconnected');
       }
     }
@@ -179,7 +188,7 @@ async function recovery(browser, delivered) {
   }
   const pending = await session(page);
   assert.ok(pending.pending === approvedId && approvedId);
-  assert.deepEqual(Object.keys(pending).sort(),['pending','session']);
+  assert.deepEqual(Object.keys(pending).sort(),['check','pending','session']);
   assert.equal(await page.locator('[data-act=confirm]').count(),0);
   await page.reload();
   await wait(page,'[data-act=check]');
@@ -187,14 +196,14 @@ async function recovery(browser, delivered) {
   assert.ok(interrupted.pending === approvedId && interrupted.check === firstCheck && approvedId !== firstCheck);
   await click(page,'Nəticəni yoxla');
   await wait(page,'[data-mobile]');
-  assert.ok(checks.length === 2 && checks.every(k => k === firstCheck));
+  assert.ok(checks.length === 3 && checks.every(k => k === firstCheck));
   assert.ok((await session(page)).session === initial.session);
   assert.equal(await page.locator('[data-act=confirm],.ok').count(),0);
   const expected = delivered ? ['0,00','2,00',1] : ['6,00','5,00',0];
   await haveBalance(page,...expected);
   if (delivered) await snap(page,'390-recovered');
   await page.reload();
-  await wait(page,'#home');
+  await wait(page,'.past');
   await click(page,'Hesabım');
   await haveBalance(page,...expected);
   assert.equal(starts,1);
@@ -282,24 +291,161 @@ async function scenarios(browser) {
   console.log('Blocked line, rejected payment and recovered server receipt OK');
 }
 
+
+async function interactions(browser) {
+  const ctx = await context(browser,390,844);
+  const page = await launchPage(ctx);
+  let requests = 0;
+  page.on('request', r => {
+    if (r.url() === origin+'/ui/message') requests++;
+  });
+  await click(page,'Tünd rejimə keç');
+  await snap(page,'390-dark-home');
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await click(page,'Hərəkəti başlat');
+  assert.equal(await page.locator('body').evaluate(el => el.classList.contains('paused')),false);
+  await click(page,'Hərəkəti dayandır');
+  await click(page,'SMS yoxla');
+  await page.locator('#sample').fill('Kodu daxil et');
+  await click(page,'Mətni araşdır');
+  assert.match(await page.locator('#analysis').innerText(),/şübhəli/);
+  await click(page,'Dəstək al');
+  await click(page,'Xəttim aktivdir?');
+  await wait(page,'.reply');
+  await click(page,'Tarixçə');
+  await page.locator('.record').click();
+  await wait(page,'.turn');
+  await click(page,'Ana səhifəyə qayıt');
+  await page.locator('.hero-mascot').click();
+  await wait(page,'#input');
+  await page.locator('#input').fill(balance);
+  await page.keyboard.press('Shift+Enter');
+  assert.equal(requests,1);
+  await click(page,'Göndər');
+  await wait(page,'.turn:nth-of-type(2) .reply');
+  await haveBalance(page,'6,00','5,00',0);
+  await snap(page,'390-dark-balance');
+  await page.reload();
+  await wait(page,'.past');
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await page.locator('.past summary').click();
+  assert.equal(await page.locator('.past li').count(),2);
+  await click(page,'Açıq rejimə keç');
+  await click(page,'Azercell ana səhifəsi');
+  await page.locator('[data-plan="NET-01"]').click();
+  await click(page,'Bu paketi seç');
+  await click(page,'Təklif al');
+  await click(page,'Pulqabımdan istifadə etmə');
+  await wait(page,'#input');
+  assert.equal(await page.locator('.ok').count(),0);
+  await click(page,'Hesabım');
+  await haveBalance(page,'6,00','5,00',0);
+  await click(page,'Paketlərə bax');
+  assert.equal(await page.locator('#wallet').isChecked(),false);
+  await ctx.close();
+  console.log('Dark/light, motion, shortcuts, balance, history, catalogue and wallet refusal OK');
+}
+
+async function connectivity(browser) {
+  const ctx = await context(browser,430,932);
+  const page = await ctx.newPage();
+  await page.route('**/ui/config',route => route.fulfill({status:503,json:{}}),{times:1});
+  await page.goto(url);
+  await wait(page,'[data-act=connect]');
+  assert.match(await page.locator('#gateway').innerText(),/Server müvəqqəti/);
+  await click(page,'Yenidən qoşul');
+  await wait(page,'#home');
+  await click(page,'Söhbətə başlayaq');
+  let sent = 0;
+  page.on('request', r => { if (r.url() === origin+'/ui/message') sent++; });
+  await page.locator('#input').fill(balance);
+  await ctx.setOffline(true);
+  await wait(page,'#network');
+  assert.match(await page.locator('#network').innerText(),/bağlantısı kəsilib/);
+  assert.equal(await button(page,'Göndər').isDisabled(),true);
+  await ctx.setOffline(false);
+  await page.locator('#network').waitFor({state:'hidden'});
+  assert.equal(sent,0);
+  let resume;
+  const delay = new Promise(resolve => { resume = resolve; });
+  await page.route('**/ui/message',async route => {
+    await delay;
+    await route.continue();
+  },{times:1});
+  await page.locator('#input').press('Enter');
+  try {
+    await wait(page,'.typing');
+    await page.locator('.typing #waiting').filter({hasText:'Cavab gecikir'}).waitFor();
+    assert.equal(await page.locator('#waiting').count(),1);
+    assert.equal(sent,1);
+  } finally { resume(); }
+  await haveBalance(page,'6,00','5,00',0);
+  assert.equal(await page.locator('.typing').count(),0);
+  await ctx.close();
+  console.log('Unavailable service, offline draft, typing, slow response and manual send OK');
+}
+
+async function reloadDuringConfirmation(browser) {
+  const ctx = await context(browser,390,844);
+  const page = await launchPage(ctx);
+  const initial = await session(page);
+  await requestQuote(page);
+  let release, received;
+  const done = new Promise(resolve => { received = resolve; });
+  const interrupted = new Promise(resolve => { release = resolve; });
+  let confirmations = 0;
+  await page.route('**/ui/message', async route => {
+    const request = route.request().postDataJSON();
+    if (request.message !== approval) {
+      assert.equal(request.message,balance);
+      return route.continue();
+    }
+    confirmations++;
+    const response = await route.fetch();
+    assert.equal((await response.json()).kind,'success');
+    received();
+    await interrupted;
+    await route.abort().catch(() => {});
+  });
+  await click(page,'Təsdiq edirəm');
+  try {
+    let timer;
+    try {
+      await Promise.race([done,new Promise((_,reject) => {
+        timer = setTimeout(() => reject(Error('Missing receipt')),8000);
+      })]);
+    } finally { clearTimeout(timer); }
+    await page.reload();
+    await haveBalance(page,'0,00','2,00',1);
+    assert.ok((await session(page)).session === initial.session);
+    assert.equal(await page.locator('[data-act=confirm]').count(),0);
+    assert.equal(confirmations,1);
+  } finally { release(); await ctx.close(); }
+  console.log('Reload during confirmation without duplicate debit OK');
+}
+
 async function run() {
-  const health = await (await fetch(origin+'/health')).json();
+  const health = await (await fetch(origin+'/health',{redirect:'error'})).json();
   assert.ok(health.practice && health.provider !== 'openai','Use a local, unpaid practice server');
   if (shots) fs.mkdirSync(shots,{recursive:true});
-  const browser = await chromium.launch({headless:!preview, executablePath:process.env.CHROMIUM_BIN || undefined});
+  const engine = safari ? webkit : chromium;
+  const browser = await engine.launch({headless:!preview, executablePath:safari ? undefined : process.env.CHROMIUM_BIN || undefined});
   try {
     if (preview) {
       const page = await launchPage(await context(browser,390,844));
       await page.waitForEvent('close',{timeout:0});
       return;
     }
-    for (const [w,h] of [[320,640],[390,844]]) {
+    for (const [w,h] of [[320,640],[390,844],[430,932],[768,1024],[1440,900]]) {
       for (const scale of [100,200]) await layout(browser,w,h,scale);
     }
     await recovery(browser,true);
     await recovery(browser,false);
     await isolation(browser);
     await scenarios(browser);
+    await interactions(browser);
+    await connectivity(browser);
+    await reloadDuringConfirmation(browser);
     assert.deepEqual(errors,[]);
     console.log('Practice UI OK · ' + (served ? 'server mount' : 'local static/ + live /ui'));
   } finally { await browser.close(); }
