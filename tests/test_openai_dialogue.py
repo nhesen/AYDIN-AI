@@ -179,6 +179,6 @@ class OpenAIDialogueTests(unittest.TestCase):
         kb = Knowledge()
         self.assertEqual(
             (kb.ai.provider, kb.ai.model, kb.ai.tier, kb.ai.effort),
-            ("openai", "gpt-6.3-astra", "fast", "low"),
+            ("openai", "gpt-6-luna", "fast", "low"),
         )
         self.https.assert_not_called()

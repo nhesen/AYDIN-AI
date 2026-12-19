@@ -17,10 +17,11 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import run
+from ayla import openai_api
 
 OUTPUT = run.ROOT / ".runtime"
 SUITES = {"challenge": ("H", 99), "fresh": ("B", 96)}
-PROFILE = ("gpt-6.3-astra", "fast", "low")
+PROFILE = (openai_api.MODEL, openai_api.DEFAULT_TIER, openai_api.DEFAULT_EFFORTS[openai_api.DEFAULT_TIER])
 ENV_NAMES = {
     "PATH",
     "SYSTEMROOT",
@@ -135,7 +136,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Canlı, ödənişli API sınağını işə sal")
     args = parser.parse_args()
-    print("GPT-6.3 Astra · Fast · Low · 80 dialoq · ən çox 195 ödənişli API sorğusu", flush=True)
+    print(f"{PROFILE[0]} · {PROFILE[1]} · {PROFILE[2]} · 80 dialoq · ən çox 195 ödənişli API sorğusu", flush=True)
     if not args.live:
         print("Canlı sınaq üçün --live əlavə edin.")
         return 0

@@ -21,7 +21,7 @@ class DialogueBenchmarkTests(unittest.TestCase):
         result = dict(
             suite="challenge",
             mode="openai",
-            model="gpt-6.3-astra",
+            model="gpt-6-luna",
             effort="low",
             tier="fast",
             calls=len(statuses),
@@ -36,6 +36,9 @@ class DialogueBenchmarkTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 _, verified = bench.summarize("challenge", result)
             return verified, json.loads((Path(tmp) / "H_openai.json").read_text("utf-8"))
+
+    def test_live_benchmark_uses_luna_by_default(self):
+        self.assertEqual(bench.PROFILE, ("gpt-6-luna", "fast", "low"))
 
     def test_timeout_only_reports_hybrid_result(self):
         verified, saved = self.check_run(["applied", "slow"])

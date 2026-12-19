@@ -64,7 +64,7 @@ class DialoguePlannerTests(unittest.TestCase):
         self.ask("DigiMax tarifini yeniləmək istəyirəm")
         self.conn.request.assert_called_once()
         payload = self.last_payload()
-        self.assertEqual(payload["model"], "gpt-6.3-astra")
+        self.assertEqual(payload["model"], "gpt-6-luna")
         self.assertEqual(payload["reasoning"]["effort"], "low")
         self.assertEqual((payload["service_tier"], self.trace["tier"]), ("fast", "fast"))
         self.assertIs(payload["store"], False)
