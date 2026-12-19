@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla.constraints import consent, limits, matches_offer, no_wallet
-from ayla.dialogue import KB, respond
-from ayla.knowledge import normalize
-from ayla.payments import PACKS
+from digicell.constraints import consent, limits, matches_offer, no_wallet
+from digicell.dialogue import KB, respond
+from digicell.knowledge import normalize
+from digicell.payments import PACKS
 
 
 def offer(gb, mobile, active=0):
@@ -110,7 +110,7 @@ class PaymentTurns(unittest.TestCase):
             ("Pulqabımdan 2 manata qədər xərcləyə bilərsən.", "wallet_limit", 200),
             ("8,99 AZN-ə kimi.", "budget", 899),
         ):
-            with self.subTest(first=first), patch("ayla.dialogue.confirm") as charge:
+            with self.subTest(first=first), patch("digicell.dialogue.confirm") as charge:
                 self.state = {}
                 self.ask(first)
                 self.assertEqual(self.state.get(key), limit)
@@ -120,7 +120,7 @@ class PaymentTurns(unittest.TestCase):
                 charge.assert_not_called()
 
     def test_new_cap_retires_quote(self):
-        with patch("ayla.dialogue.confirm") as charge:
+        with patch("digicell.dialogue.confirm") as charge:
             self.ask("3 GB al.")
             self.assertIn("pending", self.state)
             self.ask("Razıyam, amma pulqabımdan 2 AZN-ə kimi götür.")
@@ -131,7 +131,7 @@ class PaymentTurns(unittest.TestCase):
 
     def test_confirmation_consumes_the_original_quote_once(self):
         with patch(
-            "ayla.dialogue.confirm", return_value={"kind": "success", "source_ids": []}
+            "digicell.dialogue.confirm", return_value={"kind": "success", "source_ids": []}
         ) as charge:
             self.ask("3 GB al.")
             pending = self.state["pending"]

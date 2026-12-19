@@ -4,21 +4,21 @@ import os
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai
-from ayla.knowledge import Knowledge
+from digicell import dialogue, dialogue_ai
+from digicell.knowledge import Knowledge
 from tests.test_payments import account, turn
 
 
 class PlannerScopeTests(unittest.TestCase):
     def setUp(self):
-        with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE="off"):
+        with patch.dict(os.environ, DIGICELL_PROVIDER="openai", DIGICELL_VECTOR_MODE="off"):
             kb = Knowledge()
         self.state = {}
         self.customer = account()
         self.seq = 0
         self.use(patch.object(dialogue, "KB", kb))
-        self.model = self.use(patch("ayla.openai_api._send"))
-        self.debit = self.use(patch("ayla.dialogue.confirm"))
+        self.model = self.use(patch("digicell.openai_api._send"))
+        self.debit = self.use(patch("digicell.dialogue.confirm"))
 
     def use(self, stub):
         self.addCleanup(stub.stop)

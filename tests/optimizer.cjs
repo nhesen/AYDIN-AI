@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const file = require.resolve('../NEBZ_App/optimizer.js');
+const file = require.resolve('../DigiCell_App/optimizer.js');
 const plan = vm.runInNewContext(fs.readFileSync(file, 'utf8') + '\nplanPackages;', {}, {filename: file});
 
 // Deliberately unsorted. Prices, balances and budgets are in qəpik.

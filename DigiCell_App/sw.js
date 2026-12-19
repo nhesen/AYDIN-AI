@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'nebz-app-v13';
+const cacheName = 'digicell-app-v14';
 const files=['index.html','integration.css','theme.js','theme.css','optimizer.js','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
 const urls = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
@@ -16,7 +16,7 @@ self.addEventListener('activate', event => {
     // Discard only this app's previous static assets after a successful install.
     const names = await caches.keys();
     await Promise.all(names
-      .filter(name => /^nebz-app-(?:ayla-)?v\d+$/.test(name) && name !== cacheName)
+      .filter(name => /^(?:digicell-app-|nebz-app-(?:ayla-)?)v\d+$/.test(name) && name !== cacheName)
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());

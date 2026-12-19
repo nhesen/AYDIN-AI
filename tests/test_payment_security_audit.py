@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai, operations, state as state_module, transport
+from digicell import dialogue, dialogue_ai, operations, state as state_module, transport
 from kit.service import Store as Organizer
 from tests.test_duplicate_admission import post
 
@@ -23,9 +23,9 @@ class PaymentSecurityAudit(unittest.TestCase):
     def setUp(self):
         self.tmp = self.enterContext(tempfile.TemporaryDirectory(prefix="payment-audit-"))
         self.enterContext(patch.dict(os.environ, {
-            "AYDIN_STATE_DIR": self.tmp, "AYDIN_PRACTICE": "0",
-            "AYDIN_PROVIDER": "openai", "OPENAI_API_KEY": "",
-            "AYDIN_VECTOR_MODE": "off", "NEBZ_ADMIN_TOKEN": "a" * 48,
+            "DIGICELL_STATE_DIR": self.tmp, "DIGICELL_PRACTICE": "0",
+            "DIGICELL_PROVIDER": "openai", "OPENAI_API_KEY": "",
+            "DIGICELL_VECTOR_MODE": "off", "DIGICELL_ADMIN_TOKEN": "a" * 48,
         }, clear=True))
         self.enterContext(patch.object(transport, "PRACTICE", False))
         self.enterContext(patch.object(dialogue.KB.ai, "enabled", False))
@@ -39,7 +39,7 @@ class PaymentSecurityAudit(unittest.TestCase):
 
     def open_api(self, name):
         return runpy.run_path(str(Path(dialogue.__file__).with_name("api.py")),
-                              run_name="ayla._" + name)
+                              run_name="digicell._" + name)
 
     def dispatch(self, path, body=None, token=""):
         if self.hook:

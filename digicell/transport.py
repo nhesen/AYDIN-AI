@@ -5,6 +5,8 @@ from __future__ import annotations
 import http.client
 import json
 import os
+
+from . import config
 import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -37,7 +39,7 @@ def _endpoint(value: str) -> SplitResult:
 
 
 URL = _endpoint(os.environ.get("HP_URL", "http://127.0.0.1:8765"))
-PRACTICE = os.getenv("AYDIN_PRACTICE", "1").lower() in {
+PRACTICE = config.get("DIGICELL_PRACTICE", "1").lower() in {
     "1",
     "true",
     "yes",
@@ -51,7 +53,7 @@ _EXCHANGE_SECONDS = 2.4
 # Keep slow DNS/TLS and in-progress I/O bounded even after a caller times out.
 # Workers start lazily. No unbounded work queue or automatic HTTP retries.
 _MAX_IO = 40
-_io = ThreadPoolExecutor(max_workers=_MAX_IO, thread_name_prefix="ayla-hp")
+_io = ThreadPoolExecutor(max_workers=_MAX_IO, thread_name_prefix="digicell-hp")
 _slots = threading.BoundedSemaphore(_MAX_IO)
 _ACTIVATION = {"quote_request_id", "pack_id", "version", "mobile_q", "wallet_q"}
 _PRACTICE_FIELDS = {

@@ -4,10 +4,10 @@ pushd "%~dp0..\.." || exit /b 1
 chcp 65001 >nul
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
-echo AYDIN AI - OpenAI API
+echo DigiCell - OpenAI API
 echo 1. Qısa sınaq - ən çox 48 ödənişli sorğu
 echo 2. Tam sınaq - ən çox 384 ödənişli sorğu
-echo 3. Əvvəlki canlı sınağın qalibi ilə Ayla-nı başlat
+echo 3. Əvvəlki canlı sınağın qalibi ilə DigiCell-nı başlat
 echo 4. Çıx
 choice /c 1234 /n /m "Seçim [1-4] "
 if errorlevel 4 goto done

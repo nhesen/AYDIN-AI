@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(require('node:path').join(__dirname,'../NEBZ_App/app.js'),'utf8');
+const source = fs.readFileSync(require('node:path').join(__dirname,'../DigiCell_App/app.js'),'utf8');
 const calls = [], input = {focus(){}, dispatchEvent(){}}, box = {
   isConnected:true, replaceChildren(){}, append(value){this.button=value;}, contains(){return true;}
 };

@@ -3,9 +3,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.amounts import resolve_amounts, wallet_refusal
-from ayla.knowledge import normalize
+from digicell import dialogue
+from digicell.amounts import resolve_amounts, wallet_refusal
+from digicell.knowledge import normalize
 from tests.test_payments import account, turn
 
 
@@ -14,7 +14,7 @@ class WalletNaturalTests(unittest.TestCase):
         self.state = {}
         self.user = account(mobile_q=600, wallet_q=500)
         self.index = 0
-        charge = patch("ayla.dialogue.confirm")
+        charge = patch("digicell.dialogue.confirm")
         self.charge = charge.start()
         self.addCleanup(charge.stop)
         self.charge.return_value = dialogue.say("OK", "HP-07", kind="success")

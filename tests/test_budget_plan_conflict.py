@@ -4,23 +4,23 @@ import os
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai, openai_api
-from ayla.knowledge import Knowledge
+from digicell import dialogue, dialogue_ai, openai_api
+from digicell.knowledge import Knowledge
 from tests.test_payments import account, turn
 
 
 class BudgetPlanConflictTests(unittest.TestCase):
     def setUp(self):
-        with patch.dict(os.environ, AYDIN_PROVIDER="openai", OPENAI_API_KEY="test-only"):
+        with patch.dict(os.environ, DIGICELL_PROVIDER="openai", OPENAI_API_KEY="test-only"):
             kb = Knowledge()
         kb_patch = patch.object(dialogue, "KB", kb)
         kb_patch.start()
         self.addCleanup(kb_patch.stop)
         self.state = {}
         self.user = account(mobile_q=1500, wallet_q=0)
-        self.confirm = self.start_patch("ayla.dialogue.confirm")
+        self.confirm = self.start_patch("digicell.dialogue.confirm")
         self.confirm.return_value = dialogue.say("OK", "HP-07", kind="success")
-        self.plan = self.start_patch("ayla.dialogue_ai.plan")
+        self.plan = self.start_patch("digicell.dialogue_ai.plan")
 
     def start_patch(self, target):
         p = patch(target)

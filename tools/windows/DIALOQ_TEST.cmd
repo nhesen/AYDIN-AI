@@ -7,7 +7,7 @@ set "VENV=.venv\Scripts\python.exe"
 setlocal
 set "OPENAI_API_KEY="
 chcp 65001 >nul
-echo AYDIN AI - GPT-6 Luna / Fast / Low
+echo DigiCell - GPT-6 Luna / Fast / Low
 echo 80 dialoq, 195 mesaj. Model və vektor sorğuları API xərci yarada bilər.
 choice /c 12 /n /m "1. Canlı sınağa başla    2. Çıx   "
 if not errorlevel 1 goto done

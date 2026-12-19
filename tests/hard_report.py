@@ -117,7 +117,7 @@ def render_turn(turn, index, offline):
       <div class="pair">
         <div><h4>Gözlənilən nəticə</h4><p>{esc(turn["expect"])}</p>
           <small>Gözlənilən mənbələr</small><code>{refs(turn.get("sources", []))}</code></div>
-        <div><h4>Aylanın cavabı</h4><p>{reply}</p>
+        <div><h4>DigiCellnın cavabı</h4><p>{reply}</p>
           <small>İstinadlar</small><code>{refs(turn.get("ids", []))}</code></div>
       </div>
       <div class="tags">{grade_tags}<span class="tag {"bad" if turn.get("account_ok") is False else ""}">{account}</span></div>
@@ -337,16 +337,16 @@ def render(data, first=None, repeat=None, fixed=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Ayla · Çətin ssenarilərin nəticələri</title>
+<title>DigiCell · Çətin ssenarilərin nəticələri</title>
 <style>{CSS}</style>
 </head>
 <body>
 <main>
-  <header><span><svg width="31" height="27" viewBox="0 0 31 27" aria-hidden="true"><g fill="currentColor" transform="skewX(-12)"><rect x="6" y="15" width="6" height="11" rx="3"/><rect x="15" y="9" width="6" height="17" rx="3"/><rect x="24" y="1" width="6" height="25" rx="3"/></g></svg>Ayla</span>HackProp · 2026</header>
+  <header><span><svg width="31" height="27" viewBox="0 0 31 27" aria-hidden="true"><g fill="currentColor" transform="skewX(-12)"><rect x="6" y="15" width="6" height="11" rx="3"/><rect x="15" y="9" width="6" height="17" rx="3"/><rect x="24" y="1" width="6" height="25" rx="3"/></g></svg>DigiCell</span>HackProp · 2026</header>
   <h1>Çətin ssenarilərin nəticələri</h1>
   {nav}
   {"".join(panels)}
-  <footer>HackProp · Ayla <a href="#top">Yuxarı qayıt ↑</a></footer>
+  <footer>HackProp · DigiCell <a href="#top">Yuxarı qayıt ↑</a></footer>
 </main>
 <script>{JS}</script>
 </body>

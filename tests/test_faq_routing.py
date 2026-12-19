@@ -4,15 +4,15 @@ import os
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.knowledge import Knowledge
+from digicell import dialogue
+from digicell.knowledge import Knowledge
 from tests.test_payments import account, turn
 
 
 class FaqRoutingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.dict(os.environ, AYDIN_PROVIDER="openai", OPENAI_API_KEY="", AYDIN_VECTOR_MODE="off"):
+        with patch.dict(os.environ, DIGICELL_PROVIDER="openai", OPENAI_API_KEY="", DIGICELL_VECTOR_MODE="off"):
             cls.kb = Knowledge()
 
     def check_routes(self, cases):

@@ -4,13 +4,13 @@ import os
 import unittest
 from unittest.mock import patch
 
-from ayla.knowledge import Knowledge
+from digicell.knowledge import Knowledge
 
 
 class KnowledgeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.dict(os.environ, AYDIN_PROVIDER="openai", OPENAI_API_KEY=""):
+        with patch.dict(os.environ, DIGICELL_PROVIDER="openai", OPENAI_API_KEY=""):
             cls.kb = Knowledge()
 
     def test_full_index(self):

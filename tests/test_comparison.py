@@ -2,8 +2,8 @@
 
 import unittest
 
-from ayla.comparison import compare
-from ayla.knowledge import Knowledge, normalize
+from digicell.comparison import compare
+from digicell.knowledge import Knowledge, normalize
 
 
 class ComparisonTests(unittest.TestCase):

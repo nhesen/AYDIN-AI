@@ -4,8 +4,8 @@ import unittest
 from copy import deepcopy
 from unittest.mock import patch
 
-from ayla.knowledge import Knowledge, normalize
-from ayla.service_context import fibre_context, resolve_service
+from digicell.knowledge import Knowledge, normalize
+from digicell.service_context import fibre_context, resolve_service
 from tests.test_payments import account, pack
 
 

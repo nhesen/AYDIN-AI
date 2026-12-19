@@ -32,8 +32,8 @@ class PackageEventTests(unittest.TestCase):
             "tests/hard/review.json",
             "tests/hard/plans.json",
             ".github/build.yml",
-            "ayla/temp.py",
-            "NEBZ_App/dev.log",
+            "digicell/temp.py",
+            "DigiCell_App/dev.log",
             "static/index.html",
         ):
             path = self.source / name
@@ -53,12 +53,12 @@ class PackageEventTests(unittest.TestCase):
                 self.assertEqual(zipped.read(name), (ROOT / name).read_bytes())
             self.assertEqual(set(zipped.namelist()), set(FILES))
             self.assertEqual(
-                set(ROOT.glob("ayla/*.py")) | {p for p in (ROOT / "ayla/staff").iterdir() if p.is_file()},
-                {ROOT / n for n in FILES if n.startswith("ayla/")},
+                set(ROOT.glob("digicell/*.py")) | {p for p in (ROOT / "digicell/staff").iterdir() if p.is_file()},
+                {ROOT / n for n in FILES if n.startswith("digicell/")},
             )
             self.assertEqual(
-                {p.relative_to(ROOT).as_posix() for p in (ROOT / "NEBZ_App").rglob("*") if p.is_file()},
-                {name for name in zipped.namelist() if name.startswith("NEBZ_App/")},
+                {p.relative_to(ROOT).as_posix() for p in (ROOT / "DigiCell_App").rglob("*") if p.is_file()},
+                {name for name in zipped.namelist() if name.startswith("DigiCell_App/")},
             )
             self.assertNotIn("static/index.html", zipped.namelist())
             zipped.extractall(self.base / "app")
@@ -67,14 +67,14 @@ class PackageEventTests(unittest.TestCase):
             for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP")
             if k in os.environ
         }
-        env.update(AYDIN_PROVIDER="openai", OPENAI_API_KEY="", AYDIN_PRACTICE="1")
+        env.update(DIGICELL_PROVIDER="openai", OPENAI_API_KEY="", DIGICELL_PRACTICE="1")
         subprocess.run(
             [
                 sys.executable,
                 "-B",
                 "-c",
                 (
-                    "from ayla.api import app, db, STATIC; assert STATIC.name == 'NEBZ_App'; from ayla import event; import run; "
+                    "from digicell.api import app, db, STATIC; assert STATIC.name == 'DigiCell_App'; from digicell import event; import run; "
                     "assert db.ready() and {'/chat','/ui/start','/ready'} <= {r.path for r in app.routes}"
                 ),
             ],
@@ -86,8 +86,8 @@ class PackageEventTests(unittest.TestCase):
 
     def test_missing_secret_or_unreviewed_snapshot_is_not_published(self):
         for name, payload in (
-            ("NEBZ_App/index.html", None),
-            ("NEBZ_App/integration.css", None),
+            ("DigiCell_App/index.html", None),
+            ("DigiCell_App/integration.css", None),
             (".env.example", b"OPENAI_API_KEY=secret"),
             ("data/knowledge.npz", b"other vectors"),
             ("data/knowledge.sha256", b"0" * 64),

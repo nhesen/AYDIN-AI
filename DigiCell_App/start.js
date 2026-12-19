@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const tabs={
 home:['Əsas','M3 10 12 3l9 7v10h-6v-6H9v6H3Z'],
 packages:['Paketlər','M4 20v-4M9 20V11M14 20V6M19 20V3'],
-chat:['NƏBZ','M2 12h5l3-7 4 14 3-7h5'],
+chat:['DigiCell','M2 12h5l3-7 4 14 3-7h5'],
 detective:['Yoxla','M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M3 12h18'],
 account:['Hesabım','M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 1 1 16 0Z']
 };
@@ -22,8 +22,8 @@ document.querySelectorAll('.dust').forEach((dust,j)=>{
 document.querySelectorAll('.signal use,.brand-mark i,.spending-bars i').forEach((s,i)=>s.style.animationDelay=-i*.19+'s');
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-open]');if(!b)return;
- if(b.dataset.open==='home'){NabzApp.close();return}
- NabzApp.open(b.dataset.open,b.dataset.context);
+ if(b.dataset.open==='home'){DigiCellApp.close();return}
+ DigiCellApp.open(b.dataset.open,b.dataset.context);
 });
 const motionControl = $('#motion-control');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');

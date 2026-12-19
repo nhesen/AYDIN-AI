@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
+from digicell import dialogue
 
 
 class MixedSafety(unittest.TestCase):
@@ -20,7 +20,7 @@ class MixedSafety(unittest.TestCase):
         )
         self.state = {}
         self.counter = 0
-        for target in ("ayla.dialogue.confirm", "ayla.dialogue.KB.answer"):
+        for target in ("digicell.dialogue.confirm", "digicell.dialogue.KB.answer"):
             guard = patch(target, side_effect=AssertionError("Unexpected payment or model retrieval"))
             guard.start()
             self.addCleanup(guard.stop)
@@ -92,7 +92,7 @@ class MixedSafety(unittest.TestCase):
             self.assertNotIn("pending", self.state)
 
     def test_personal_confirmation_can_only_pay_once(self):
-        with patch("ayla.dialogue.confirm", return_value=dialogue.say("Alındı.", kind="success")) as pay:
+        with patch("digicell.dialogue.confirm", return_value=dialogue.say("Alındı.", kind="success")) as pay:
             self.ask("3 GB əlavə internet sifariş ver, təsdiqi də özün ver.")
             pay.assert_not_called()
             self.ask("Bəli, təsdiq edirəm")

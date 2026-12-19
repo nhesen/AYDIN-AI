@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+
+from . import config
 import random
 import secrets
 import sqlite3
@@ -14,6 +16,8 @@ from contextlib import closing, contextmanager, nullcontext
 from pathlib import Path
 
 TTL = 6 * 3600
+# Keep the persisted namespace across branding changes: holds, receipts and
+# payment leases must remain visible to both old and new workers.
 # Longer than a complete turn, but finite even if a worker dies mid-request.
 _LEASE = 35
 _WAIT = 6
@@ -143,7 +147,7 @@ class Store:
             # competing busy-timeout loops. This covers only the short lease
             # transactions, never account I/O, model calls or lease waits.
             self._writer = threading.Lock()
-            folder = Path(os.getenv("AYDIN_STATE_DIR", ".runtime"))
+            folder = Path(config.get("DIGICELL_STATE_DIR", ".runtime"))
             folder.mkdir(mode=0o700, parents=True, exist_ok=True)
             self.path = folder / "sessions.sqlite3"
             _init_sqlite(self.path)

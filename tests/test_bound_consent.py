@@ -3,10 +3,10 @@
 import unittest
 from unittest.mock import patch
 
-from ayla.constraints import consent, qualified_consent
-from ayla.dialogue import KB, respond
-from ayla.knowledge import normalize
-from ayla.payments import PACKS
+from digicell.constraints import consent, qualified_consent
+from digicell.dialogue import KB, respond
+from digicell.knowledge import normalize
+from digicell.payments import PACKS
 
 
 def quote(gb, mobile):
@@ -138,7 +138,7 @@ class BoundConsent(unittest.TestCase):
                 self.assertFalse(qualified_consent(normalize(text), text, quote(3, 600)))
 
     @patch.object(KB.ai, "enabled", False)
-    @patch("ayla.payments.transport.call", return_value=(409, {"error": "activation_rejected"}))
+    @patch("digicell.payments.transport.call", return_value=(409, {"error": "activation_rejected"}))
     def test_fresh_snapshot_and_distinct_turn_required(self, submit):
         account = {
             "account_id": "a",

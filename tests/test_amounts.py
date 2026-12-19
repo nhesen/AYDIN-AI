@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla.amounts import currency_values, resolve_amounts, wallet_refusal
-from ayla.dialogue import KB, respond
-from ayla.knowledge import normalize
+from digicell.amounts import currency_values, resolve_amounts, wallet_refusal
+from digicell.dialogue import KB, respond
+from digicell.knowledge import normalize
 
 
 class AmountTests(unittest.TestCase):
@@ -176,7 +176,7 @@ class AmountDialogueTests(unittest.TestCase):
         guard = patch.object(KB.ai, "enabled", False)
         guard.start()
         self.addCleanup(guard.stop)
-        debit = patch("ayla.dialogue.confirm")
+        debit = patch("digicell.dialogue.confirm")
         self.charge = debit.start()
         self.addCleanup(debit.stop)
 

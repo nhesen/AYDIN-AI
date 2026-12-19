@@ -3,9 +3,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla.account_help import account_help
-from ayla.dialogue import DOC, KB, respond
-from ayla.knowledge import normalize
+from digicell.account_help import account_help
+from digicell.dialogue import DOC, KB, respond
+from digicell.knowledge import normalize
 from tests.test_payments import account
 
 
@@ -18,7 +18,7 @@ class AccountHelpTests(unittest.TestCase):
         offline.start()
         self.addCleanup(offline.stop)
         for action in ("quote", "confirm"):
-            guard = patch("ayla.dialogue." + action, side_effect=AssertionError(action))
+            guard = patch("digicell.dialogue." + action, side_effect=AssertionError(action))
             guard.start()
             self.addCleanup(guard.stop)
 

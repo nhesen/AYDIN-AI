@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla.knowledge import Knowledge
+from digicell.knowledge import Knowledge
 
 COVERAGE = """
 GEN-01 Cari tarifi saxlayıb üstünə ayrıca net götürmək olur?
@@ -207,7 +207,7 @@ FIB-06 aztelekomda 250 meqabit internet televiziyayla bir yerde neceyedi, telefo
 class RetrievalRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.dict(os.environ, AYDIN_PROVIDER="openai", OPENAI_API_KEY=""):
+        with patch.dict(os.environ, DIGICELL_PROVIDER="openai", OPENAI_API_KEY=""):
             cls.kb = Knowledge()
 
     def check_questions(self, fixture):
@@ -227,13 +227,13 @@ class RetrievalRegressionTests(unittest.TestCase):
         return labels
 
     def test_questions_in_full_dialogue(self):
-        from ayla.dialogue import respond
+        from digicell.dialogue import respond
 
         fixtures = json.loads(
             (Path(__file__).resolve().parents[1] / "kit/accounts.json").read_text("utf-8")
         )
         account = dict(fixtures["split"], version=1, account_id="fixture")
-        with patch("ayla.dialogue.KB", self.kb):
+        with patch("digicell.dialogue.KB", self.kb):
             for fixture in (COVERAGE, PARAPHRASES):
                 for line in fixture.strip().splitlines():
                     key, q = line.split(" ", 1)

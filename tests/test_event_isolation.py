@@ -25,15 +25,15 @@ class EventFixture:
         stack = ExitStack()
         self.addCleanup(stack.close)
         folder = stack.enter_context(
-            tempfile.TemporaryDirectory(prefix="ayla-isolation-")
+            tempfile.TemporaryDirectory(prefix="digicell-isolation-")
         )
         stack.enter_context(
             patch.dict(
                 os.environ,
                 {
-                    "AYDIN_STATE_DIR": folder,
-                    "AYDIN_PRACTICE": "0",
-                    "AYDIN_PROVIDER": "openai",
+                    "DIGICELL_STATE_DIR": folder,
+                    "DIGICELL_PRACTICE": "0",
+                    "DIGICELL_PROVIDER": "openai",
                     "OPENAI_API_KEY": "",
                 },
                 clear=True,
@@ -42,7 +42,7 @@ class EventFixture:
         stack.enter_context(
             patch("socket.create_connection", side_effect=AssertionError)
         )
-        from ayla import dialogue, transport
+        from digicell import dialogue, transport
 
         # Other tests can already have imported the dialogue and transport.
         stack.enter_context(patch.object(transport, "PRACTICE", False))
@@ -56,7 +56,7 @@ class EventFixture:
         self.api = SimpleNamespace(
             **runpy.run_path(
                 str(Path(dialogue.__file__).with_name("api.py")),
-                run_name="ayla._test_event",
+                run_name="digicell._test_event",
             )
         )
 
@@ -230,7 +230,7 @@ class EventIsolation(EventFixture, unittest.TestCase):
         self.assertIn("HP-06", answer["source_ids"])
 
     def test_refusal_during_dialogue_prevents_dispatch(self):
-        from ayla import dialogue
+        from digicell import dialogue
 
         self.quote()
         cancel = self.hp.turn(self.sid, "Bəli, amma hələ aktivləşdirmə.")
@@ -284,7 +284,7 @@ class EventIsolation(EventFixture, unittest.TestCase):
         Server.env = self.paths
         self.addCleanup(Server.doClassCleanups)
         with patch.dict(os.environ, self.paths):
-            os.environ["REDIS_URL"] = start_redis(Server, os.environ["AYDIN_STATE_DIR"])
+            os.environ["REDIS_URL"] = start_redis(Server, os.environ["DIGICELL_STATE_DIR"])
             store = self.api.Store()
             self.addCleanup(store.redis.close)
             with patch.dict(self.api.process.__globals__, db=store):

@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from ayla.state import Store, key
+from digicell.state import Store, key
 
 
 class LeaseAuthorization(unittest.TestCase):
@@ -31,7 +31,7 @@ class LeaseAuthorization(unittest.TestCase):
         self.assertEqual(other.snapshot("chat", "lease")["version"], 2)
 
     def test_sqlite(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"AYDIN_STATE_DIR": tmp}, clear=True):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"DIGICELL_STATE_DIR": tmp}, clear=True):
             def expire(store):
                 with sqlite3.connect(store.path) as db:
                     db.execute("UPDATE leases SET expiry=0")

@@ -4,14 +4,14 @@ import http.client
 import threading
 import unittest
 from unittest.mock import patch
-from ayla import dialogue_ai, openai_api, vector_store
-from ayla.deadline import turn_budget
-from ayla.knowledge import Knowledge
+from digicell import dialogue_ai, openai_api, vector_store
+from digicell.deadline import turn_budget
+from digicell.knowledge import Knowledge
 
 
 class HybridDeadlineTests(unittest.TestCase):
     def setUp(self):
-        patch.dict(os.environ, AYDIN_PROVIDER='openai', AYDIN_VECTOR_MODE='hybrid',
+        patch.dict(os.environ, DIGICELL_PROVIDER='openai', DIGICELL_VECTOR_MODE='hybrid',
                    OPENAI_API_KEY='unit-test-only').start()
         patch.object(openai_api, '_POOL', None).start()
         self.addCleanup(patch.stopall)
@@ -61,7 +61,7 @@ class HybridDeadlineTests(unittest.TestCase):
             def connect(self):
                 now[0] += 1.0
                 self.sock = Socket()
-        with patch('ayla.deadline.monotonic', side_effect=lambda: now[0]), \
+        with patch('digicell.deadline.monotonic', side_effect=lambda: now[0]), \
              patch('http.client.HTTPSConnection', SlowConnect):
             with turn_budget(.05):
                 self.assertEqual(openai_api._send({}, 2, lambda value:value)[1], 'slow')

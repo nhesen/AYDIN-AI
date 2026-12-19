@@ -11,8 +11,8 @@ from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla import vector_store as vs
-from ayla.knowledge import Knowledge
+from digicell import vector_store as vs
+from digicell.knowledge import Knowledge
 
 
 @unittest.skipUnless(
@@ -26,7 +26,7 @@ class SessionRedisIsolation(unittest.TestCase):
         isolated.start()
         self.addCleanup(isolated.stop)
         os.environ.update(
-            AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE="hybrid"
+            DIGICELL_PROVIDER="openai", DIGICELL_VECTOR_MODE="hybrid"
         )
         http = patch.object(vs.http.client, "HTTPSConnection", side_effect=AssertionError("Unexpected HTTP"))
         http.start()
@@ -42,7 +42,7 @@ class SessionRedisIsolation(unittest.TestCase):
         class Server(unittest.TestCase):
             env = dict(os.environ)
 
-        folder = tempfile.TemporaryDirectory(prefix="ayla-rag-")
+        folder = tempfile.TemporaryDirectory(prefix="digicell-rag-")
         self.addCleanup(folder.cleanup)
         self.addCleanup(Server.doClassCleanups)
         self.stop_server = Server.doClassCleanups
@@ -54,7 +54,7 @@ class SessionRedisIsolation(unittest.TestCase):
 
     def test_default_index_is_independent_of_session_redis_even_after_restart(self):
         import redis
-        from ayla.state import Store
+        from digicell.state import Store
 
         self.start_private_redis()
         sessions = Store()
@@ -87,8 +87,8 @@ class SessionRedisIsolation(unittest.TestCase):
         for old in ("auto", "redis", "sqlite", "file"):
             with (
                 self.subTest(old=old),
-                patch.dict(os.environ, AYDIN_VECTOR_BACKEND=old,
-                           AYDIN_VECTOR_PATH="gone/knowledge.sqlite3",
+                patch.dict(os.environ, DIGICELL_VECTOR_BACKEND=old,
+                           DIGICELL_VECTOR_PATH="gone/knowledge.sqlite3",
                            REDIS_URL="invalid://session-only"),
                 patch.object(redis.Redis, "from_url", side_effect=AssertionError("Unexpected Redis")),
             ):

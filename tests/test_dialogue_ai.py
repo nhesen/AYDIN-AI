@@ -6,8 +6,8 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai, openai_api
-from ayla.knowledge import Knowledge
+from digicell import dialogue, dialogue_ai, openai_api
+from digicell.knowledge import Knowledge
 from tests.test_payments import account, pack
 
 
@@ -21,14 +21,14 @@ class DialoguePlannerTests(unittest.TestCase):
             patch.dict(
                 os.environ,
                 OPENAI_API_KEY="local-test-only",
-                AYDIN_PROVIDER="openai",
-                AYDIN_OPENAI_MODE="",
-                AYDIN_OPENAI_PROFILE="",
+                DIGICELL_PROVIDER="openai",
+                DIGICELL_OPENAI_MODE="",
+                DIGICELL_OPENAI_PROFILE="",
             )
         )
         self.kb = Knowledge()
         self.setup_patch(patch.object(dialogue, "KB", self.kb))
-        self.https = self.setup_patch(patch("ayla.openai_api.http.client.HTTPSConnection"))
+        self.https = self.setup_patch(patch("digicell.openai_api.http.client.HTTPSConnection"))
         self.conn = self.https.return_value
         self.response = self.conn.getresponse.return_value
         self.response.status = 200

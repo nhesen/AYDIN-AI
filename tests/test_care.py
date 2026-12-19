@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from ayla import care, dialogue, operations, tariffs, transport
-from ayla.knowledge import Knowledge
+from digicell import care, dialogue, operations, tariffs, transport
+from digicell.knowledge import Knowledge
 from tests.test_duplicate_admission import post
 from tests.test_payments import account, pack, turn
 
@@ -17,12 +17,12 @@ from tests.test_payments import account, pack, turn
 class CareTests(unittest.TestCase):
     def setUp(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ, AYDIN_STATE_DIR=tmp, AYDIN_PROVIDER="openai",
-                                    NEBZ_ADMIN_TOKEN="a" * 40, OPENAI_API_KEY="", AYDIN_VECTOR_MODE="off"))
+        self.enterContext(patch.dict(os.environ, DIGICELL_STATE_DIR=tmp, DIGICELL_PROVIDER="openai",
+                                    DIGICELL_ADMIN_TOKEN="a" * 40, OPENAI_API_KEY="", DIGICELL_VECTOR_MODE="off"))
         self.enterContext(patch.object(transport, "PRACTICE", True))
         self.enterContext(patch.object(dialogue, "KB", Knowledge()))
         self.api = SimpleNamespace(**runpy.run_path(
-            str(Path(dialogue.__file__).with_name("api.py")), run_name="ayla._care_test"))
+            str(Path(dialogue.__file__).with_name("api.py")), run_name="digicell._care_test"))
         self.db = self.api.db
         self.calls = self.enterContext(patch.object(transport, "call", return_value=(200, account(mobile_q=1500))))
         self.step = 0
@@ -196,13 +196,13 @@ class CareTests(unittest.TestCase):
     def test_container_login_and_private_data(self):
         from fastapi import FastAPI, HTTPException
         config = dict(os.environ)
-        config.pop("NEBZ_ADMIN_TOKEN", None)
+        config.pop("DIGICELL_ADMIN_TOKEN", None)
         with patch.dict(os.environ, config, clear=True):
             app = FastAPI()
             operations.install(app, self.db)
             self.assertNotIn("/admin", {r.path for r in app.routes})
             token = "x" * 64
-            os.environ["NEBZ_ADMIN_TOKEN"] = token
+            os.environ["DIGICELL_ADMIN_TOKEN"] = token
             operations.install(app, self.db)
             self.assertIn("/admin", {r.path for r in app.routes})
             with self.assertRaises(HTTPException):

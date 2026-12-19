@@ -8,8 +8,8 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import Mock, patch
 
-from ayla import deadline, transport
-from ayla.openai_api import _CallPool
+from digicell import deadline, transport
+from digicell.openai_api import _CallPool
 
 ORDER = {
     "quote_request_id": "example",

@@ -3,9 +3,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.knowledge import normalize
-from ayla.roaming import roaming_help
+from digicell import dialogue
+from digicell.knowledge import normalize
+from digicell.roaming import roaming_help
 from tests.test_payments import account
 
 

@@ -17,7 +17,7 @@ class OfflineAuditTools(unittest.TestCase):
 import json, os, tempfile
 from pathlib import Path
 from unittest.mock import patch
-from ayla.openai_api import _CallPool
+from digicell.openai_api import _CallPool
 from tools.check_acceptance import audit
 seen=[]
 def fake(self, operation):
@@ -68,7 +68,7 @@ console.log('unpaid preflight passed');
 
     def test_practice_health_discloses_only_paid_request_capability(self):
         from tests.test_payment_security_audit import PaymentSecurityAudit
-        from ayla import transport
+        from digicell import transport
         h = PaymentSecurityAudit()
         h.setUp()
         self.addCleanup(h.doCleanups)

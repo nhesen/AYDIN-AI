@@ -9,8 +9,8 @@ from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from ayla import payments, transport
-from ayla.deadline import turn_budget
+from digicell import payments, transport
+from digicell.deadline import turn_budget
 from kit.service import Store as Organizer
 from tests.test_payments import account, turn
 
@@ -136,16 +136,16 @@ class DispatchBoundaryTests(unittest.TestCase):
 
 class UnsentOrderTests(unittest.TestCase):
     def test_fresh_quote_and_confirmation_after_known_skipped_order(self):
-        from ayla import dialogue
+        from digicell import dialogue
 
         with (
             tempfile.TemporaryDirectory() as folder,
             patch.dict(
                 os.environ,
                 {
-                    "AYDIN_STATE_DIR": folder,
-                    "AYDIN_PRACTICE": "0",
-                    "AYDIN_PROVIDER": "openai",
+                    "DIGICELL_STATE_DIR": folder,
+                    "DIGICELL_PRACTICE": "0",
+                    "DIGICELL_PROVIDER": "openai",
                     "OPENAI_API_KEY": "",
                 },
                 clear=True,
@@ -156,7 +156,7 @@ class UnsentOrderTests(unittest.TestCase):
         ):
             api = runpy.run_path(
                 str(Path(dialogue.__file__).with_name("api.py")),
-                run_name="ayla._unsent",
+                run_name="digicell._unsent",
             )
             hp = Organizer(Path(folder) / "hp.sqlite3")
             for reason in ("busy", "cutoff"):

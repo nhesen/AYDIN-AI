@@ -168,15 +168,15 @@ html[data-theme="light"] {
  --tone-aea0bb:#625474;
  --tone-a18eaf:#625474;
 }
-.theme-toggle,.nabz-app .theme-toggle{display:grid;place-items:center;flex-shrink:0;width:37px;height:37px;border-radius:50%;background:#ffffff0a;border:1px solid #ffffff30;color:#e7d2ff;padding:0}
+.theme-toggle,.digicell-app .theme-toggle{display:grid;place-items:center;flex-shrink:0;width:37px;height:37px;border-radius:50%;background:#ffffff0a;border:1px solid #ffffff30;color:#e7d2ff;padding:0}
 .theme-toggle svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .theme-toggle:active svg{transform:rotate(22deg)}
-.nabz-app .theme-toggle{width:34px;height:34px}
+.digicell-app .theme-toggle{width:34px;height:34px}
 html[data-theme="light"] body,.system{color:inherit}
 html[data-theme="light"]{color:#221535;background:#ede6ff}
 [data-theme="light"] .space{background:radial-gradient(ellipse at 32% 40%,#d9c5fe,transparent 60%),linear-gradient(135deg,#eee9ff,#fffaff,#d8dcff)}
 [data-theme="light"] .space:before,[data-theme="light"] .space:after{border-color:#fff9;box-shadow:0 -18px 0 -17px #fff6,0 -36px 0 -35px #fff5}
-[data-theme="light"] .display,[data-theme="light"] .nabz-app-header{background:#faf7ff}
+[data-theme="light"] .display,[data-theme="light"] .digicell-app-header{background:#faf7ff}
 [data-theme="light"] .system svg{fill:#241533}
 [data-theme="light"] .system svg path[stroke="#100a1d"]{stroke:white}
 [data-theme="light"] .sky{background:radial-gradient(ellipse at 48% 48%,#dbc4ff,#f0eaff 57%,#faf7ff 88%)}
@@ -193,18 +193,18 @@ html[data-theme="light"]{color:#221535;background:#ede6ff}
 [data-theme="light"] .dock button{color:#655574}
 [data-theme="light"] .dock button[aria-current]{color:#7128bb}
 [data-theme="light"] :is(.theme-toggle,#motion-control){background:#ffffffae;color:#522388;border-color:#6232a130}
-[data-theme="light"] .nabz-screen{background:radial-gradient(ellipse at 50% 5%,#ebdfff,transparent 65%)}
-[data-theme="light"] .nabz-dialog :is(.nabz-primary,.nabz-send){background:#7136c8;color:#fff!important}
-[data-theme="light"] .nabz-dialog .nabz-primary:hover{background:#6324b4}
-[data-theme="light"] .nabz-secondary{background:white;border-color:#dccfee}
-[data-theme="light"] .nabz-pack-card{box-shadow:0 4px 16px #6c4c9510}
-[data-theme="light"] .nabz-input-panel textarea{border-color:#d8cce8}
-[data-theme="light"] .nabz-app .nabz-icon-button{color:#533778}
-[data-theme="light"] .nabz-dialog .nabz-welcome-mascot{filter:drop-shadow(0 10px 13px #a675de44)}
+[data-theme="light"] .digicell-screen{background:radial-gradient(ellipse at 50% 5%,#ebdfff,transparent 65%)}
+[data-theme="light"] .digicell-dialog :is(.digicell-primary,.digicell-send){background:#7136c8;color:#fff!important}
+[data-theme="light"] .digicell-dialog .digicell-primary:hover{background:#6324b4}
+[data-theme="light"] .digicell-secondary{background:white;border-color:#dccfee}
+[data-theme="light"] .digicell-pack-card{box-shadow:0 4px 16px #6c4c9510}
+[data-theme="light"] .digicell-input-panel textarea{border-color:#d8cce8}
+[data-theme="light"] .digicell-app .digicell-icon-button{color:#533778}
+[data-theme="light"] .digicell-dialog .digicell-welcome-mascot{filter:drop-shadow(0 10px 13px #a675de44)}
 [data-theme="light"] #hello{background:#45246d;color:white}
 @media(max-width:600px){[data-theme="light"] .device{background:#faf7ff}}
-@media(max-width:390px){.nabz-app .nabz-app-header{padding:0 11px}.nabz-header-tools{gap:5px}.nabz-header-title{gap:5px}}
+@media(max-width:390px){.digicell-app .digicell-app-header{padding:0 11px}.digicell-header-tools{gap:5px}.digicell-header-title{gap:5px}}
 .float.dark{color:#fff}
-.nabz-dialog .nabz-header-title>span:last-child{max-width:125px;white-space:normal;line-height:1.15}
-.nabz-dialog .nabz-header-title{min-width:0;margin-right:5px}
-@media(max-width:350px){.nabz-dialog .nabz-mobile-brand{display:none}}
+.digicell-dialog .digicell-header-title>span:last-child{max-width:125px;white-space:normal;line-height:1.15}
+.digicell-dialog .digicell-header-title{min-width:0;margin-right:5px}
+@media(max-width:350px){.digicell-dialog .digicell-mobile-brand{display:none}}

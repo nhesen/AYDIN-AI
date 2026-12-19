@@ -180,7 +180,7 @@ class VectorStore:
         matrix = _verified(corpus, _read_release(DEFAULT), pin)
         store = cls(corpus, _verified_matrix=matrix)
         logging.getLogger("uvicorn.error").info(
-            "Ayla FAISS ready source=file vectors=%d dim=%d release=%s",
+            "DigiCell FAISS ready source=file vectors=%d dim=%d release=%s",
             len(store.ids), DIM, pin[:12],
         )
         return store
@@ -263,7 +263,7 @@ def main():
     parser.add_argument("action", choices=["build", "verify"])
     parser.add_argument("--path", type=Path, help="Override the file for an offline candidate")
     args = parser.parse_args()
-    os.environ["AYDIN_VECTOR_MODE"] = "off"
+    os.environ["DIGICELL_VECTOR_MODE"] = "off"
     kb = Knowledge()
     path = args.path or DEFAULT
     if args.action == "build":

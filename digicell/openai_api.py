@@ -5,6 +5,8 @@ from __future__ import annotations
 import http.client
 import json
 import os
+
+from . import config
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -36,9 +38,9 @@ CHAT_LIMIT = 2.4
 
 
 def configured_capacity() -> int:
-    raw = os.getenv("AYDIN_OPENAI_MAX_INFLIGHT", "").strip() or "8"
+    raw = config.get("DIGICELL_OPENAI_MAX_INFLIGHT", "").strip() or "8"
     if not raw.isascii() or not raw.isdecimal() or len(raw) > 2 or not 1 <= int(raw) <= 32:
-        raise ValueError("AYDIN_OPENAI_MAX_INFLIGHT üçün 1–32 arası tam ədəd seçin.")
+        raise ValueError("DIGICELL_OPENAI_MAX_INFLIGHT üçün 1–32 arası tam ədəd seçin.")
     return int(raw)
 
 
@@ -47,7 +49,7 @@ class _CallPool:
 
     def __init__(self, size):
         self._slots = threading.BoundedSemaphore(size)
-        self._executor = ThreadPoolExecutor(max_workers=size, thread_name_prefix="ayla-openai")
+        self._executor = ThreadPoolExecutor(max_workers=size, thread_name_prefix="digicell-openai")
 
     def run(self, operation):
         # Reject overload before submit. ThreadPoolExecutor alone has an unbounded queue.
@@ -95,20 +97,20 @@ def _shared_pool():
 
 
 def configured_tier():
-    tier = os.getenv("AYDIN_OPENAI_MODE", "").strip().lower() or DEFAULT_TIER
+    tier = config.get("DIGICELL_OPENAI_MODE", "").strip().lower() or DEFAULT_TIER
     if tier not in PROFILES:
-        raise ValueError("AYDIN_OPENAI_MODE üçün fast və ya ultrafast seçin.")
+        raise ValueError("DIGICELL_OPENAI_MODE üçün fast və ya ultrafast seçin.")
     return tier
 
 
 def configured_profile():
     # Explicit benchmark selection is scoped to the child process. No implicit switching.
-    selected = os.getenv("AYDIN_OPENAI_PROFILE", "").strip().lower()
+    selected = config.get("DIGICELL_OPENAI_PROFILE", "").strip().lower()
     if selected:
         for model, tier, effort in MEASURED_PROFILES:
             if selected == f"{model}:{effort}":
                 return model, tier, effort
-        raise ValueError("AYDIN_OPENAI_PROFILE üçün dəstəklənən model və səviyyə seçin.")
+        raise ValueError("DIGICELL_OPENAI_PROFILE üçün dəstəklənən model və səviyyə seçin.")
     tier = configured_tier()
     return PROFILES[tier], tier, DEFAULT_EFFORTS[tier]
 
@@ -126,7 +128,7 @@ _INSTRUCTIONS = (
 )
 # Scoped to one /chat or demo turn. No shared last-user data and at most one
 # paid attempt even if the dialogue examines the same ambiguous question twice.
-_attempt = ContextVar("aydin_openai_attempt", default=None)
+_attempt = ContextVar("digicell_openai_attempt", default=None)
 
 
 @contextmanager

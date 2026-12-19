@@ -113,7 +113,7 @@ def notification(db, account, state, mark):
         return None
     if mark:
         state["tariff_seen"] = marker
-    return "NƏBZ operatorunun elanı · " + describe(code, latest, day) + " Elan rəsmi bilik bazasında təsdiqlənməyib."
+    return "DigiCell operatorunun elanı · " + describe(code, latest, day) + " Elan rəsmi bilik bazasında təsdiqlənməyib."
 
 
 def answer(s, a, db, decision):
@@ -154,7 +154,7 @@ def answer(s, a, db, decision):
     if not events:
         msg += " Əvvəlki qiymət və dəyişiklik tarixi barədə təsdiqlənmiş məlumat yoxdur."
     else:
-        msg += "\nNƏBZ operatorunun elanları (rəsmi bilik bazasında təsdiqlənməyib) · " + "\n".join(describe(code, row, day) for row in reversed(events[-3:]))
+        msg += "\nDigiCell operatorunun elanları (rəsmi bilik bazasında təsdiqlənməyib) · " + "\n".join(describe(code, row, day) for row in reversed(events[-3:]))
         price = live["price"]
         cheaper = [(_BASE[c][0], c) for c in _BASE
                    if PERIOD.get(c, 28) == period and _BASE[c][0] < price]

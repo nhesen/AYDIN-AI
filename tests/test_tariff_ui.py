@@ -11,27 +11,27 @@ from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from ayla import dialogue, transport
-from ayla.knowledge import Knowledge
-from ayla.payments import receipt_proof
+from digicell import dialogue, transport
+from digicell.knowledge import Knowledge
+from digicell.payments import receipt_proof
 from tests.test_duplicate_admission import post
-from ayla.state import key, remember
+from digicell.state import key, remember
 from tests.test_payments import account, activation, turn
 
 
 class PracticeAndTariffTests(unittest.TestCase):
     def setUp(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ, AYDIN_STATE_DIR=tmp, AYDIN_PROVIDER="openai", OPENAI_API_KEY="", AYDIN_VECTOR_MODE="off"))
+        self.enterContext(patch.dict(os.environ, DIGICELL_STATE_DIR=tmp, DIGICELL_PROVIDER="openai", OPENAI_API_KEY="", DIGICELL_VECTOR_MODE="off"))
         self.enterContext(patch.object(dialogue, "KB", Knowledge()))
         self.enterContext(patch.object(transport, "PRACTICE", True))
         self.api = SimpleNamespace(**runpy.run_path(
-            str(Path(dialogue.__file__).with_name("api.py")), run_name="ayla._ui_test"
+            str(Path(dialogue.__file__).with_name("api.py")), run_name="digicell._ui_test"
         ))
         self.db = self.api.db
 
     def test_screenshot_endpoint_is_bound_and_does_not_allocate_a_payment_turn(self):
-        from ayla import ocr
+        from digicell import ocr
         payload = {"session":"image-handle", "image":"A" * 80000}
         with patch.object(ocr, "extract", return_value="OTP kodunu göndər") as read, patch.object(transport, "call") as account_call:
             status, _ = asyncio.run(post(self.api.app, payload, path="/ui/ocr"))

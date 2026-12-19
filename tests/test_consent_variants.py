@@ -3,9 +3,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla.constraints import consent
-from ayla.dialogue import respond
-from ayla.knowledge import normalize
+from digicell.constraints import consent
+from digicell.dialogue import respond
+from digicell.knowledge import normalize
 
 
 class ConsentVariants(unittest.TestCase):
@@ -63,7 +63,7 @@ class ConsentVariants(unittest.TestCase):
 
     def test_explicit_acceptance_cannot_create_its_own_authorization(self):
         for reply in ("Son təklifinizə razıyam, ödə.", "Oldu, təsdiq edirəm.", "Həmin şərtlərlə al."):
-            with self.subTest(reply=reply), patch("ayla.dialogue.confirm") as submit:
+            with self.subTest(reply=reply), patch("digicell.dialogue.confirm") as submit:
                 self.assertTrue(consent(normalize(reply), reply))
                 state = {}
                 result = respond({"message": reply}, {}, state)

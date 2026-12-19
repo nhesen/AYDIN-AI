@@ -3,9 +3,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.constraints import consent, qualified_consent
-from ayla.knowledge import normalize
+from digicell import dialogue
+from digicell.constraints import consent, qualified_consent
+from digicell.knowledge import normalize
 from tests.test_payment_language import offer
 from tests.test_payments import account, turn
 
@@ -43,7 +43,7 @@ class ExplicitTerms(unittest.TestCase):
                 self.assertFalse(consent(normalize(raw), raw))
                 self.assertFalse(qualified_consent(normalize(raw), raw, offer(3, 600)))
 
-    @patch("ayla.dialogue.confirm", return_value={"kind": "success", "source_ids": []})
+    @patch("digicell.dialogue.confirm", return_value={"kind": "success", "source_ids": []})
     def test_purchase_assent_consumes_one_live_offer(self, charge):
         state = {}
         subscriber = account()

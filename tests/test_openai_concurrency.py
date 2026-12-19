@@ -8,9 +8,9 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai
-from ayla import openai_api as api
-from ayla.knowledge import Knowledge
+from digicell import dialogue, dialogue_ai
+from digicell import openai_api as api
+from digicell.knowledge import Knowledge
 from tests.test_payments import account
 
 
@@ -20,7 +20,7 @@ class OpenAIConcurrencyTests(unittest.TestCase):
         return change.start()
 
     def setUp(self):
-        self.enable(patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_OPENAI_MAX_INFLIGHT=""))
+        self.enable(patch.dict(os.environ, DIGICELL_PROVIDER="openai", DIGICELL_OPENAI_MAX_INFLIGHT=""))
         self.enable(patch.object(api, "_POOL", None))
         self.enable(patch("http.client.HTTPSConnection", side_effect=AssertionError("unexpected HTTP")))
         self.send = self.enable(patch.object(api, "_send"))
@@ -38,10 +38,10 @@ class OpenAIConcurrencyTests(unittest.TestCase):
     def test_config_bounds(self):
         self.assertEqual(api.configured_capacity(), 8)
         for raw in ("1", "12", "32"):
-            with patch.dict(os.environ, AYDIN_OPENAI_MAX_INFLIGHT=raw):
+            with patch.dict(os.environ, DIGICELL_OPENAI_MAX_INFLIGHT=raw):
                 self.assertEqual(api.configured_capacity(), int(raw))
         for raw in ("0", "-1", "33", "many", "2.5"):
-            with patch.dict(os.environ, AYDIN_OPENAI_MAX_INFLIGHT=raw):
+            with patch.dict(os.environ, DIGICELL_OPENAI_MAX_INFLIGHT=raw):
                 with self.assertRaises(ValueError):
                     api.configured_capacity()
 

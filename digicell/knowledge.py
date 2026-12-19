@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import math
 import os
+
+from . import config
 import re
 import unicodedata
 from collections import Counter, defaultdict
@@ -568,9 +570,9 @@ class Knowledge:
     def __init__(self, kit=None):
         folder = Path(kit or os.getenv("HP_KIT") or Path(__file__).resolve().parents[1] / "kit")
         self.docs = {}
-        provider = os.getenv("AYDIN_PROVIDER", "").strip().lower()
+        provider = config.get("DIGICELL_PROVIDER", "").strip().lower()
         if provider and provider != "openai":
-            raise ValueError("Yalnız OpenAI dəstəklənir. AYDIN_PROVIDER=openai seçin.")
+            raise ValueError("Yalnız OpenAI dəstəklənir. DIGICELL_PROVIDER=openai seçin.")
         self.ai = OpenAISelector()
         self._postings = defaultdict(dict)
         self._vocabulary = {}
@@ -626,9 +628,9 @@ class Knowledge:
                             self._vocabulary[key] = w
         self._avg = sum(self._length.values()) / len(self.docs)
         self.vectors = None
-        mode = os.environ.get("AYDIN_VECTOR_MODE", "off").strip().lower()
+        mode = config.get("DIGICELL_VECTOR_MODE", "off").strip().lower()
         if mode not in ("hybrid", "off"):
-            raise ValueError("AYDIN_VECTOR_MODE must be hybrid or off")
+            raise ValueError("DIGICELL_VECTOR_MODE must be hybrid or off")
         if mode == "hybrid":
             from .vector_store import VectorStore
 

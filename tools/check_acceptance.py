@@ -1,4 +1,4 @@
-"""Ayla üçün müstəqil qəbul sınaqları. Layihənin əsas qovluğunda başladın.
+"""DigiCell üçün müstəqil qəbul sınaqları. Layihənin əsas qovluğunda başladın.
 
     python tools/check_acceptance.py
     python tools/check_acceptance.py --json
@@ -47,22 +47,22 @@ def audit(root, temp, *, live=False):
     sys.dont_write_bytecode = True
     for key in (
         "REDIS_URL",
-        "AYDIN_OPENAI_PROFILE",
-        "AYDIN_OPENAI_MODE",
+        "DIGICELL_OPENAI_PROFILE",
+        "DIGICELL_OPENAI_MODE",
         "HP_KIT",
-        "AYDIN_OPENAI_MAX_INFLIGHT",
+        "DIGICELL_OPENAI_MAX_INFLIGHT",
     ):
         os.environ.pop(key, None)
     if not live:
         os.environ.pop("OPENAI_API_KEY", None)
     os.environ.update(
-        AYDIN_STATE_DIR=str(temp),
-        AYDIN_PRACTICE="0",
-        AYDIN_PROVIDER="openai",
-        AYDIN_VECTOR_MODE="hybrid" if live else "off",
+        DIGICELL_STATE_DIR=str(temp),
+        DIGICELL_PRACTICE="0",
+        DIGICELL_PROVIDER="openai",
+        DIGICELL_VECTOR_MODE="hybrid" if live else "off",
         HP_URL="http://127.0.0.1:1",
     )
-    from ayla import api, dialogue, transport
+    from digicell import api, dialogue, transport
     from kit.service import Store
 
     hp = Store(temp / "fixture.sqlite3")
@@ -268,7 +268,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     root = Path.cwd()
-    if not (root / "ayla/api.py").is_file() or not (root / "kit/service.py").is_file():
+    if not (root / "digicell/api.py").is_file() or not (root / "kit/service.py").is_file():
         parser.error("Layihənin əsas qovluğunda başladın.")
     with tempfile.TemporaryDirectory() as tmp:
         data = audit(root, Path(tmp), live=args.live)

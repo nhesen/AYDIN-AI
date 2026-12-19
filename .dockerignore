@@ -1,11 +1,11 @@
 **
 !Dockerfile
 !requirements.txt
-!ayla/
-!ayla/*.py
-!ayla/staff/
-!ayla/staff/index.html
-!ayla/staff/app.js
+!digicell/
+!digicell/*.py
+!digicell/staff/
+!digicell/staff/index.html
+!digicell/staff/app.js
 !kit/
 !kit/kb/
 !kit/kb/jsonl/

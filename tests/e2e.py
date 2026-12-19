@@ -80,7 +80,7 @@ class Integration(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        tmp = tempfile.TemporaryDirectory(prefix="aydin-test-")
+        tmp = tempfile.TemporaryDirectory(prefix="digicell-test-")
         cls.addClassCleanup(tmp.cleanup)
         port = free_port()
         cls.hp = f"http://{HOST}:{port}"
@@ -92,16 +92,16 @@ class Integration(unittest.TestCase):
             no_proxy=HOST,
             HP_KIT=str(ROOT / "kit"),
             HP_URL=cls.hp,
-            AYDIN_PROVIDER="openai",
+            DIGICELL_PROVIDER="openai",
             OPENAI_API_KEY="",
-            AYDIN_PRACTICE="1",
-            AYDIN_STATE_DIR=tmp.name,
+            DIGICELL_PRACTICE="1",
+            DIGICELL_STATE_DIR=tmp.name,
             PYTHONDONTWRITEBYTECODE="1",
         )
         cls.env.pop("OPENAI_API_KEY", None)
         cls.env.pop("REDIS_URL", None)
-        if cls.env.get("AYDIN_TEST_REDIS_URL"):
-            cls.env["REDIS_URL"] = cls.env["AYDIN_TEST_REDIS_URL"]
+        if cls.env.get("DIGICELL_TEST_REDIS_URL"):
+            cls.env["REDIS_URL"] = cls.env["DIGICELL_TEST_REDIS_URL"]
         cls.launch(
             ["kit/service.py", "--db", str(Path(tmp.name) / "sandbox.db"), "--port", str(port)],
             cls.hp + "/account",
@@ -110,7 +110,7 @@ class Integration(unittest.TestCase):
         port = free_port()
         cls.app = f"http://{HOST}:{port}"
         cls.launch(
-            ["-m", "uvicorn", "ayla.api:app", "--host", HOST, "--port", str(port), "--no-access-log"],
+            ["-m", "uvicorn", "digicell.api:app", "--host", HOST, "--port", str(port), "--no-access-log"],
             cls.app + "/health",
         )
 
@@ -326,9 +326,9 @@ class Integration(unittest.TestCase):
         self.ask(sid, YES)
         self.assertEqual(self.report(sid, 1, 0, 200), ["activated"])
 
-    def test_nebz_greeting(self):
-        sid, result = self.ask("standard", "Salam, NƏBZ!")
-        self.assertIn("NƏBZ", result["reply"])
+    def test_digicell_greeting(self):
+        sid, result = self.ask("standard", "Salam, DigiCell!")
+        self.assertIn("DigiCell", result["reply"])
         self.assertEqual(self.report(sid, 0, 1500, 0), [])
 
     def test_static_files_and_config(self):
@@ -355,7 +355,7 @@ class Integration(unittest.TestCase):
                 content = reply.read()
                 self.assertGreater(len(content), 100)
                 if not path:
-                    self.assertIn("NƏBZ App".encode(), content)
+                    self.assertIn("DigiCell App".encode(), content)
         cfg = fetch(self.app + "/ui/config")
         self.assertEqual(len(cfg["fixtures"]), 12)
         self.assertEqual(len(cfg["packs"]), 3)

@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-if not defined AYDIN_PROVIDER set "AYDIN_PROVIDER=openai"
-if not defined AYDIN_OPENAI_MODE set "AYDIN_OPENAI_MODE=fast"
+if not defined DIGICELL_PROVIDER set "DIGICELL_PROVIDER=openai"
+if not defined DIGICELL_OPENAI_MODE set "DIGICELL_OPENAI_MODE=fast"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 pushd "%~dp0" || exit /b 1

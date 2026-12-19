@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from ayla.dialogue import KB, respond
+from digicell.dialogue import KB, respond
 from tests.test_payments import account
 
 
@@ -12,7 +12,7 @@ class ServiceHelpTests(unittest.TestCase):
         self.state = {}
         self.account = account()
         self.n = 0
-        for target in ("ayla.dialogue.confirm", "ayla.dialogue.quote"):
+        for target in ("digicell.dialogue.confirm", "digicell.dialogue.quote"):
             guard = patch(target, side_effect=AssertionError("A service FAQ cannot place an order"))
             guard.start()
             self.addCleanup(guard.stop)

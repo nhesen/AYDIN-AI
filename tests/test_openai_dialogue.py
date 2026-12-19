@@ -5,8 +5,8 @@ import os
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.knowledge import Knowledge
+from digicell import dialogue
+from digicell.knowledge import Knowledge
 from tests.test_payments import account
 
 FAQ = "DigiMax tarifini yeniləmək istəyirəm"
@@ -19,17 +19,17 @@ class OpenAIDialogueTests(unittest.TestCase):
         self.enable(
             patch.dict(
                 os.environ,
-                AYDIN_PROVIDER="openai",
-                AYDIN_OPENAI_PROFILE="",
+                DIGICELL_PROVIDER="openai",
+                DIGICELL_OPENAI_PROFILE="",
                 OPENAI_API_KEY="unit-test-only",
             )
         )
-        self.https = self.enable(patch("ayla.openai_api.http.client.HTTPSConnection"))
+        self.https = self.enable(patch("digicell.openai_api.http.client.HTTPSConnection"))
         self.client = self.https.return_value
         self.response = self.client.getresponse.return_value
         self.response.status = 200
         self.model_text(json.dumps({"choice": 2}))
-        self.confirm = self.enable(patch("ayla.dialogue.confirm"))
+        self.confirm = self.enable(patch("digicell.dialogue.confirm"))
         self.confirm.return_value = {"kind": "success", "reply": "Tamamlandı.", "source_ids": []}
         self.kb = Knowledge()
         self.enable(patch.object(dialogue, "KB", self.kb))
@@ -167,8 +167,8 @@ class OpenAIDialogueTests(unittest.TestCase):
 
 
     def test_default_uses_fast_with_key(self):
-        del os.environ["AYDIN_PROVIDER"]
-        os.environ.pop("AYDIN_OPENAI_MODE", None)
+        del os.environ["DIGICELL_PROVIDER"]
+        os.environ.pop("DIGICELL_OPENAI_MODE", None)
         kb = Knowledge()
         self.assertEqual(
             (kb.ai.provider, kb.ai.model, kb.ai.tier, kb.ai.effort),
@@ -177,14 +177,14 @@ class OpenAIDialogueTests(unittest.TestCase):
         self.https.assert_not_called()
 
     def test_default_without_key_still_selects_openai(self):
-        os.environ.pop("AYDIN_PROVIDER", None)
+        os.environ.pop("DIGICELL_PROVIDER", None)
         os.environ.pop("OPENAI_API_KEY", None)
         kb = Knowledge()
         self.assertEqual(kb.ai.provider, "openai")
         self.https.assert_not_called()
 
     def test_unsupported_provider_is_rejected(self):
-        os.environ["AYDIN_PROVIDER"] = "unsupported"
+        os.environ["DIGICELL_PROVIDER"] = "unsupported"
         with self.assertRaisesRegex(ValueError, "OpenAI"):
             Knowledge()
         self.https.assert_not_called()

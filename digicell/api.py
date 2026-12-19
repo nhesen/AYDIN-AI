@@ -34,8 +34,8 @@ from .payments import (
 from .reconciliation import recover, track_pending_receipt
 from .state import Store, key, remember
 
-STATIC = Path(__file__).resolve().parents[1] / "NEBZ_App"
-app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
+STATIC = Path(__file__).resolve().parents[1] / "DigiCell_App"
+app = FastAPI(title="DigiCell", docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
 operations.install(app, db)
 FIXTURES = {

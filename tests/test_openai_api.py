@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from ayla.openai_api import (
+from digicell.openai_api import (
     CHAT_LIMIT,
     MODEL,
     OpenAISelector,
@@ -36,14 +36,14 @@ class OpenAIClientTests(unittest.TestCase):
         self.options = {"A": "Rominq", "B": "Balans"}
         env = patch.dict(
             os.environ,
-            AYDIN_OPENAI_MODE="",
-            AYDIN_OPENAI_PROFILE="",
+            DIGICELL_OPENAI_MODE="",
+            DIGICELL_OPENAI_PROFILE="",
             OPENAI_API_KEY="fake-local-value",
             OPENAI_BASE_URL="http://invalid.example",
         )
         env.start()
         self.addCleanup(env.stop)
-        transport = patch("ayla.openai_api.http.client.HTTPSConnection")
+        transport = patch("digicell.openai_api.http.client.HTTPSConnection")
         self.https = transport.start()
         self.addCleanup(transport.stop)
         self.conn = self.https.return_value
@@ -52,7 +52,7 @@ class OpenAIClientTests(unittest.TestCase):
         self.reply.read.return_value = json.dumps(response(2)).encode()
 
     def test_fast_defaults_to_luna(self):
-        with patch.dict(os.environ, AYDIN_OPENAI_MODE="fast"):
+        with patch.dict(os.environ, DIGICELL_OPENAI_MODE="fast"):
             selector = OpenAISelector()
             self.assertEqual(selector.choose("balans", self.options), "B")
             data = json.loads(self.conn.request.call_args.args[2])
@@ -156,7 +156,7 @@ class OpenAIClientTests(unittest.TestCase):
 
     def test_ultrafast_uses_compatible_astra_and_reports_actual_tier(self):
         self.reply.read.return_value = json.dumps(dict(response(2), service_tier="default")).encode()
-        with patch.dict(os.environ, AYDIN_OPENAI_MODE="ultrafast"):
+        with patch.dict(os.environ, DIGICELL_OPENAI_MODE="ultrafast"):
             ai = OpenAISelector()
             with observe_selection() as trace:
                 self.assertEqual(ai.choose("balans", self.options), "B")
@@ -174,7 +174,7 @@ class OpenAIClientTests(unittest.TestCase):
             self.assertIn("medium", note)
 
     def test_unknown_mode_does_not_charge(self):
-        with patch.dict(os.environ, AYDIN_OPENAI_MODE="unexpected"):
+        with patch.dict(os.environ, DIGICELL_OPENAI_MODE="unexpected"):
             with self.assertRaises(ValueError):
                 OpenAISelector()
         self.https.assert_not_called()
@@ -189,7 +189,7 @@ class OpenAIClientTests(unittest.TestCase):
         self.conn.request.assert_called_once()
         self.assertEqual(ai.choose("balans", dict(self.options, B="Other")), "B")
         self.assertEqual(ai.choose("balans", dict(reversed(list(self.options.items())))), "A")
-        with patch("ayla.openai_api.time.monotonic", return_value=time.monotonic() + 301):
+        with patch("digicell.openai_api.time.monotonic", return_value=time.monotonic() + 301):
             self.assertEqual(ai.choose("balans", self.options), "B")
         self.assertEqual(self.conn.request.call_count, 4)
 
@@ -207,7 +207,7 @@ class OpenAIClientTests(unittest.TestCase):
         ai = OpenAISelector()
         start = time.perf_counter()
         try:
-            with patch("ayla.openai_api.CHAT_LIMIT", 0.055), observe_selection() as trace:
+            with patch("digicell.openai_api.CHAT_LIMIT", 0.055), observe_selection() as trace:
                 self.assertIsNone(ai.choose("balans", self.options))
                 self.assertEqual(trace["status"], "slow")
                 self.assertLess(time.perf_counter() - start, 0.65)

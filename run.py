@@ -1,4 +1,4 @@
-"""One-command loopback launcher. Evaluation containers use python -m ayla.event."""
+"""One-command loopback launcher. Evaluation containers use python -m digicell.event."""
 
 from __future__ import annotations
 
@@ -18,6 +18,8 @@ import webbrowser
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from digicell import config
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -116,9 +118,9 @@ def temporary_environment(**values):
 
 def check_openai() -> int:
     key = openai_key()
-    with temporary_environment(AYDIN_PROVIDER="openai", OPENAI_API_KEY=key):
+    with temporary_environment(DIGICELL_PROVIDER="openai", OPENAI_API_KEY=key):
         try:
-            from ayla.openai_api import smoke_test
+            from digicell.openai_api import smoke_test
 
             ok, message = smoke_test()
             print(message.replace(key, "[gizli]"), flush=True)
@@ -131,33 +133,34 @@ def check_openai() -> int:
 def start(args):
     event = getattr(args, "event", False)
     if event:
-        from ayla.event import account_base
+        from digicell.event import account_base
 
         event_url = account_base(os.environ.get("HP_URL"))
-    provider = os.environ.get("AYDIN_PROVIDER", "").strip().lower()
+    provider = config.get("DIGICELL_PROVIDER", "").strip().lower()
     if getattr(args, "openai", False):
         provider = "openai"
     elif provider and provider != "openai":
-        raise RuntimeError("Yalnız OpenAI dəstəklənir. AYDIN_PROVIDER=openai seçin.")
+        raise RuntimeError("Yalnız OpenAI dəstəklənir. DIGICELL_PROVIDER=openai seçin.")
     provider = "openai"
     # Do not create a sandbox or start a process if the API cannot bind.
     check_port(args.port)
     key = openai_key()
     # Keep the kit and any new browser process outside the credential scope.
-    admin = os.getenv("NEBZ_ADMIN_TOKEN")
-    with temporary_environment(OPENAI_API_KEY=None, NEBZ_ADMIN_TOKEN=None), ExitStack() as stack:
-        env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1", AYDIN_PROVIDER=provider)
+    admin = config.get("DIGICELL_ADMIN_TOKEN")
+    with temporary_environment(OPENAI_API_KEY=None, DIGICELL_ADMIN_TOKEN=None,
+                               **{config.LEGACY_ADMIN_TOKEN: None}), ExitStack() as stack:
+        env = dict(config.environment(os.environ), PYTHONUTF8="1", PYTHONUNBUFFERED="1", DIGICELL_PROVIDER=provider)
         services = []
         if event:
-            env.update(HP_URL=event_url, AYDIN_PRACTICE="0")
+            env.update(HP_URL=event_url, DIGICELL_PRACTICE="0")
         elif not env.get("HP_URL", "").strip():
             if args.service_port == args.port:
                 raise RuntimeError("İki xidmət üçün fərqli port seçin.")
             check_port(args.service_port, "--service-port")
-            tmp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="aydin-")))
+            tmp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="digicell-")))
             env["HP_URL"] = f"http://{HOST}:{args.service_port}"
-            env.setdefault("AYDIN_STATE_DIR", str(tmp))
-            env.setdefault("AYDIN_PRACTICE", "1")
+            env.setdefault("DIGICELL_STATE_DIR", str(tmp))
+            env.setdefault("DIGICELL_PRACTICE", "1")
             services.append(
                 stack.enter_context(
                     process(
@@ -176,7 +179,7 @@ def start(args):
                 )
             )
         else:
-            env.setdefault("AYDIN_PRACTICE", "0")
+            env.setdefault("DIGICELL_PRACTICE", "0")
 
         try:
             endpoint = urlsplit(env["HP_URL"])
@@ -185,26 +188,26 @@ def start(args):
             raise RuntimeError("HP_URL ünvanı düzgün deyil.") from None
         if endpoint.hostname in {HOST, "localhost"} and hp_port == args.port:
             raise RuntimeError("HP_URL tətbiqin özünə yönəlir. --port ilə başqa port seçin.")
-        practice = env["AYDIN_PRACTICE"].lower() in {"1", "yes", "true"} and endpoint.hostname in {
+        practice = env["DIGICELL_PRACTICE"].lower() in {"1", "yes", "true"} and endpoint.hostname in {
             HOST,
             "localhost",
             "::1",
         }
         if not practice:
-            env["AYDIN_PRACTICE"] = "0"
+            env["DIGICELL_PRACTICE"] = "0"
         api_env = env.copy()
         if admin or practice:
-            api_env["NEBZ_ADMIN_TOKEN"] = admin or secrets.token_hex(24)
+            api_env["DIGICELL_ADMIN_TOKEN"] = admin or secrets.token_hex(24)
         if key:
             api_env["OPENAI_API_KEY"] = key
-            api_env.setdefault("AYDIN_VECTOR_MODE", "hybrid")
+            api_env.setdefault("DIGICELL_VECTOR_MODE", "hybrid")
         services.append(
             stack.enter_context(
                 process(
                     [
                         "-m",
                         "uvicorn",
-                        "ayla.api:app",
+                        "digicell.api:app",
                         "--host",
                         HOST,
                         "--port",
@@ -221,14 +224,14 @@ def start(args):
             )
         )
         base = f"http://{HOST}:{args.port}"
-        print("AYDIN AI", base + ("/" if practice else "/chat"), flush=True)
+        print("DigiCell", base + ("/" if practice else "/chat"), flush=True)
         if event:
             print("Qiymətləndirmə rejimi aktivdir. Təhvil üçün ayrıca açıq HTTPS /chat ünvanı lazımdır.", flush=True)
         print("Dayandırmaq üçün Ctrl+C basın.", flush=True)
         if practice:
-            print("NƏBZ operator paneli", base + "/admin", flush=True)
+            print("DigiCell operator paneli", base + "/admin", flush=True)
             if not admin:
-                print("Yalnız bu lokal sınağın giriş açarı", api_env["NEBZ_ADMIN_TOKEN"], flush=True)
+                print("Yalnız bu lokal sınağın giriş açarı", api_env["DIGICELL_ADMIN_TOKEN"], flush=True)
         if practice and not args.no_browser:
             try:
                 webbrowser.open(base + "/")
@@ -259,7 +262,7 @@ def main():
     if hasattr(signal, "SIGTERM"):
         signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
-        profile = os.getenv("AYDIN_OPENAI_PROFILE")
+        profile = config.get("DIGICELL_OPENAI_PROFILE")
         if args.best_measured:
             from tools.compare_openai import measured_winner
 
@@ -267,14 +270,14 @@ def main():
             profile = f"{model}:{effort}"
             args.openai = True
             print(f"Canlı sınaq üzrə seçim · {model} · {tier} · {effort}", flush=True)
-        with temporary_environment(AYDIN_OPENAI_PROFILE=profile):
+        with temporary_environment(DIGICELL_OPENAI_PROFILE=profile):
             if args.check_openai:
                 return check_openai()
             start(args)
     except KeyboardInterrupt:
         return 0
     except (RuntimeError, OSError, ValueError) as exc:
-        print("AYDIN AI:", exc, file=sys.stderr)
+        print("DigiCell:", exc, file=sys.stderr)
         return 1
     return 0
 

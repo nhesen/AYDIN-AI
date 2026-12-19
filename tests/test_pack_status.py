@@ -3,8 +3,8 @@
 from copy import deepcopy
 from unittest import TestCase
 
-from ayla.knowledge import Knowledge, normalize
-from ayla.pack_status import read_status
+from digicell.knowledge import Knowledge, normalize
+from digicell.pack_status import read_status
 from tests.test_payments import account, pack
 
 

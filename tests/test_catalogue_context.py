@@ -4,8 +4,8 @@ import unittest
 from copy import deepcopy
 from unittest.mock import patch
 
-from ayla.catalogue_context import catalogue_memory, resolve_catalogue
-from ayla.knowledge import Knowledge, normalize
+from digicell.catalogue_context import catalogue_memory, resolve_catalogue
+from digicell.knowledge import Knowledge, normalize
 
 
 class CatalogueTests(unittest.TestCase):

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla.dialogue import KB, respond
+from digicell.dialogue import KB, respond
 
 
 class Dialogue(unittest.TestCase):
@@ -77,7 +77,7 @@ class Dialogue(unittest.TestCase):
             "Hə, amma sonra",
             "Əvvəlcə balansımı göstər",
         ):
-            with self.subTest(text=text), patch("ayla.dialogue.confirm") as activate:
+            with self.subTest(text=text), patch("digicell.dialogue.confirm") as activate:
                 self.ask("3gb paketi qos")
                 self.assertIn("pending", self.state)
                 self.ask(text)
@@ -131,7 +131,7 @@ class Dialogue(unittest.TestCase):
 
     def test_change_cannot_be_confirmation(self):
         self.ask("3 GB al", "standard")
-        with patch("ayla.dialogue.confirm") as activate:
+        with patch("digicell.dialogue.confirm") as activate:
             result = self.ask("Yox, onun əvəzinə 6 GB al", "standard")
             activate.assert_not_called()
         self.assertEqual(result["kind"], "quote")

@@ -17,7 +17,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import run
-from ayla import openai_api
+from digicell import openai_api
 
 OUTPUT = run.ROOT / ".runtime"
 SUITES = {"challenge": ("H", 99), "fresh": ("B", 96)}
@@ -49,9 +49,9 @@ def evaluate(suite, key):
     env = {k: v for k, v in os.environ.items() if k.upper() in ENV_NAMES}
     env.update(
         PYTHONUTF8="1",
-        AYDIN_PROVIDER="openai",
-        AYDIN_OPENAI_MODE=tier,
-        AYDIN_OPENAI_PROFILE=f"{model}:{effort}",
+        DIGICELL_PROVIDER="openai",
+        DIGICELL_OPENAI_MODE=tier,
+        DIGICELL_OPENAI_PROFILE=f"{model}:{effort}",
         OPENAI_API_KEY=key,
     )
     with tempfile.TemporaryDirectory(dir=OUTPUT) as temp:

@@ -31,7 +31,7 @@ jobs:
           fi
       - name: Offline tests, two workers and fresh sessions
         run: |
-          python -m ayla.vector_store verify
+          python -m digicell.vector_store verify
           python -m unittest discover -s tests -q
           python -m tests.e2e
           python -m tests.scenarios
@@ -44,12 +44,12 @@ jobs:
           python -m tests.load_chat --backend redis
       - name: Verify runtime image
         run: |
-          docker build -t ayla-candidate .
-          docker run --rm --network none ayla-candidate python -m ayla.vector_store verify
+          docker build -t digicell-candidate .
+          docker run --rm --network none digicell-candidate python -m digicell.vector_store verify
       - name: Prepare verified HackProp package
         if: github.event_name == 'push'
         run: |
-          node --check ayla/staff/app.js
+          node --check digicell/staff/app.js
           python tools/package_event.py "$RUNNER_TEMP/hackprop-release"
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'

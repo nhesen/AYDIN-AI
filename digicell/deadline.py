@@ -9,7 +9,7 @@ from time import monotonic
 # Leave five seconds before the evaluator's 20s cut-off for the session commit
 # and network overhead. This is a work budget, not a timer that kills a POST.
 WORK_SECONDS = 15.0
-_end: ContextVar[float | None] = ContextVar("ayla_work_deadline", default=None)
+_end: ContextVar[float | None] = ContextVar("digicell_work_deadline", default=None)
 
 
 @contextmanager

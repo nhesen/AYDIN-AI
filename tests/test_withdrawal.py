@@ -3,9 +3,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai
-from ayla.cancellation import withdraws_order
-from ayla.openai_api import observe_selection
+from digicell import dialogue, dialogue_ai
+from digicell.cancellation import withdraws_order
+from digicell.openai_api import observe_selection
 from tests.test_payments import account, pack, turn
 
 

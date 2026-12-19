@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from ayla import transport
+from digicell import transport
 
 
 class TransportTests(unittest.TestCase):

@@ -1,4 +1,4 @@
-"""Ayla üçün açıq FAQ bölmələrinin seçimini müqayisə et. Standart əməliyyat ödənişsiz plandır."""
+"""DigiCell üçün açıq FAQ bölmələrinin seçimini müqayisə et. Standart əməliyyat ödənişsiz plandır."""
 
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import run
-from ayla.openai_api import CHAT_LIMIT, _body, _parse, _used_tier
-from ayla.openai_api import MEASURED_PROFILES as PROFILES
+from digicell.openai_api import CHAT_LIMIT, _body, _parse, _used_tier
+from digicell.openai_api import MEASURED_PROFILES as PROFILES
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / ".runtime"
@@ -243,7 +243,7 @@ def html_report(report):
     return f"""<!doctype html><html lang="az"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
-<title>AYDIN AI · Mənbə seçimi</title>
+<title>DigiCell · Mənbə seçimi</title>
 <style>
 *{{box-sizing:border-box}}body{{background:#100b1d;color:#f7f4ff;font:15px/1.5 system-ui;margin:auto;padding:4vw;max-width:1550px}}
 h1{{font-size:clamp(22px,3vw,38px);line-height:1.2}}header,strong{{color:#71efd4}}p,small{{color:#c3b8d8}}
@@ -252,7 +252,7 @@ table{{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;f
 td,th{{padding:12px;border-bottom:1px solid #44345f}}th{{background:#39255b;text-align:inherit}}
 td:nth-child(2),td:nth-child(3),th:nth-child(2),th:nth-child(3){{text-align:left}}
 small,meter{{display:block}}meter{{width:100%;accent-color:#71efd4}}.err{{color:#ffc285}}
-</style><header>AYDIN AI · Mənbə seçimi · {escape(report["started_utc"])}</header>
+</style><header>DigiCell · Mənbə seçimi · {escape(report["started_utc"])}</header>
 <h1>{escape(heading)}</h1>
 <p>{n} sual · {len(report["profiles"])} seçim · {report["attempted"]}/{report["planned"]} sorğu</p>
 <section><table><thead><tr><th>Yer</th><th>Model, səviyyə və rejim</th><th>API-nin bildirdiyi rejim</th>

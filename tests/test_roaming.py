@@ -2,8 +2,8 @@
 
 import unittest
 
-from ayla.knowledge import normalize
-from ayla.roaming import roaming_issue
+from digicell.knowledge import normalize
+from digicell.roaming import roaming_issue
 
 
 class RoamingHandoff(unittest.TestCase):

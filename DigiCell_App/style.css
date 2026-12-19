@@ -1,6 +1,6 @@
-@font-face{font-family:'Nabz Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/font-inter-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Nabz Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/font-inter-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--bg:#0d0916;--surface:#191320;--purple:#8b51e8;--pink:#e94ca8;--lime:#d7ff85;--text:#f7f4fc;--muted:#aba3b8;--border:rgba(225,211,255,.12);--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark;font-family:'Nabz Sans',Arial,sans-serif;font-synthesis:none}
+@font-face{font-family:'DigiCell Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/font-inter-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'DigiCell Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url('assets/font-inter-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0d0916;--surface:#191320;--purple:#8b51e8;--pink:#e94ca8;--lime:#d7ff85;--text:#f7f4fc;--muted:#aba3b8;--border:rgba(225,211,255,.12);--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark;font-family:'DigiCell Sans',Arial,sans-serif;font-synthesis:none}
 *{box-sizing:border-box}
 body{margin:0;display:grid;place-items:center;height:100dvh;overflow:hidden;background:#0c0714;color:#faf6ff}
 button,input,textarea{font:inherit;color:inherit}
@@ -82,17 +82,17 @@ h1{font-size:clamp(35px,min(12.3cqw,7.8cqh),56px);letter-spacing:-.065em;line-he
 .extra p{color:#b5a3c7;font-size:12px;text-align:center}
 .dock{justify-content:space-evenly;position:relative;padding:9px 7px 23px;flex-shrink:0;background:#170f23ee;border-top:1px solid #edd2ff18}
 .dock:after{content:"";position:absolute;bottom:8px;border-radius:5px;background:#eee4fa;width:120px;height:4px}
-.dock button,.nabz-app .dock button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;width:20%;height:46px;font-size:11px;font-weight:550;color:#b6a7c8}
-.dock button[aria-current],.nabz-app .dock button[aria-current]{color:#d3a5ff}
+.dock button,.digicell-app .dock button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;width:20%;height:46px;font-size:11px;font-weight:550;color:#b6a7c8}
+.dock button[aria-current],.digicell-app .dock button[aria-current]{color:#d3a5ff}
 .dock button span{display:grid;place-items:center}
 .dock button:nth-child(3) span{background:#9046eb;color:white;border-radius:50%;padding:11px;box-shadow:0 0 19px #9c53ff66;animation:glow 2s infinite alternate}
 @keyframes glow{to{box-shadow:0 0 0 5px #af66ff27,0 0 26px #9c53ff99}}
-#surface .nabz-dialog{position:absolute;inset:0;width:100%;height:100%;max-height:100%;max-width:100%;border:0;border-radius:0;margin:0;box-shadow:none}
-.nabz-app-header{background:#130d20}
-.nabz-screen{background:radial-gradient(ellipse at 50% 5%,#291542,transparent 65%)}
-.nabz-welcome-mascot img{animation:hoverBot 5s infinite ease-in-out;scale:.89}
-.nabz-dialog .nabz-pack-card{animation:bob 3s alternate infinite ease-in-out}
-.nabz-dialog .nabz-pack-card:nth-child(2){animation-delay:-2s}
+#surface .digicell-dialog{position:absolute;inset:0;width:100%;height:100%;max-height:100%;max-width:100%;border:0;border-radius:0;margin:0;box-shadow:none}
+.digicell-app-header{background:#130d20}
+.digicell-screen{background:radial-gradient(ellipse at 50% 5%,#291542,transparent 65%)}
+.digicell-welcome-mascot img{animation:hoverBot 5s infinite ease-in-out;scale:.89}
+.digicell-dialog .digicell-pack-card{animation:bob 3s alternate infinite ease-in-out}
+.digicell-dialog .digicell-pack-card:nth-child(2){animation-delay:-2s}
 .paused *,.paused *:before,.paused *:after{animation-play-state:paused!important}
 @media(max-width:600px){
  .space,.system,.dock:after{display:none}
@@ -108,10 +108,10 @@ h1{font-size:clamp(35px,min(12.3cqw,7.8cqh),56px);letter-spacing:-.065em;line-he
 .more{display:grid;place-items:center;width:48px;min-height:32px;margin:auto auto 4px;color:#cba8e8;animation:hint 1.4s ease-in-out infinite alternate}
 @keyframes hint{to{transform:translateY(4px);opacity:.5}}
 .extra{padding-top:1px}
-.nabz-dialog .nabz-demo-tag{display:none}
-.nabz-dialog .nabz-welcome-mascot img{animation:chatFloat 3s ease-in-out infinite alternate}
+.digicell-dialog .digicell-demo-tag{display:none}
+.digicell-dialog .digicell-welcome-mascot img{animation:chatFloat 3s ease-in-out infinite alternate}
 @keyframes chatFloat{to{transform:translateY(-12px) rotate(6deg)}}
-.nabz-dialog .nabz-pack-card{animation:packFloat 2.7s ease-in-out infinite alternate}
+.digicell-dialog .digicell-pack-card{animation:packFloat 2.7s ease-in-out infinite alternate}
 @keyframes packFloat{from{translate:0 -3px}to{translate:0 3px}}
 #home .dust{mask-image:linear-gradient(transparent 0%,#0004 30%,#000 48%,#0008 88%)}
 #home .signal{bottom:23%}

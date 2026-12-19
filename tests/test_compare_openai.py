@@ -206,7 +206,7 @@ class CompareTests(unittest.TestCase):
     def test_every_available_profile_is_sent_by_the_real_selector(self):
         import os
 
-        from ayla.openai_api import OpenAISelector, smoke_test
+        from digicell.openai_api import OpenAISelector, smoke_test
 
         for model, tier, effort in bench.PROFILES:
             with (
@@ -214,7 +214,7 @@ class CompareTests(unittest.TestCase):
                 patch.dict(
                     os.environ,
                     OPENAI_API_KEY="private-test-value",
-                    AYDIN_OPENAI_PROFILE=model + ":" + effort,
+                    DIGICELL_OPENAI_PROFILE=model + ":" + effort,
                 ),
             ):
                 self.reply.read.return_value = response(2, tier)
@@ -227,7 +227,7 @@ class CompareTests(unittest.TestCase):
                 )
                 self.assertTrue(smoke_test()[0])
                 self.assertEqual(json.loads(self.conn.request.call_args.args[2])["model"], model)
-        with patch.dict(os.environ, AYDIN_OPENAI_PROFILE="invalid:low"), self.assertRaises(ValueError):
+        with patch.dict(os.environ, DIGICELL_OPENAI_PROFILE="invalid:low"), self.assertRaises(ValueError):
             OpenAISelector()
 
     def test_archived_agent_trials_are_consistent(self):
@@ -259,15 +259,15 @@ class CompareTests(unittest.TestCase):
             start.assert_not_called()
             with (
                 patch.object(bench, "measured_winner", return_value=bench.PROFILES[4]),
-                patch.dict(os.environ, AYDIN_OPENAI_PROFILE=""),
+                patch.dict(os.environ, DIGICELL_OPENAI_PROFILE=""),
             ):
 
                 def run_once(args):
                     self.assertTrue(args.openai)
-                    self.assertEqual(os.getenv("AYDIN_OPENAI_PROFILE"), "gpt-6.2-astra:medium")
+                    self.assertEqual(os.getenv("DIGICELL_OPENAI_PROFILE"), "gpt-6.2-astra:medium")
 
                 start.side_effect = run_once
                 with redirect_stdout(self.output):
                     self.assertEqual(bench.run.main(), 0)
                 start.assert_called_once()
-                self.assertEqual(os.getenv("AYDIN_OPENAI_PROFILE"), "")
+                self.assertEqual(os.getenv("DIGICELL_OPENAI_PROFILE"), "")

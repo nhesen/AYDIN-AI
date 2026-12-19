@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla.constraints import limits, no_wallet
-from ayla.dialogue import KB, respond
-from ayla.knowledge import normalize
+from digicell.constraints import limits, no_wallet
+from digicell.dialogue import KB, respond
+from digicell.knowledge import normalize
 
 
 class FollowUpTests(unittest.TestCase):
@@ -42,7 +42,7 @@ class FollowUpTests(unittest.TestCase):
 
     def test_displayed_order_never_indicates_consent(self):
         self.ask("DigiMax Həftəlik yoxsa həftəlik 2 GB əlavə paket?")
-        with patch("ayla.dialogue.confirm") as debit:
+        with patch("digicell.dialogue.confirm") as debit:
             self.assertIn("NET-09", self.ask("İkinci paket şirkət üçün uyğundur?")["source_ids"])
             self.ask("Oldu, təsdiq edirəm")
             debit.assert_not_called()
@@ -66,7 +66,7 @@ class FollowUpTests(unittest.TestCase):
 
     def test_new_charge_and_old_order_are_separate(self):
         self.account["packs"] = [dict(pack_id="NET-01", used_pct=31, auto_renew=True)]
-        with patch("ayla.dialogue.confirm") as charge:
+        with patch("digicell.dialogue.confirm") as charge:
             answer = self.ask("Yenidən alma. Aktiv paketimdə neçə faiz qalıb?")
             self.assertIn("69%", answer["reply"])
             self.assertNotIn("pending", self.state)
@@ -79,7 +79,7 @@ class FollowUpTests(unittest.TestCase):
         self.assertEqual(normalize("Yeddi günə iki giqa"), "7 gune 2 gb")
 
     def test_funding_question_is_not_an_authorization(self):
-        with patch("ayla.dialogue.confirm") as charge:
+        with patch("digicell.dialogue.confirm") as charge:
             res = self.ask("3 GB əlavə paket al. Pulqabına ehtiyac varmı?")
             self.assertIn("HP-06", res["source_ids"])
             self.assertEqual(res["offer"]["mobile"], 900)

@@ -1,7 +1,7 @@
 """New authored dialogues, checked against the release facts, not its example answers."""
 import unittest
 from unittest.mock import patch
-from ayla import dialogue as d, shield
+from digicell import dialogue as d, shield
 from tests.test_payments import account, turn, pack
 
 

@@ -13,7 +13,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla import state
+from digicell import state
 
 _NAME = "aydin:chat:" + state.key("shared")
 
@@ -34,10 +34,10 @@ def _worker(gate, worker):
 
 class SharedState(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(prefix="ayla-state-")
+        tmp = tempfile.TemporaryDirectory(prefix="digicell-state-")
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
-        env = patch.dict(os.environ, AYDIN_STATE_DIR=tmp.name)
+        env = patch.dict(os.environ, DIGICELL_STATE_DIR=tmp.name)
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop("REDIS_URL", None)

@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai
+from digicell import dialogue, dialogue_ai
 from tests.test_payments import account
 
 

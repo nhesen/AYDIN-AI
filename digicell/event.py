@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+
+from . import config
 import re
 from urllib.parse import urlsplit
 
@@ -31,16 +33,17 @@ def main():
     import uvicorn
 
     os.environ["HP_URL"] = account_base(os.environ.get("HP_URL"))
-    os.environ["AYDIN_PRACTICE"] = "0"
-    provider = os.environ.get("AYDIN_PROVIDER", "").strip().lower() or "openai"
+    os.environ["DIGICELL_PRACTICE"] = "0"
+    os.environ.setdefault("DIGICELL_STATE_DIR", config.get("DIGICELL_STATE_DIR", "/var/lib/aydin"))
+    provider = config.get("DIGICELL_PROVIDER", "").strip().lower() or "openai"
     if provider != "openai":
-        raise SystemExit("Yalnız OpenAI dəstəklənir. AYDIN_PROVIDER=openai seçin.")
+        raise SystemExit("Yalnız OpenAI dəstəklənir. DIGICELL_PROVIDER=openai seçin.")
     if not os.getenv("OPENAI_API_KEY", "").strip():
         raise SystemExit("OpenAI rejimi üçün serverdə OPENAI_API_KEY təyin edin.")
-    os.environ["AYDIN_PROVIDER"] = provider
-    os.environ.setdefault("AYDIN_VECTOR_MODE", "hybrid")
+    os.environ["DIGICELL_PROVIDER"] = provider
+    os.environ.setdefault("DIGICELL_VECTOR_MODE", config.get("DIGICELL_VECTOR_MODE", "hybrid"))
     uvicorn.run(
-        "ayla.api:app",
+        "digicell.api:app",
         host="0.0.0.0",
         port=int(os.getenv("PORT", "8080")),
         workers=1,

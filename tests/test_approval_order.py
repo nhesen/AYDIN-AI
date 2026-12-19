@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla import payments, transport
+from digicell import payments, transport
 from kit.service import Handler, Server, Store
 from tests.e2e import BUY, YES
 from tests.test_event_isolation import EventFixture

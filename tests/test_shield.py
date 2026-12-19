@@ -8,8 +8,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from ayla import dialogue, dialogue_ai, openai_api, shield, ocr, transport
-from ayla.deadline import turn_budget
+from digicell import dialogue, dialogue_ai, openai_api, shield, ocr, transport
+from digicell.deadline import turn_budget
 from tests.test_event_isolation import EventFixture
 from tests.test_payments import account, turn
 

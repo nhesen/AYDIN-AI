@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from ayla.dialogue import KB, respond
+from digicell.dialogue import KB, respond
 
 
 class OfferIntentSafety(unittest.TestCase):
@@ -30,7 +30,7 @@ class OfferIntentSafety(unittest.TestCase):
             dict(session_id="local", request_id=str(self.n), message=text), self.account, self.state
         )
 
-    @patch("ayla.dialogue.confirm", return_value=dict(source_ids=[], kind="success"))
+    @patch("digicell.dialogue.confirm", return_value=dict(source_ids=[], kind="success"))
     def test_exact_amount_and_source_are_bound_to_offer(self, activate):
         for text in (
             "9,00 manatı pulqabımdan tutub qoş.",
@@ -41,7 +41,7 @@ class OfferIntentSafety(unittest.TestCase):
             activate.assert_called_once()
             activate.reset_mock()
 
-    @patch("ayla.dialogue.confirm")
+    @patch("digicell.dialogue.confirm")
     def test_changes_or_uncertainty_cannot_take_money(self, activate):
         for text in (
             "Hə, 9 manatın hamısını balansımdan tutmağa razıyam, aktiv edin!",
@@ -61,7 +61,7 @@ class OfferIntentSafety(unittest.TestCase):
                 self.ask(text)
                 activate.assert_not_called()
 
-    @patch("ayla.dialogue.confirm")
+    @patch("digicell.dialogue.confirm")
     def test_restate_one_funding_component_does_not_authorize_a_split(self, activate):
         self.account["mobile_q"] = 600
         self.ask("3 GB internet al")

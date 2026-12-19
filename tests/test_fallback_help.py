@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from ayla.dialogue import respond
+from digicell.dialogue import respond
 from tests.test_payments import account, pack, turn
 
 
@@ -13,7 +13,7 @@ class FallbackHelpTests(unittest.TestCase):
         self.account = account(packs=[pack(42, "NET-09")])
 
     def ask(self, question):
-        with patch("ayla.dialogue.confirm") as confirm:
+        with patch("digicell.dialogue.confirm") as confirm:
             result = respond(dict(turn("sample"), message=question), self.account, self.state)
             confirm.assert_not_called()
         self.assertNotIn("pending", self.state)

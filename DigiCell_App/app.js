@@ -1,8 +1,18 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const panel = $('#nabz-workspace'), detail = $('#detail'), gate = $('#gateway');
-  const key = 'ayla.practice.v1';
+  const panel = $('#digicell-workspace'), detail = $('#detail'), gate = $('#gateway');
+  const key = 'digicell.practice.v1';
+  // Keep an in-flight receipt/session when an existing installation updates.
+  for (const suffix of ['', '.topics']) {
+    try {
+      const old = 'ayla.practice.v1' + suffix;
+      const saved = sessionStorage.getItem(old);
+      if (sessionStorage.getItem(key + suffix) === null && saved !== null)
+        sessionStorage.setItem(key + suffix, saved);
+      sessionStorage.removeItem(old);
+    } catch { /* Storage errors remain handled by the normal session flow. */ }
+  }
   const titles = {chat:'Köməkçin', packages:'Paket planlayıcısı', account:'Hesabım', support:'Texniki dəstək',
     history:'Tarixçə', detective:'Pul detektivi', security:'Mesaj yoxlaması'};
   const balance = 'Balansımı göstər';
@@ -46,7 +56,7 @@
     leaf: '<path d="M20 4c-8-2-16 2-16 8a6 6 0 0 0 12 0c0-3 2-6 4-8Z"/><path d="M4 20 14 10"/>',
     receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 7h6M9 11h6M9 15h3"/>'
   };
-  const icon = (name, cls = '') => `<svg class="nabz-icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.chat}</svg>`;
+  const icon = (name, cls = '') => `<svg class="digicell-icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.chat}</svg>`;
   const button = (act, label, cls = 'secondary') =>
     `<button class="${cls}" data-act="${act}">${esc(label)}</button>`;
   const ask = (msg, label = msg) => `<button class="chip" data-ask="${esc(msg)}">${esc(displayText(label))}</button>`;
@@ -58,7 +68,7 @@
   const topics = {
     balance:'Balans sorğusu', packages:'Paketlərin müqayisəsi', tariff:'Tarif məlumatı',
     quote:'Paket təklifi', order:'Sınaq alışı', decline:'Təklifdən imtina',
-    support:'Dəstək', chat:'NƏBZ ilə söhbət'
+    support:'Dəstək', chat:'DigiCell ilə söhbət'
   };
   // Store only allowlisted topic codes. The API does not provide a transcript.
   // No server response, free text, balance, chosen package or consent can be replayed.
@@ -176,7 +186,7 @@
     $('#period').textContent = '';
     stopVoice();
     gate.hidden = false;
-    gate.innerHTML = `<img src="assets/mascot.png" alt=""><h2>NƏBZ · Sınaq rejimi</h2><p id="waiting">${esc(text)}</p>${controls}`;
+    gate.innerHTML = `<img src="assets/mascot.png" alt=""><h2>DigiCell · Sınaq rejimi</h2><p id="waiting">${esc(text)}</p>${controls}`;
     gate.querySelector('button')?.focus();
   }
   function failure(err) {
@@ -280,7 +290,7 @@
     try {
       save({session:ticket.session, pending});
       open('chat', mask(text));
-      $('#announcement').textContent = 'NƏBZ cavab hazırlayır…';
+      $('#announcement').textContent = 'DigiCell cavab hazırlayır…';
       const r = await api('message', {session:ticket.session, client_id:pending, message:text, planner:edits});
       validate(r);
       const item = {kind:r.kind, user:mask(text), reply:mask(r.reply), summary:mask(r.summary),
@@ -305,7 +315,7 @@
   function sources(ids) {
     const links = [...new Set(ids)].filter(k => Object.hasOwn(config.sources,k))
       .map(k => `<button data-source="${esc(k)}">${esc(k)}</button>`).join('');
-    return links ? `<div class="refs nabz-sources">Mənbələr ${links}</div>` : '';
+    return links ? `<div class="refs digicell-sources">Mənbələr ${links}</div>` : '';
   }
   function sheet(title, body) {
     releaseImage();
@@ -313,7 +323,7 @@
     if (!detail.open) detail.showModal();
     detail.scrollTop = 0;
   }
-  function pageHeading(eyebrow, title, description) { return `<div class="nabz-page-heading"><span class="nabz-eyebrow">${eyebrow}</span><h1>${title}</h1><p>${description}</p></div>`; }
+  function pageHeading(eyebrow, title, description) { return `<div class="digicell-page-heading"><span class="digicell-eyebrow">${eyebrow}</span><h1>${title}</h1><p>${description}</p></div>`; }
 
   const state = {supportIssue:'internet', checked:[], family:false};
   const money = q => privateBalance ? '••••' : price(q);
@@ -327,12 +337,12 @@
     $('#cta').textContent = currentQuote() ? 'Təklifə qayıt' : 'Söhbətə başlayaq';
   }
   function accountSummary() {
-    return `<div class="nabz-balance-card">
-      <div class="bar"><span class="nabz-card-label">Mobil balans</span>
+    return `<div class="digicell-balance-card">
+      <div class="bar"><span class="digicell-card-label">Mobil balans</span>
         <button class="privacy" data-act="privacy" aria-label="${privateBalance?'Məbləğləri göstər':'Məbləğləri gizlət'}"
          aria-pressed="${privateBalance}"><svg class="icon"><use href="#i-eye"/></svg></button></div>
-      <div class="nabz-balance-value" data-mobile>${money(account.mobile_q)}</div>
-      <div class="nabz-balance-bottom"><span>HackProp Wallet</span><b data-wallet>${money(account.wallet_q)}</b></div>
+      <div class="digicell-balance-value" data-mobile>${money(account.mobile_q)}</div>
+      <div class="digicell-balance-bottom"><span>HackProp Wallet</span><b data-wallet>${money(account.wallet_q)}</b></div>
     </div>`;
   }
   function catalogue() {
@@ -344,7 +354,7 @@
       </button>`).join('');
   }
   function balances(a) {
-    return `<div class="funds nabz-inline-balance">
+    return `<div class="funds digicell-inline-balance">
       <div>Mobil balans<b data-mobile>${money(a.mobile_q)}</b></div>
       <div>Pulqabı<b data-wallet>${money(a.wallet_q)}</b></div></div>`;
   }
@@ -362,18 +372,18 @@
   function accountPage() {
     const orders = receipts();
     return `${pageHeading('HƏR ŞEY GÖZ ÖNÜNDƏ','Hesabının aydın mənzərəsi.','Balansların və bu sessiyada etdiyin alışlar bir yerdə.')}
-      <div class="nabz-account-grid"><section id="summary" class="summary">${accountSummary()}</section>
-      <div class="nabz-account-status"><span class="nabz-card-label">Bağlantı vəziyyəti</span>
-        <div class="${account.line_status === 'active'?'nabz-line-good':'line-blocked'}">${icon('signal')}
+      <div class="digicell-account-grid"><section id="summary" class="summary">${accountSummary()}</section>
+      <div class="digicell-account-status"><span class="digicell-card-label">Bağlantı vəziyyəti</span>
+        <div class="${account.line_status === 'active'?'digicell-line-good':'line-blocked'}">${icon('signal')}
           ${account.line_status === 'active'?'Xətt aktivdir':'Xətt birtərəfli bağlıdır'}</div>
-        <button class="nabz-account-stat tariff" data-act="tariff"><span>Əsas tarif</span>
+        <button class="digicell-account-stat tariff" data-act="tariff"><span>Əsas tarif</span>
           <b>${esc(config.tariffs[account.tariff] || account.tariff)} ›</b></button>
         ${row('Rouminq', account.roaming_active ? 'Aktiv' : 'Deaktiv')}${sources([account.tariff])}</div></div>
-      <section class="nabz-account-section">${active(account)}</section>
-      <section class="nabz-account-section"><h2>Əməliyyat tarixçəsi</h2>
-        ${orders.map(m => `<div class="nabz-history-row"><span class="nabz-history-icon">${icon('receipt')}</span>
+      <section class="digicell-account-section">${active(account)}</section>
+      <section class="digicell-account-section"><h2>Əməliyyat tarixçəsi</h2>
+        ${orders.map(m => `<div class="digicell-history-row"><span class="digicell-history-icon">${icon('receipt')}</span>
           <div><b>${m.offer.gb} GB əlavə internet</b><span>${m.offer.days} gün · Sınaq alışı</span></div>
-          <strong>−${money(m.offer.price)}</strong></div>`).join('') || '<div class="nabz-empty-state">Bu söhbətdə hələ təsdiqlənmiş alış yoxdur.</div>'}
+          <strong>−${money(m.offer.price)}</strong></div>`).join('') || '<div class="digicell-empty-state">Bu söhbətdə hələ təsdiqlənmiş alış yoxdur.</div>'}
       </section><div class="stack">
         ${ask(balance, 'Balansı yenilə')}${button('packages','Paketlərə bax','solid')}
         ${button('fixtures','Sınaq hesabını dəyiş')}${button('history','Söhbət tarixçəsi')}</div>`;
@@ -386,7 +396,7 @@
   function quote(m, live) {
     const p = m.offer;
     return `<section class="card proposal" aria-label="Sınaq təklifi" tabindex="-1">
-      <div class="nabz-quote-head"><span class="nabz-quote-icon">${icon('signal')}</span><span class="kicker">Sınaq təklifi · Real ödəniş edilmir</span></div><h2>${p.gb} GB · ${p.days} gün</h2>
+      <div class="digicell-quote-head"><span class="digicell-quote-icon">${icon('signal')}</span><span class="kicker">Sınaq təklifi · Real ödəniş edilmir</span></div><h2>${p.gb} GB · ${p.days} gün</h2>
       ${row('Cəmi', money(p.price))}${split(m.account,p)}
       <p><strong>Avtomatik yenilənir.</strong> Tarif dəyişmir. ${p.wallet ? 'Pulqabı razılığı yalnız bu alış üçündür.' : ''}</p>
       <details><summary>Təklifin tam mətni</summary><p>${esc(displayText(m.reply))}</p></details>
@@ -395,12 +405,12 @@
         : '<small>Təklif bağlanıb</small>'}</section>`;
   }
 
-  const outgoing = text => `<div class="nabz-message nabz-message-user"><div class="nabz-message-bubble">
+  const outgoing = text => `<div class="digicell-message digicell-message-user"><div class="digicell-message-bubble">
     <p class="mine">${esc(displayText(text))}</p></div></div>`;
   function turn(m, i, isLast) {
     const live = isLast && !m.closed;
     let content = m.kind === 'quote' ? quote(m, live) : `<p>${esc(displayText(m.reply))}</p>`;
-    if (m.kind === 'success') content = `<h2 class="ok nabz-success-pill">${icon('check')} Sınaq paketi aktivləşdi</h2>` + content;
+    if (m.kind === 'success') content = `<h2 class="ok digicell-success-pill">${icon('check')} Sınaq paketi aktivləşdi</h2>` + content;
     if (['success','balance'].includes(m.kind)) content += balances(m.account);
     if (m.recovered) content += active(m.account);
     if (m.kind === 'packages' && live) content += button('packages','Büdcəmə uyğun paket tap','solid');
@@ -408,8 +418,8 @@
       <button class="secondary" data-copy="${i}">Kopyala</button></div>`;
 
     return `<article class="turn">${outgoing(m.user)}
-      <div class="nabz-message nabz-message-assistant"><div class="nabz-message-avatar"><span></span><span></span></div>
-      <div class="nabz-message-bubble reply">${content}${sources(m.source_ids)}</div></div>
+      <div class="digicell-message digicell-message-assistant"><div class="digicell-message-avatar"><span></span><span></span></div>
+      <div class="digicell-message-bubble reply">${content}${sources(m.source_ids)}</div></div>
       ${live && m.kind !== 'quote' ? shortcuts(m.suggestions || []) : ''}</article>`;
   }
   function shortcuts(items) {
@@ -442,30 +452,30 @@
     let thread = messages.map((m,i) => turn(m,i,!sending && i === messages.length-1)).join('');
 
     if (sending) thread += `<article class="turn">${outgoing(sending)}
-      <div class="typing nabz-thinking" role="status"><i></i><i></i><i></i>
-      <span id="waiting">${currentQuote() ? 'Sorğu yoxlanılır…' : 'NƏBZ cavab hazırlayır…'}</span></div></article>`;
+      <div class="typing digicell-thinking" role="status"><i></i><i></i><i></i>
+      <span id="waiting">${currentQuote() ? 'Sorğu yoxlanılır…' : 'DigiCell cavab hazırlayır…'}</span></div></article>`;
     if (previous.length) thread = restoredTopics() + thread;
-    function quick(label, text, type) { return `<button class="nabz-quick" data-ask="${esc(text)}"><span class="nabz-quick-icon">${icon(type)}</span><span>${esc(label)}</span><span class="nabz-quick-plus">+</span></button>`; }
-    const welcome = `<div class="nabz-welcome">
-      <div class="nabz-welcome-mascot"><img src="assets/mascot.png" alt="NƏBZ maskotu"><span class="nabz-mascot-glow"></span></div>
-      <span class="nabz-eyebrow">SALAM!</span><h1>Gəl, bir yerdə<br><span>həll edək.</span></h1><p>İnternetdən balansına qədər.<br>Sən soruş, birlikdə uyğun yolu tapaq.</p>
-      <div class="nabz-quick-grid">
+    function quick(label, text, type) { return `<button class="digicell-quick" data-ask="${esc(text)}"><span class="digicell-quick-icon">${icon(type)}</span><span>${esc(label)}</span><span class="digicell-quick-plus">+</span></button>`; }
+    const welcome = `<div class="digicell-welcome">
+      <div class="digicell-welcome-mascot"><img src="assets/mascot.png" alt="DigiCell maskotu"><span class="digicell-mascot-glow"></span></div>
+      <span class="digicell-eyebrow">SALAM!</span><h1>Gəl, bir yerdə<br><span>həll edək.</span></h1><p>İnternetdən balansına qədər.<br>Sən soruş, birlikdə uyğun yolu tapaq.</p>
+      <div class="digicell-quick-grid">
         ${quick('Mənə uyğun paket tap', 'Mənə uyğun internet paketi tap.', 'signal')}
         ${quick('Balansımı göstər', 'Balansımı göstər', 'wallet')}
         ${quick('Bu SMS-i araşdır', 'SMS-dən çıxılan pulu araşdır.', 'scan')}
         ${quick('İnternetim işləmir', 'İnternetim işləmir.', 'life')}</div></div>`;
 
-    return `<div class="nabz-conversation">
+    return `<div class="digicell-conversation">
       <div id="service-alerts" class="service-alerts" role="status" hidden></div>
-      <div class="nabz-chat-history" id="thread" tabindex="0" aria-label="Söhbət" aria-busy="${Boolean(sending)}">
+      <div class="digicell-chat-history" id="thread" tabindex="0" aria-label="Söhbət" aria-busy="${Boolean(sending)}">
         ${thread || welcome}</div>
-      ${sending ? '' : `<form class="nabz-composer" id="composer" autocomplete="off">
-        <button type="button" class="nabz-icon-button" data-act="upload" aria-label="Ekran görüntüsünə bax">${icon('plus')}</button>
+      ${sending ? '' : `<form class="digicell-composer" id="composer" autocomplete="off">
+        <button type="button" class="digicell-icon-button" data-act="upload" aria-label="Ekran görüntüsünə bax">${icon('plus')}</button>
         <textarea id="input" rows="1" aria-label="Mesajın" placeholder="Ağlındakı sualı yaz…" maxlength="4096"
           autocomplete="off" spellcheck="false" required>${esc(draft)}</textarea>
-        <button class="nabz-icon-button nabz-voice" type="button" data-act="voice" aria-label="Səsli giriş">${icon('mic')}</button>
-        <button class="nabz-send" type="submit">Göndər</button>
-      </form><div class="nabz-composer-note">NƏBZ · Mənbələri cavabın altında yoxlaya bilərsən.</div>`}
+        <button class="digicell-icon-button digicell-voice" type="button" data-act="voice" aria-label="Səsli giriş">${icon('mic')}</button>
+        <button class="digicell-send" type="submit">Göndər</button>
+      </form><div class="digicell-composer-note">DigiCell · Mənbələri cavabın altında yoxlaya bilərsən.</div>`}
     </div>`;
   }
   function historyPage() {
@@ -481,14 +491,14 @@
     const filters = ['all',...new Set(config.packs.map(p => String(p.days)))];
 
     return `${pageHeading('SƏNİN RİTMİN', 'Bağlantın sənə uyğun olsun.', 'Müddəti və qiyməti müqayisə et. Ödəniş bölgüsünü təsdiqdən əvvəl yoxla.')}
-      <div class="nabz-funds-strip">${icon('wallet')}<span>Mobil <b>${money(account.mobile_q)}</b></span>
+      <div class="digicell-funds-strip">${icon('wallet')}<span>Mobil <b>${money(account.mobile_q)}</b></span>
       <span>Pulqabı <b>${money(account.wallet_q)}</b></span></div>
       <div class="filters">${filters.map(f => `<button data-days="${f}" aria-pressed="${plan.days === f}">
         ${f === 'all' ? 'Hamısı' : f + ' gün'}</button>`).join('')}</div>
       <div class="card options"><label>Büdcə, ₼ <input id="budget" type="text" autocomplete="off" maxlength="7"
         inputmode="decimal" aria-invalid="${plan.budget === null}" value="${plan.budget === null ? '' : String(plan.budget/100).replace('.', ',')}"></label>
       <label>Qalanı pulqabından<input type="checkbox" id="wallet" role="switch" ${plan.wallet ? 'checked' : ''}></label></div>
-      <div id="forecast" aria-live="polite"></div><div id="choices" class="nabz-pack-grid"></div>
+      <div id="forecast" aria-live="polite"></div><div id="choices" class="digicell-pack-grid"></div>
       <p class="note">Avtomatik yenilənir. Tarif dəyişmir. Alış üçün ayrıca təsdiq lazımdır.</p>
       ${sources([...config.packs.map(p => p.id),'GEN-01','HP-05','NET-24'])}`;
   }
@@ -500,11 +510,11 @@
       ${split(account, choice)}${button('offer','Təklif al','solid')}</section>` :
       `<p class="card">${plan.budget === null ? 'Düzgün büdcə daxil et.' : 'Bu şərtlərə uyğun paket yoxdur.'}</p>`;
 
-    $('#choices').innerHTML = options.map(p => `<article class="nabz-pack-card ${choice === p?'nabz-pack-featured':''}">
-      <div class="nabz-pack-top"><span>${p.days} günlük internet</span>${choice===p?'<span class="nabz-pack-label">Seçilib</span>':icon('signal')}</div>
-      <div class="nabz-pack-amount">${p.gb}<span>GB</span></div>
-      <div class="nabz-pack-price"><b>${price(p.price)}</b><span>${p.days} gün</span></div>
-      <button class="${choice===p?'nabz-primary':'nabz-secondary'}" data-preview="${esc(p.id)}"
+    $('#choices').innerHTML = options.map(p => `<article class="digicell-pack-card ${choice === p?'digicell-pack-featured':''}">
+      <div class="digicell-pack-top"><span>${p.days} günlük internet</span>${choice===p?'<span class="digicell-pack-label">Seçilib</span>':icon('signal')}</div>
+      <div class="digicell-pack-amount">${p.gb}<span>GB</span></div>
+      <div class="digicell-pack-price"><b>${price(p.price)}</b><span>${p.days} gün</span></div>
+      <button class="${choice===p?'digicell-primary':'digicell-secondary'}" data-preview="${esc(p.id)}"
         aria-label="Önizləməyə bax · ${p.gb} GB">Önizləməyə bax</button>
       <small>${p.reason ? esc(p.reason) : icon('reset')+' Avtomatik yenilənmə'}</small></article>`).join('');
   }
@@ -526,19 +536,19 @@
 
   function inspector() {
     return `${pageHeading('PUL DETEKTİVİ','Bu ödəniş haradan gəlir?', 'SMS-dəki gündəlik haqqı yaz və 30 günlük ehtimal olunan xərci gör.')}
-      <div class="nabz-investigation-grid">
-        <form id="inspect" autocomplete="off" class="nabz-input-panel">
-          <div class="nabz-panel-heading">${icon('scan')}<h2>Mesajı yoxlayaq</h2></div>
+      <div class="digicell-investigation-grid">
+        <form id="inspect" autocomplete="off" class="digicell-input-panel">
+          <div class="digicell-panel-heading">${icon('scan')}<h2>Mesajı yoxlayaq</h2></div>
           <label for="sample">Bildiriş mətni</label>
           <textarea id="sample" rows="4" maxlength="1200" required
             spellcheck="false" autocomplete="off" placeholder="Şəxsi məlumatları silib mətni daxil et…"></textarea>
-          <div class="nabz-form-actions"><button class="nabz-primary">Mətni araşdır</button>
-          <button type="button" class="nabz-text-button" data-act="sample">Nümunə SMS</button></div>
-          <p class="nabz-field-note">Mətn bu cihazda yoxlanılır. Kod, PIN və şəxsi məlumat yazma.</p>
-          <button type="button" class="nabz-secondary" data-act="upload">${icon('image')} Ekran görüntüsünə bax</button>
+          <div class="digicell-form-actions"><button class="digicell-primary">Mətni araşdır</button>
+          <button type="button" class="digicell-text-button" data-act="sample">Nümunə SMS</button></div>
+          <p class="digicell-field-note">Mətn bu cihazda yoxlanılır. Kod, PIN və şəxsi məlumat yazma.</p>
+          <button type="button" class="digicell-secondary" data-act="upload">${icon('image')} Ekran görüntüsünə bax</button>
         </form>
-        <section id="analysis" aria-live="polite"><div class="nabz-result-placeholder">
-          <div class="nabz-scan-illustration">${icon('scan')}</div><h3>Kiçik mesaj.<br>Aydın cavab.</h3>
+        <section id="analysis" aria-live="polite"><div class="digicell-result-placeholder">
+          <div class="digicell-scan-illustration">${icon('scan')}</div><h3>Kiçik mesaj.<br>Aydın cavab.</h3>
         </div></section></div>`;
   }
   function analyze() {
@@ -566,15 +576,15 @@
   function support() {
     const steps = supportSets[state.supportIssue];
     return `${pageHeading('ADDIM-ADDIM YANINDAYAM', 'Bağlantını birlikdə yoxlayaq.', 'Gördüyün problemi seç. Yoxladığın addımları işarələ və lazım olsa xülasəni hazırla.')}
-      <div class="nabz-segmented" role="group" aria-label="Problem növü">
+      <div class="digicell-segmented" role="group" aria-label="Problem növü">
         ${[['internet','İnternet'],['roaming','Rominq'],['balance','Balans']].map(([v,l])=>`<button data-act="support-issue" data-issue="${v}" class="${state.supportIssue===v?'is-active':''}" aria-pressed="${state.supportIssue===v}">${l}</button>`).join('')}</div>
-      <div class="nabz-support-layout">
-        <div class="nabz-support-steps">
-          ${steps.map(([title,body],i)=>`<label class="nabz-support-step ${state.checked.includes(i)?'is-done':''}"><input type="checkbox" data-act="support-check" data-step="${i}" ${state.checked.includes(i)?'checked':''}>
-            <span class="nabz-step-check">${icon('check')}</span><span><b>${title}</b><p>${body}</p></span></label>`).join('')}<button class="nabz-primary" data-act="summary">Müraciət xülasəsini hazırla</button>${state.supportIssue==='roaming'?sources(['ROAM-02']):''}</div>
-        <div class="nabz-support-visual">
-          <div class="nabz-phone-outline"><span></span>${icon('signal')}<b>Bağlantı yoxlaması</b><small>${state.checked.length} / ${steps.length} addım işarələnib</small><div class="nabz-support-progress"><i style="width:${state.checked.length / steps.length * 100}%"></i></div></div>
-          <button class="nabz-secondary" data-act="upload">${icon('image')} Ekran görüntüsünə bax</button></div></div>
+      <div class="digicell-support-layout">
+        <div class="digicell-support-steps">
+          ${steps.map(([title,body],i)=>`<label class="digicell-support-step ${state.checked.includes(i)?'is-done':''}"><input type="checkbox" data-act="support-check" data-step="${i}" ${state.checked.includes(i)?'checked':''}>
+            <span class="digicell-step-check">${icon('check')}</span><span><b>${title}</b><p>${body}</p></span></label>`).join('')}<button class="digicell-primary" data-act="summary">Müraciət xülasəsini hazırla</button>${state.supportIssue==='roaming'?sources(['ROAM-02']):''}</div>
+        <div class="digicell-support-visual">
+          <div class="digicell-phone-outline"><span></span>${icon('signal')}<b>Bağlantı yoxlaması</b><small>${state.checked.length} / ${steps.length} addım işarələnib</small><div class="digicell-support-progress"><i style="width:${state.checked.length / steps.length * 100}%"></i></div></div>
+          <button class="digicell-secondary" data-act="upload">${icon('image')} Ekran görüntüsünə bax</button></div></div>
 <div class="stack">${ask('Xəttim aktivdir?')}${ask('Xaricdə şəbəkəyə qoşula bilmirəm.')}
       ${ask('Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.','Avtomatik yenilənməni necə dayandırım?')}
       ${ask('Operatorla danışmaq istəyirəm')}${button('security','Şübhəli SMS-i yoxla')}</div>${sources(['SUP-02'])}`;
@@ -642,7 +652,7 @@
   }
   function upload() {
     sheet('Ekran görüntüsü', `<p>Şəkildəki mətn lokal serverdə oxunur; şəkil OpenAI-yə göndərilmir. Oxunan mətni yoxlayıb söhbətə özün göndərəcəksən.</p>
-      <label class="solid">Şəkil seç<input type="file" class="sr-only" id="nabz-upload" accept="image/png,image/jpeg,image/webp"></label>
+      <label class="solid">Şəkil seç<input type="file" class="sr-only" id="digicell-upload" accept="image/png,image/jpeg,image/webp"></label>
       <div id="preview" role="status"></div>`);
   }
   function showFile(file) {
@@ -720,21 +730,21 @@
     }
     const pages = {account:accountPage, history:historyPage, packages, support, detective:inspector};
     panel.dataset.page = mode;
-    panel.classList.toggle('nabz-simple',state.family);
-    panel.innerHTML = `<div class="nabz-app">
-      <main class="nabz-main">
-        <header class="nabz-app-header">
-          <div class="nabz-header-title" id="heading" tabindex="-1"><span class="nabz-mobile-brand">NƏBZ</span><span>${titles[mode]}</span></div>
-          <div class="nabz-header-tools">
-            ${mode === 'chat' ? `<button class="nabz-icon-button" data-act="history" aria-label="Tarixçə">${icon('clock')}</button>` : ''}
+    panel.classList.toggle('digicell-simple',state.family);
+    panel.innerHTML = `<div class="digicell-app">
+      <main class="digicell-main">
+        <header class="digicell-app-header">
+          <div class="digicell-header-title" id="heading" tabindex="-1"><span class="digicell-mobile-brand">DigiCell</span><span>${titles[mode]}</span></div>
+          <div class="digicell-header-tools">
+            ${mode === 'chat' ? `<button class="digicell-icon-button" data-act="history" aria-label="Tarixçə">${icon('clock')}</button>` : ''}
             <button type="button" class="theme-toggle"></button>
-            <button class="nabz-icon-button" data-act="family" aria-label="Sadə rejim" aria-pressed="${state.family}">${icon('settings')}</button>
-            <button class="nabz-icon-button" data-open="home" aria-label="Ana səhifəyə qayıt">${icon('close')}</button>
+            <button class="digicell-icon-button" data-act="family" aria-label="Sadə rejim" aria-pressed="${state.family}">${icon('settings')}</button>
+            <button class="digicell-icon-button" data-open="home" aria-label="Ana səhifəyə qayıt">${icon('close')}</button>
           </div>
         </header>
-        <div class="nabz-demo-line">Sınaq hesabı · Real ödəniş edilmir.</div>
-        <div class="nabz-screen ${mode === 'chat'?'nabz-chat-screen':''}">
-          ${mode === 'chat' ? chat(sending) : `<section class="nabz-scroll-page" tabindex="0" aria-label="${titles[mode]}">${pages[mode]()}</section>`}
+        <div class="digicell-demo-line">Sınaq hesabı · Real ödəniş edilmir.</div>
+        <div class="digicell-screen ${mode === 'chat'?'digicell-chat-screen':''}">
+          ${mode === 'chat' ? chat(sending) : `<section class="digicell-scroll-page" tabindex="0" aria-label="${titles[mode]}">${pages[mode]()}</section>`}
         </div>
         <nav class="dock" aria-label="Mobil tətbiq bölmələri">${window.buildDock(mode)}</nav>
       </main>
@@ -753,7 +763,7 @@
       else if (!sending && matchMedia('(pointer:fine)').matches) $('#input').focus({preventScroll:true});
     } else $('#heading').focus({preventScroll:true});
   }
-  window.NabzApp = {
+  window.DigiCellApp = {
     open(mode, context) {
       if (busy || !gate.hidden || !Object.hasOwn(titles,mode)) return;
       open(mode);
@@ -763,14 +773,14 @@
     close() { if (!busy && gate.hidden) open('home'); }
   };
   document.addEventListener('change', ({target}) => {
-    if (target.id === 'nabz-upload') showFile(target.files[0]);
+    if (target.id === 'digicell-upload') showFile(target.files[0]);
     if (target.dataset.step !== undefined) {
       const step = Number(target.dataset.step);
       state.checked = target.checked ? [...state.checked,step] : state.checked.filter(i=>i!==step);
       target.closest('label').classList.toggle('is-done',target.checked);
       const total = supportSets[state.supportIssue].length;
-      $('.nabz-phone-outline small').textContent = state.checked.length+' / '+total+' addım işarələnib';
-      $('.nabz-support-progress i').style.width = 100*state.checked.length/total+'%';
+      $('.digicell-phone-outline small').textContent = state.checked.length+' / '+total+' addım işarələnib';
+      $('.digicell-support-progress i').style.width = 100*state.checked.length/total+'%';
     }
   });
   document.addEventListener('click', async event => {
@@ -778,7 +788,7 @@
     if (!b || busy || !b.isConnected) return;
     const {act, ask:question, source, days, select, preview:packId, fixture, copy, jump} = b.dataset;
     if (act === 'family') {
-      state.family = panel.classList.toggle('nabz-simple');
+      state.family = panel.classList.toggle('digicell-simple');
       b.setAttribute('aria-pressed',String(state.family));
       return;
     }
@@ -803,7 +813,7 @@
       $('#announcement').textContent = '';
       homeCards();
       const orders = receipts();
-      panel.querySelectorAll('.nabz-history-row strong').forEach((el,i) => {
+      panel.querySelectorAll('.digicell-history-row strong').forEach((el,i) => {
         el.textContent = '−' + money(orders[i].offer.price);
       });
       const summary = b.closest('.summary');
@@ -811,7 +821,7 @@
       summary.querySelector('.privacy').focus({preventScroll:true});
     } else if (act === 'tariff') {
       const ref = config.sources[account.tariff];
-      if (ref) sheet(ref.title, `<p>${esc(ref.text)}</p>${ask('Tarifim nədir?', 'NƏBZ-dən soruş')}`);
+      if (ref) sheet(ref.title, `<p>${esc(ref.text)}</p>${ask('Tarifim nədir?', 'DigiCell-dən soruş')}`);
       else send('Tarifim nədir?');
     } else if (b.dataset.plan) {
       const pack = config.packs.find(p => p.id === b.dataset.plan);
@@ -895,7 +905,7 @@
     if (e.target.id === 'inspect') analyze();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !detail.open && panel.open) window.NabzApp.close();
+    if (e.key === 'Escape' && !detail.open && panel.open) window.DigiCellApp.close();
     if (e.target.id === 'input' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && !e.repeat) {
       e.preventDefault();
       send(e.target.value);
@@ -919,7 +929,7 @@
         tab = id();
         sessionStorage.setItem(tabKey, tab);
       }
-      const claim = () => navigator.locks.request('ayla:' + tab, {ifAvailable:true}, lock => {
+      const claim = () => navigator.locks.request('digicell:' + tab, {ifAvailable:true}, lock => {
         if (!lock) {
           fresh();
           return claim();

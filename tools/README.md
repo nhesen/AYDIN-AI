@@ -1,4 +1,4 @@
-# Ayla üçün əlavə alətlər
+# DigiCell üçün əlavə alətlər
 
 Əmrləri repozitoriyanın əsas qovluğunda, Python virtual mühitində icra et. Adi işəsalma üçün [BASLA.cmd](../BASLA.cmd) kifayətdir.
 
@@ -11,7 +11,7 @@
 | [MODEL_TEST.cmd](windows/MODEL_TEST.cmd) | Ödənişli model müqayisəsi aparır. Qısa sınaq üçün ən çox 48, tam sınaq üçün 384 model sorğusu nəzərdə tutulur. |
 | [DIALOQ_TEST.cmd](windows/DIALOQ_TEST.cmd) | İki dəstdə 195 mesajlıq ödənişli dialoq sınağını başladır. |
 
-Standart model üçün `AYDIN_OPENAI_PROFILE` dəyişənini boş saxla. Əl ilə təyin edilmiş profil rejim seçimini üstələyə bilər. `python run.py --check-openai` açıq şəkildə başladıldıqda bir ödənişli API sorğusu göndərir.
+Standart model üçün `DIGICELL_OPENAI_PROFILE` dəyişənini boş saxla. Əl ilə təyin edilmiş profil rejim seçimini üstələyə bilər. `python run.py --check-openai` açıq şəkildə başladıldıqda bir ödənişli API sorğusu göndərir.
 
 ## Yoxlamalar
 
@@ -19,7 +19,7 @@ Standart model üçün `AYDIN_OPENAI_PROFILE` dəyişənini boş saxla. Əl ilə
 - `python -m tests.hard_eval --mode offline --suite challenge` daxili məşqi başladır. Digər dəstlər `fresh`, `holdout` və `transfer` adlanır. Bunlar rəsmi müsabiqə nəticəsi vermir.
 - `python -m tests.load_chat --backend redis --users 2 10 50 100` müvəqqəti lokal Redis ilə paralel dialoqları yoxlayır.
 - `python tools/compare_openai.py --help` müqayisə seçimlərini göstərir. `--live` açıq şəkildə verildikdə real sorğular göndərilir. Uyğun ölçmə saxlanıbsa `python run.py --best-measured` istifadə edilə bilər.
-- `python -m ayla.vector_store build` yalnız bilik bazası dəyişdikdə istifadə olunur. Bu əməliyyat ödənişli embedding sorğuları göndərir. İndeksi yoxlayıb paketdəki sabit nəzarət dəyərini yeniləmədən buraxılış hazırlama.
+- `python -m digicell.vector_store build` yalnız bilik bazası dəyişdikdə istifadə olunur. Bu əməliyyat ödənişli embedding sorğuları göndərir. İndeksi yoxlayıb paketdəki sabit nəzarət dəyərini yeniləmədən buraxılış hazırlama.
 
 ## Buraxılış
 

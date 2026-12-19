@@ -14,7 +14,7 @@ import anyio
 from fastapi import FastAPI
 from starlette.responses import JSONResponse
 
-from ayla.ingress import IngressMiddleware
+from digicell.ingress import IngressMiddleware
 from kit.service import Store as Organizer
 from tests.e2e import BUY
 
@@ -70,18 +70,18 @@ class DuplicateAdmissionTests(unittest.IsolatedAsyncioTestCase):
             patch.dict(
                 os.environ,
                 {
-                    "AYDIN_PRACTICE": "0",
-                    "AYDIN_PROVIDER": "openai",
+                    "DIGICELL_PRACTICE": "0",
+                    "DIGICELL_PROVIDER": "openai",
                     "OPENAI_API_KEY": "",
-                    "AYDIN_STATE_DIR": tmp,
+                    "DIGICELL_STATE_DIR": tmp,
                 },
                 clear=True,
             ),
         ):
-            from ayla import dialogue, transport
+            from digicell import dialogue, transport
 
             api = runpy.run_path(
-                str(Path(dialogue.__file__).with_name("api.py")), run_name="ayla._check"
+                str(Path(dialogue.__file__).with_name("api.py")), run_name="digicell._check"
             )
             routes = FastAPI()
             routes.post("/chat")(api["chat"])

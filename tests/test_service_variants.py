@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from ayla.dialogue import KB, respond
+from digicell.dialogue import KB, respond
 from tests.test_payments import account
 
 
@@ -13,8 +13,8 @@ class ServiceVariants(unittest.TestCase):
         self.user = account()
         for guard in (
             patch.object(KB.ai, "enabled", False),
-            patch("ayla.dialogue.confirm", side_effect=AssertionError("unexpected charge")),
-            patch("ayla.dialogue.quote", side_effect=AssertionError("unexpected quote")),
+            patch("digicell.dialogue.confirm", side_effect=AssertionError("unexpected charge")),
+            patch("digicell.dialogue.quote", side_effect=AssertionError("unexpected quote")),
         ):
             guard.start()
             self.addCleanup(guard.stop)

@@ -82,16 +82,16 @@ def cluster(backend, *, live=False):
     class Server(e2e.Integration):
         pass
 
-    with tempfile.TemporaryDirectory(prefix="ayla-load-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="digicell-load-") as tmp:
         try:
             env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TMP", "TEMP") if k in os.environ}
             port = e2e.free_port()
             hp = f"http://{e2e.HOST}:{port}"
             env.update(
-                AYDIN_STATE_DIR=tmp,
+                DIGICELL_STATE_DIR=tmp,
                 HP_URL=hp,
-                AYDIN_PRACTICE="0",
-                AYDIN_PROVIDER="openai",
+                DIGICELL_PRACTICE="0",
+                DIGICELL_PROVIDER="openai",
                 OPENAI_API_KEY="",
                 PYTHONUTF8="1",
                 PYTHONDONTWRITEBYTECODE="1",
@@ -108,9 +108,9 @@ def cluster(backend, *, live=False):
                 env["REDIS_URL"] = start_redis(Server, tmp)
             if live:
                 env.update(
-                    AYDIN_PROVIDER="openai",
+                    DIGICELL_PROVIDER="openai",
                     OPENAI_API_KEY=os.environ["OPENAI_API_KEY"],
-                    AYDIN_VECTOR_MODE="hybrid",
+                    DIGICELL_VECTOR_MODE="hybrid",
                     OMP_NUM_THREADS="1",
                     OPENBLAS_NUM_THREADS="1",
                 )
@@ -122,7 +122,7 @@ def cluster(backend, *, live=False):
                     [
                         "-m",
                         "uvicorn",
-                        "ayla.api:app",
+                        "digicell.api:app",
                         "--host",
                         e2e.HOST,
                         "--port",

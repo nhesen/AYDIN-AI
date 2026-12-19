@@ -1,5 +1,5 @@
 'use strict';
-// Run against a loopback practice server (AYDIN_PROVIDER=openai OPENAI_API_KEY=).
+// Run against a loopback practice server (DIGICELL_PROVIDER=openai OPENAI_API_KEY=).
 // UI_PORT defaults to 8080. --preview opens the checked-in screens interactively.
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -32,20 +32,20 @@ async function launchPage(ctx) {
   const page = await ctx.newPage();
   await page.goto(url);
   await wait(page,'#home');
-  assert.match(await page.title(),/NƏBZ/);
-  assert.equal(await page.locator('.word').textContent(),'NƏBZ');
+  assert.match(await page.title(),/DigiCell/);
+  assert.equal(await page.locator('.word').textContent(),'DigiCell');
   return page;
 }
 async function fits(page) {
   const issues = await page.evaluate(() => {
-    const nodes = document.querySelectorAll('html, #surface, #home, .splash, .dock, .dock button, .top, .scroll, .nabz-scroll-page, #nabz-workspace *, #home button:not(.hero-mascot), #detail');
+    const nodes = document.querySelectorAll('html, #surface, #home, .splash, .dock, .dock button, .top, .scroll, .digicell-scroll-page, #digicell-workspace *, #home button:not(.hero-mascot), #detail');
     return [...nodes].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1 &&
       !el.matches('input,textarea,svg,svg *')).map(el => el.id || el.className || el.tagName);
   });
   assert.deepEqual(issues, [], 'Horizontal overflow in ' + issues.join(', '));
 }
 async function session(page) {
-  return page.evaluate(() => JSON.parse(sessionStorage.getItem('ayla.practice.v1')));
+  return page.evaluate(() => JSON.parse(sessionStorage.getItem('digicell.practice.v1')));
 }
 async function haveBalance(page, mobile, wallet, count) {
   await wait(page,'[data-mobile]');
@@ -218,7 +218,7 @@ async function isolation(browser) {
   await haveBalance(page,'0,00','2,00',1);
   await click(other,'Hesabım');
   await haveBalance(other,'6,00','5,00',0);
-  await click(other,'NƏBZ');
+  await click(other,'DigiCell');
   const code = String(100000 + Math.floor(Math.random()*900000));
   await other.route('**/ui/message', async route => {
     // Deliberately inject an echo into a real support turn to test all display sinks.
@@ -418,9 +418,22 @@ async function reloadDuringConfirmation(browser) {
         timer = setTimeout(() => reject(Error('Missing receipt')),8000);
       })]);
     } finally { clearTimeout(timer); }
+    // Model an installed older UI updating after the payment was sent.
+    await page.evaluate(() => {
+      for (const suffix of ['', '.topics']) {
+        const key = 'digicell.practice.v1' + suffix;
+        const saved = sessionStorage.getItem(key);
+        if (saved !== null) sessionStorage.setItem('ayla.practice.v1' + suffix, saved);
+        sessionStorage.removeItem(key);
+      }
+      localStorage.removeItem('DigiCell_App-theme');
+      localStorage.setItem('NEBZ_App-theme','light');
+    });
     await page.reload();
     await haveBalance(page,'0,00','2,00',1);
     assert.ok((await session(page)).session === initial.session);
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('ayla.practice.v1')),null);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     assert.equal(await page.locator('[data-act=confirm]').count(),0);
     assert.equal(confirmations,1);
   } finally { release(); await ctx.close(); }
@@ -435,7 +448,7 @@ async function upgradeCache(browser) {
     const supported = await page.evaluate(() => 'serviceWorker' in navigator);
     if (!supported) return;
     await page.evaluate(async () => {
-      for (const name of ['nebz-app-v2', 'nebz-app-ayla-v4', 'nebz-app-ayla-v5', 'unrelated']) {
+      for (const name of ['nebz-app-v2', 'nebz-app-ayla-v4', 'nebz-app-v13', 'digicell-app-v13', 'unrelated']) {
         const cache = await caches.open(name);
         await cache.put('/static/index.html', new Response('obsolete demo'));
       }
@@ -444,20 +457,21 @@ async function upgradeCache(browser) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout:15000});
     const names = await page.evaluate(() => caches.keys());
     assert.ok(names.includes('unrelated'));
-    assert.ok(!names.includes('nebz-app-v2') && !names.includes('nebz-app-ayla-v4'));
-    assert.equal(names.filter(n=>n.startsWith('nebz-app-')).length,1);
+    for (const old of ['nebz-app-v2','nebz-app-ayla-v4','nebz-app-v13','digicell-app-v13'])
+      assert.ok(!names.includes(old),'Retired cache remains: '+old);
+    assert.equal(names.filter(n=>n.startsWith('digicell-app-')).length,1);
     await ctx.setOffline(true);
     const offline = await page.evaluate(async () => {
       const html = await (await fetch('/static/index.html')).text();
       const config = await fetch('/ui/config', {cache:'no-store'}).catch(()=>null);
-      return [html.includes('NƏBZ'), html.includes('obsolete demo'), config === null];
+      return [html.includes('DigiCell'), html.includes('obsolete demo'), config === null];
     });
     assert.deepEqual(offline, [true,false,true]);
     console.log('Old UI caches removed, offline assets current, API uncached');
   } finally { await ctx.close(); }
 }
 
-async function animatedNebz(browser) {
+async function animatedDigiCell(browser) {
   const ctx = await context(browser,390,844);
   await ctx.addInitScript(() => {
     // Exercise dictation without requesting a microphone or contacting a provider.
@@ -498,7 +512,7 @@ async function animatedNebz(browser) {
     await click(page,'Hərəkəti başlat');
     await running('.robot-hand','waveHello');
     await click(page,'Göstər');
-    await page.locator('#nabz-upload').setInputFiles({
+    await page.locator('#digicell-upload').setInputFiles({
       name:'sample.png', mimeType:'image/png',
       buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+tmQQAAAAASUVORK5CYII=','base64')
     });
@@ -508,7 +522,7 @@ async function animatedNebz(browser) {
     await click(page,'Mətni araşdır');
     assert.match(await page.locator('#analysis').innerText(),/13,50/);
     await click(page,'Dəstək al');
-    await page.locator('.nabz-support-step').first().click();
+    await page.locator('.digicell-support-step').first().click();
     await click(page,'Müraciət xülasəsini hazırla');
     assert.match(await page.locator('#detail').innerText(),/Mobil internet/);
     await click(page,'Bağla');
@@ -520,12 +534,12 @@ async function animatedNebz(browser) {
     await click(page,'Danış');
     await click(page,'Dinləməyə başla');
     await page.waitForFunction(()=>document.querySelector('#input')?.value === 'Bəli, təsdiq edirəm.');
-    await running('.nabz-welcome-mascot img','chatFloat');
+    await running('.digicell-welcome-mascot img','chatFloat');
     assert.deepEqual(requests,[]);
     assert.ok(alertReads.length > 0,'Chat must check read-only operator notices');
     await page.locator('#input').fill('');
     await click(page,'Paketlər');
-    await running('.nabz-pack-card','packFloat');
+    await running('.digicell-pack-card','packFloat');
     await click(page,'Təklif al');
     await wait(page,'[data-act=confirm]');
     await click(page,'Təsdiq edirəm');
@@ -539,10 +553,10 @@ async function animatedNebz(browser) {
     await click(page,'Əsas');
     assert.equal(await page.locator('#balance').textContent(),'••••');
     await click(page,'Hesabım');
-    assert.doesNotMatch(await page.locator('.nabz-history-row').innerText(),/9,00/);
+    assert.doesNotMatch(await page.locator('.digicell-history-row').innerText(),/9,00/);
     await click(page,'Məbləğləri göstər');
-    assert.match(await page.locator('.nabz-history-row').innerText(),/9,00/);
-    console.log('NƏBZ animations, pause, local image, support, speech draft, live home cards OK');
+    assert.match(await page.locator('.digicell-history-row').innerText(),/9,00/);
+    console.log('DigiCell animations, pause, local image, support, speech draft, live home cards OK');
   } finally { await ctx.close(); }
 }
 
@@ -563,7 +577,7 @@ async function run() {
       await page.waitForEvent('close',{timeout:0});
       return;
     }
-    await animatedNebz(browser);
+    await animatedDigiCell(browser);
     for (const [w,h] of [[320,640],[390,844],[430,932],[768,1024],[1440,900]]) {
       for (const scale of [100,200]) await layout(browser,w,h,scale);
     }

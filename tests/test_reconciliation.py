@@ -9,8 +9,8 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla import payments
-from ayla.reconciliation import recover
+from digicell import payments
+from digicell.reconciliation import recover
 from kit.service import Store as Organizer
 from tests.test_payments import account, activation, turn
 
@@ -217,16 +217,16 @@ class ReconciliationTests(unittest.TestCase):
 
 class EventRecoveryTests(unittest.TestCase):
     def test_event_reopens_session_and_recovers_without_another_activation(self):
-        from ayla import dialogue, transport
+        from digicell import dialogue, transport
 
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.dict(
                 os.environ,
                 {
-                    "AYDIN_STATE_DIR": tmp,
-                    "AYDIN_PRACTICE": "0",
-                    "AYDIN_PROVIDER": "openai",
+                    "DIGICELL_STATE_DIR": tmp,
+                    "DIGICELL_PRACTICE": "0",
+                    "DIGICELL_PROVIDER": "openai",
                     "OPENAI_API_KEY": "",
                 },
                 clear=True,
@@ -266,7 +266,7 @@ class EventRecoveryTests(unittest.TestCase):
                 return result
 
             with patch.object(transport, "call", side_effect=dispatch) as calls:
-                api = runpy.run_path(path, run_name="ayla._before_restart")
+                api = runpy.run_path(path, run_name="digicell._before_restart")
                 buy = "2 GB əlavə internet paketi al."
                 self.assertIn("HP-06", submit(api, buy)["source_ids"])
                 unknown = submit(api, "Bəli.")
@@ -275,7 +275,7 @@ class EventRecoveryTests(unittest.TestCase):
                 failed_read = False
 
                 # Instantiate a new store and route set over the same disk.
-                fresh = runpy.run_path(path, run_name="ayla._after_restart")
+                fresh = runpy.run_path(path, run_name="digicell._after_restart")
                 self.assertIsNot(api["db"], fresh["db"])
                 persisted = fresh["db"].snapshot("chat", sid)
                 self.assertIn("unresolved", persisted)

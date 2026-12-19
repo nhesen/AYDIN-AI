@@ -1,7 +1,9 @@
-"""NƏBZ staff board. Never forward transcripts, bearer tokens or account identifiers."""
+"""DigiCell staff board. Never forward transcripts, bearer tokens or account identifiers."""
 from __future__ import annotations
 
 import os
+
+from . import config
 import secrets
 import time
 from pathlib import Path
@@ -28,13 +30,13 @@ GUIDE = {
 
 
 def enabled():
-    token = os.getenv("NEBZ_ADMIN_TOKEN", "")
+    token = config.get("DIGICELL_ADMIN_TOKEN", "")
     return len(token) >= 32 and token.isascii() and token.isalnum()
 
 
 def authorize(authorization: str = Header(default="")):
     if not enabled() or not secrets.compare_digest(
-        authorization.encode(), ("Bearer " + os.environ["NEBZ_ADMIN_TOKEN"]).encode()
+        authorization.encode(), ("Bearer " + config.get("DIGICELL_ADMIN_TOKEN", "")).encode()
     ):
         raise HTTPException(401, "Giriş açarını yoxlayın.")
 
@@ -56,7 +58,7 @@ def incident(db, code, sid, state):
         status = row.get("status", "watch")
     state.setdefault("watch", {})[code] = now
     if status == "open":
-        return f"NƏBZ dəstək qrupu bu mövzuda ümumi nasazlığı təsdiqləyib. {GUIDE[code]}"
+        return f"DigiCell dəstək qrupu bu mövzuda ümumi nasazlığı təsdiqləyib. {GUIDE[code]}"
     return ""
 
 
@@ -95,7 +97,7 @@ def forward(db, state, sid):
                 return say("Müraciət növbəsi doludur. Xülasəni rəsmi onlayn dəstəyə kopyalayın.", "SUP-01", "HP-08")
             entries[token] = {"at": now, "text": offered["text"], "topic": offered["topic"]}
         inbox["entries"] = entries
-    return say("Yalnız xülasə NƏBZ operator panelinə göndərildi. Canlı operatora qoşulma baş verməyib.", "HP-08")
+    return say("Yalnız xülasə DigiCell operator panelinə göndərildi. Canlı operatora qoşulma baş verməyib.", "HP-08")
 
 
 def after_turn(db, state, turn, result, account):
@@ -112,7 +114,7 @@ def after_turn(db, state, turn, result, account):
     if result.get("summary"):
         state["handoff"] = {"text": result["summary"][:700], "topic": group or "other", "turn": key(turn["request_id"])}
         result["suggestions"] = [care.FORWARD, *result.get("suggestions", [])][:3]
-        result["reply"] += f" Yalnız xülasəni NƏBZ panelinə ötürmək üçün “{care.FORWARD}” yazın."
+        result["reply"] += f" Yalnız xülasəni DigiCell panelinə ötürmək üçün “{care.FORWARD}” yazın."
     if code in CODES:
         message = incident(db, code, turn["session_id"], state)
         if message:

@@ -11,10 +11,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla import vector_store as vs
-from ayla.dialogue_ai import project, respond
-from ayla.knowledge import Knowledge
-from ayla.openai_api import observe_selection
+from digicell import vector_store as vs
+from digicell.dialogue_ai import project, respond
+from digicell.knowledge import Knowledge
+from digicell.openai_api import observe_selection
 from tests.load_chat import timings
 from tests.test_payments import account
 
@@ -44,10 +44,10 @@ def retrieval(rows, kb, matrix):
 
 
 def dialogue(rows, mode):
-    from ayla import dialogue as d
+    from digicell import dialogue as d
 
     # A fresh index and a fresh query cache for every variant.
-    with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE=mode):
+    with patch.dict(os.environ, DIGICELL_PROVIDER="openai", DIGICELL_VECTOR_MODE=mode):
         kb = Knowledge()
 
     def run(item):
@@ -80,7 +80,7 @@ def main():
     if not args.live and not args.queries:
         parser.error("Choose --queries or --live")
     rows = json.loads(QUESTIONS.read_text(encoding="utf-8"))
-    with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE="hybrid"):
+    with patch.dict(os.environ, DIGICELL_PROVIDER="openai", DIGICELL_VECTOR_MODE="hybrid"):
         kb = Knowledge()
     if args.queries:
         matrix = np.load(args.queries, allow_pickle=False)

@@ -10,9 +10,9 @@ from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
-from ayla import dialogue_ai
-from ayla import vector_store as vs
-from ayla.knowledge import Knowledge
+from digicell import dialogue_ai
+from digicell import vector_store as vs
+from digicell.knowledge import Knowledge
 
 
 class CorpusTests(unittest.TestCase):
@@ -30,8 +30,8 @@ class VectorTests(unittest.TestCase):
     def setUp(self):
         env = patch.dict(
             os.environ,
-            AYDIN_PROVIDER="openai",
-            AYDIN_VECTOR_MODE="hybrid",
+            DIGICELL_PROVIDER="openai",
+            DIGICELL_VECTOR_MODE="hybrid",
             OPENAI_API_KEY="unit-test-only",
             HP_KIT="",
         )

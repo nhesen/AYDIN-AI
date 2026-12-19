@@ -6,7 +6,7 @@ import unittest
 
 from fastapi import FastAPI, Request
 
-from ayla.ingress import IngressMiddleware
+from digicell.ingress import IngressMiddleware
 
 JSON = (b"content-type", b"application/json")
 CHUNKED = (b"transfer-encoding", b"chunked")

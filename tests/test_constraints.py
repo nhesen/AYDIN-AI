@@ -2,8 +2,8 @@
 
 import unittest
 
-from ayla.constraints import consent, limits, no_wallet, wallet_permission
-from ayla.knowledge import normalize
+from digicell.constraints import consent, limits, no_wallet, wallet_permission
+from digicell.knowledge import normalize
 
 
 class ConstraintTests(unittest.TestCase):

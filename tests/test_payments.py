@@ -5,7 +5,7 @@ import unittest
 from copy import deepcopy
 from unittest.mock import call, patch
 
-from ayla import payments as pay
+from digicell import payments as pay
 
 
 def turn(rid):

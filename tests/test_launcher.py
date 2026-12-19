@@ -22,7 +22,7 @@ class LauncherTests(unittest.TestCase):
         self.terminal = self.enter(patch.object(run.sys, "stdin"))
         self.terminal.isatty.return_value = False
         self.smoke = Mock(return_value=(True, "Connected"))
-        self.enter(patch.dict(run.sys.modules, {"ayla.openai_api": SimpleNamespace(smoke_test=self.smoke)}))
+        self.enter(patch.dict(run.sys.modules, {"digicell.openai_api": SimpleNamespace(smoke_test=self.smoke)}))
         child = SimpleNamespace(poll=lambda: 0, returncode=0)
         self.launch = self.enter(patch.object(run, "process", return_value=nullcontext(child)))
         self.check = self.enter(patch.object(run, "check_port"))
@@ -43,8 +43,8 @@ class LauncherTests(unittest.TestCase):
         database = Path(command[command.index("--db") + 1])
         env = api.args[1]
         self.assertEqual(env["HP_URL"], "http://127.0.0.1:8765")
-        self.assertEqual(env["AYDIN_PRACTICE"], "1")
-        self.assertEqual(Path(env["AYDIN_STATE_DIR"]), database.parent)
+        self.assertEqual(env["DIGICELL_PRACTICE"], "1")
+        self.assertEqual(Path(env["DIGICELL_STATE_DIR"]), database.parent)
         self.assertFalse(database.parent.exists())
         self.browser.assert_called_once_with("http://127.0.0.1:8080/")
 
@@ -59,24 +59,24 @@ class LauncherTests(unittest.TestCase):
                 self.browser.reset_mock()
                 os.environ["HP_URL"] = f"http://{host}:8765"
                 if flag is not None:
-                    os.environ["AYDIN_PRACTICE"] = flag
+                    os.environ["DIGICELL_PRACTICE"] = flag
                 run.start(self.args)
                 self.assertEqual(self.launch.call_count, 1)
-                self.assertEqual(self.launch.call_args.args[1]["AYDIN_PRACTICE"], expected)
+                self.assertEqual(self.launch.call_args.args[1]["DIGICELL_PRACTICE"], expected)
                 self.assertEqual(self.browser.called, expected == "1")
 
     def test_event_launches_only_the_api_and_is_scoped_to_its_child(self):
-        os.environ.update(OPENAI_API_KEY="test-only-value", AYDIN_PRACTICE="1")
+        os.environ.update(OPENAI_API_KEY="test-only-value", DIGICELL_PRACTICE="1")
         self.assertEqual(self.cli("--event"), 0)
         self.launch.assert_called_once()
         command, env = self.launch.call_args.args[:2]
-        self.assertIn("ayla.api:app", command)
+        self.assertIn("digicell.api:app", command)
         self.assertIn("--no-access-log", command)
         self.assertEqual(env["HP_URL"], "https://related-chair-salvaging.ngrok-free.dev")
-        self.assertEqual(env["AYDIN_PRACTICE"], "0")
-        self.assertEqual(env["AYDIN_PROVIDER"], "openai")
+        self.assertEqual(env["DIGICELL_PRACTICE"], "0")
+        self.assertEqual(env["DIGICELL_PROVIDER"], "openai")
         self.assertNotIn("HP_URL", os.environ)
-        self.assertEqual(os.environ["AYDIN_PRACTICE"], "1")
+        self.assertEqual(os.environ["DIGICELL_PRACTICE"], "1")
         self.browser.assert_not_called()
         self.assertNotIn("test-only-value", str(self.output.call_args_list))
         script = (run.ROOT / "EVENT.cmd").read_text(encoding="ascii")
@@ -128,7 +128,7 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(self.cli(), 0)
         self.prompt.assert_called_once()
         api_env = self.launch.call_args.args[1]
-        self.assertEqual(api_env["AYDIN_PROVIDER"], "openai")
+        self.assertEqual(api_env["DIGICELL_PROVIDER"], "openai")
         self.assertEqual(api_env["OPENAI_API_KEY"], "test-only-input")
         self.assertNotIn("OPENAI_API_KEY", os.environ)
         self.smoke.assert_not_called()
@@ -136,13 +136,13 @@ class LauncherTests(unittest.TestCase):
 
 
     def test_only_api_receives_inherited_key(self):
-        os.environ.update(AYDIN_PROVIDER="openai", OPENAI_API_KEY="test-only-value")
+        os.environ.update(DIGICELL_PROVIDER="openai", OPENAI_API_KEY="test-only-value")
         self.browser.side_effect = lambda url: self.assertNotIn("OPENAI_API_KEY", os.environ)
         self.assertEqual(self.cli(), 0)
         kit, api = self.launch.call_args_list
         self.assertNotIn("OPENAI_API_KEY", kit.args[1])
         self.assertEqual(api.args[1]["OPENAI_API_KEY"], "test-only-value")
-        self.assertEqual(api.args[1]["AYDIN_PROVIDER"], "openai")
+        self.assertEqual(api.args[1]["DIGICELL_PROVIDER"], "openai")
         self.assertEqual(os.environ["OPENAI_API_KEY"], "test-only-value")
         for cmd in (kit, api):
             self.assertNotIn("test-only-value", str(cmd.args[0]))
@@ -152,21 +152,21 @@ class LauncherTests(unittest.TestCase):
 
     def test_openai_prompt_does_not_persist_or_probe(self):
         os.environ.pop("OPENAI_API_KEY", None)
-        os.environ["AYDIN_PROVIDER"] = "unsupported"
+        os.environ["DIGICELL_PROVIDER"] = "unsupported"
         self.terminal.isatty.return_value = True
         self.assertEqual(self.cli("--openai"), 0)
         self.prompt.assert_called_once()
         kit, api = self.launch.call_args_list
         self.assertNotIn("OPENAI_API_KEY", kit.args[1])
         self.assertEqual(api.args[1]["OPENAI_API_KEY"], "test-only-input")
-        self.assertEqual(api.args[1]["AYDIN_PROVIDER"], "openai")
+        self.assertEqual(api.args[1]["DIGICELL_PROVIDER"], "openai")
         self.assertNotIn("OPENAI_API_KEY", os.environ)
         self.assertNotIn("test-only-input", str(self.output.call_args_list))
         self.smoke.assert_not_called()
 
     def test_noninteractive_missing_key_never_starts(self):
         os.environ.pop("OPENAI_API_KEY", None)
-        os.environ["AYDIN_PROVIDER"] = "openai"
+        os.environ["DIGICELL_PROVIDER"] = "openai"
         for flags in ((), ("--openai",), ("--check-openai",)):
             with self.subTest(flags=flags):
                 self.assertEqual(self.cli(*flags), 1)
@@ -187,10 +187,10 @@ class LauncherTests(unittest.TestCase):
     def test_single_smoke_check_without_services(self):
         os.environ.pop("OPENAI_API_KEY", None)
         self.terminal.isatty.return_value = True
-        os.environ["AYDIN_PROVIDER"] = "unsupported"
+        os.environ["DIGICELL_PROVIDER"] = "unsupported"
 
         def check():
-            self.assertEqual(os.environ["AYDIN_PROVIDER"], "openai")
+            self.assertEqual(os.environ["DIGICELL_PROVIDER"], "openai")
             self.assertEqual(os.environ["OPENAI_API_KEY"], "test-only-input")
             return True, "Connected"
 
@@ -202,7 +202,7 @@ class LauncherTests(unittest.TestCase):
         self.launch.assert_not_called()
         self.browser.assert_not_called()
         self.assertNotIn("OPENAI_API_KEY", os.environ)
-        self.assertEqual(os.environ["AYDIN_PROVIDER"], "unsupported")
+        self.assertEqual(os.environ["DIGICELL_PROVIDER"], "unsupported")
         self.assertIn("Connected", str(self.output.call_args))
         self.assertNotIn("test-only-input", str(self.output.call_args_list))
 
@@ -223,8 +223,8 @@ class LauncherTests(unittest.TestCase):
             return text.splitlines()
 
         setup = script("BASLA.cmd")
-        self.assertIn('if not defined AYDIN_PROVIDER set "AYDIN_PROVIDER=openai"', setup)
-        self.assertIn('if not defined AYDIN_OPENAI_MODE set "AYDIN_OPENAI_MODE=fast"', setup)
+        self.assertIn('if not defined DIGICELL_PROVIDER set "DIGICELL_PROVIDER=openai"', setup)
+        self.assertIn('if not defined DIGICELL_OPENAI_MODE set "DIGICELL_OPENAI_MODE=fast"', setup)
         clear = setup.index('set "OPENAI_API_KEY="')
         self.assertEqual(setup[clear - 1], "setlocal")
         restore = setup.index("endlocal")
@@ -265,18 +265,18 @@ class LauncherTests(unittest.TestCase):
                 self.assertNotIn("OPENAI_API_KEY", script)
                 lines = script.splitlines()
                 self.assertTrue(lines[1].startswith("setlocal "))
-                self.assertEqual(lines[2], 'set "AYDIN_PROVIDER=openai"')
-                self.assertEqual(lines[3], f'set "AYDIN_OPENAI_MODE={mode}"')
+                self.assertEqual(lines[2], 'set "DIGICELL_PROVIDER=openai"')
+                self.assertEqual(lines[3], f'set "DIGICELL_OPENAI_MODE={mode}"')
                 self.assertEqual(lines[4:], [r'call "%~dp0..\..\BASLA.cmd" --openai %*', "exit /b %errorlevel%"])
 
 
     def test_headless_default_uses_openai(self):
         self.assertEqual(self.cli("--no-browser"), 0)
-        self.assertEqual(self.launch.call_args.args[1]["AYDIN_PROVIDER"], "openai")
+        self.assertEqual(self.launch.call_args.args[1]["DIGICELL_PROVIDER"], "openai")
         self.prompt.assert_not_called()
 
     def test_unsupported_provider_never_starts(self):
-        os.environ["AYDIN_PROVIDER"] = "unsupported"
+        os.environ["DIGICELL_PROVIDER"] = "unsupported"
         self.assertEqual(self.cli(), 1)
         self.launch.assert_not_called()
         self.prompt.assert_not_called()

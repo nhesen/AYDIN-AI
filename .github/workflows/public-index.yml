@@ -20,4 +20,4 @@ jobs:
           python-version: '3.12'
       - run: 'python -m pip install --only-binary=:all: -r requirements-vector.txt'
       - name: Verify pinned vectors without rebuilding or accessing external services
-        run: python -m ayla.vector_store verify
+        run: python -m digicell.vector_store verify

@@ -3,9 +3,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.cancellation import order_condition, withdraws_order
-from ayla.knowledge import normalize_order
+from digicell import dialogue
+from digicell.cancellation import order_condition, withdraws_order
+from digicell.knowledge import normalize_order
 from tests.test_payments import account, turn
 
 

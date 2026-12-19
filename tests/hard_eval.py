@@ -197,7 +197,7 @@ def replay_transport():
 
 def run(mode, suite="challenge"):
     cases = inputs(suite)
-    with tempfile.TemporaryDirectory(prefix="aydin-hard-") as tmp, ExitStack() as cleanup:
+    with tempfile.TemporaryDirectory(prefix="digicell-hard-") as tmp, ExitStack() as cleanup:
         client = e2e.Integration()
         port = e2e.free_port()
         client.hp = f"http://127.0.0.1:{port}"
@@ -207,13 +207,13 @@ def run(mode, suite="challenge"):
                 dict(
                     HP_URL=client.hp,
                     HP_KIT=str(e2e.ROOT / "kit"),
-                    AYDIN_STATE_DIR=tmp,
-                    AYDIN_PROVIDER="openai",
+                    DIGICELL_STATE_DIR=tmp,
+                    DIGICELL_PROVIDER="openai",
                     # Saved model plans are tied to the original GPT-6.2 payload.
-                    AYDIN_OPENAI_MODE=(
-                        "ultrafast" if mode == "replay" else os.environ.get("AYDIN_OPENAI_MODE", "")
+                    DIGICELL_OPENAI_MODE=(
+                        "ultrafast" if mode == "replay" else os.environ.get("DIGICELL_OPENAI_MODE", "")
                     ),
-                    AYDIN_PRACTICE="0",
+                    DIGICELL_PRACTICE="0",
                     NO_PROXY="127.0.0.1",
                     no_proxy="127.0.0.1",
                     PYTHONUTF8="1",
@@ -222,15 +222,15 @@ def run(mode, suite="challenge"):
         )
         os.environ.pop("REDIS_URL", None)
         if mode in ("offline", "replay"):
-            os.environ.pop("AYDIN_OPENAI_PROFILE", None)
+            os.environ.pop("DIGICELL_OPENAI_PROFILE", None)
         if mode == "openai":
             from run import openai_key
 
             os.environ["OPENAI_API_KEY"] = openai_key()
         else:
             os.environ.pop("OPENAI_API_KEY", None)
-        from ayla import dialogue_ai, openai_api
-        from ayla.api import KB, app
+        from digicell import dialogue_ai, openai_api
+        from digicell.api import KB, app
 
         class Service(e2e.Integration):
             env = {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
@@ -269,7 +269,7 @@ def run(mode, suite="challenge"):
                 yield trace
                 traces.append(trace)
 
-        cleanup.enter_context(patch("ayla.api.observe_selection", observe))
+        cleanup.enter_context(patch("digicell.api.observe_selection", observe))
         exercise(client, cases, counter, selector, traces)
         ts = [t for case in cases for t in case["turns"]]
         if mode in ("offline", "replay"):

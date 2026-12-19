@@ -4,9 +4,9 @@ import unittest
 from contextlib import ExitStack
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.amounts import resolve_amounts
-from ayla.knowledge import normalize_order
+from digicell import dialogue
+from digicell.amounts import resolve_amounts
+from digicell.knowledge import normalize_order
 from tests.test_payments import account, turn
 
 
@@ -20,7 +20,7 @@ class FundingBoundaries(unittest.TestCase):
         stack = ExitStack()
         self.addCleanup(stack.close)
         stack.enter_context(patch.object(dialogue.KB.ai, "enabled", False))
-        self.charge = stack.enter_context(patch("ayla.dialogue.confirm"))
+        self.charge = stack.enter_context(patch("digicell.dialogue.confirm"))
         self.charge.return_value = dialogue.say("OK", "HP-07", kind="success")
 
     def ask(self, text):

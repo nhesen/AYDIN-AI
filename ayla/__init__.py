@@ -1,1 +1,0 @@
-"""AYDIN AI — Ayla assistant."""

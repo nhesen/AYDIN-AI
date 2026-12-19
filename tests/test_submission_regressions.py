@@ -2,9 +2,9 @@
 import unittest
 from unittest.mock import patch
 
-from ayla import dialogue
-from ayla.knowledge import normalize_order
-from ayla.payments import remember_funding_limits, funding_allowed
+from digicell import dialogue
+from digicell.knowledge import normalize_order
+from digicell.payments import remember_funding_limits, funding_allowed
 from tests.test_payments import account, turn, pack
 
 

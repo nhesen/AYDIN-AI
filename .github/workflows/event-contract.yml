@@ -7,7 +7,7 @@ on:
       - ".github/workflows/event-contract.yml"
       - "Dockerfile"
       - ".dockerignore"
-      - "ayla/event.py"
+      - "digicell/event.py"
       - "tests/test_event_contract.py"
 permissions:
   contents: read
@@ -20,13 +20,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Build evaluation image
-        run: docker build -t ayla-event .
+        run: docker build -t digicell-event .
       - name: Check event API without internet, credentials or practice data
         run: |
           set -eu
-          docker run -d --name ayla --network none -e PORT=9005 -e AYDIN_PROVIDER=openai -e OPENAI_API_KEY=container-test-only -e AYDIN_VECTOR_MODE=off ayla-event
-          trap 'docker logs ayla && docker rm -f ayla' EXIT
-          docker exec -i ayla python - <<'PY'
+          docker run -d --name digicell --network none -e PORT=9005 -e DIGICELL_PROVIDER=openai -e OPENAI_API_KEY=container-test-only -e DIGICELL_VECTOR_MODE=off digicell-event
+          trap 'docker logs digicell && docker rm -f digicell' EXIT
+          docker exec -i digicell python - <<'PY'
           import http.client
           import json
           import time
@@ -59,4 +59,4 @@ jobs:
           PY
       - name: Run local event contract with rotating synthetic tokens
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" -w /src ayla-event python -m unittest -v tests.test_event_contract tests.test_launcher
+          docker run --rm --network none -v "$PWD:/src:ro" -w /src digicell-event python -m unittest -v tests.test_event_contract tests.test_launcher
