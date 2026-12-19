@@ -31,7 +31,59 @@ MEASURED_PROFILES = tuple(
 )
 
 CHAT_LIMIT = 2.4
-_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="faq")
+
+
+def configured_capacity() -> int:
+    raw = os.getenv("AYDIN_OPENAI_MAX_INFLIGHT", "").strip() or "8"
+    if not raw.isascii() or not raw.isdecimal() or len(raw) > 2 or not 1 <= int(raw) <= 32:
+        raise ValueError("AYDIN_OPENAI_MAX_INFLIGHT üçün 1–32 arası tam ədəd seçin.")
+    return int(raw)
+
+
+class _CallPool:
+    """One bounded pool per process, covering both planning and FAQ calls."""
+
+    def __init__(self, size):
+        self._slots = threading.BoundedSemaphore(size)
+        self._executor = ThreadPoolExecutor(max_workers=size, thread_name_prefix="ayla-openai")
+
+    def run(self, operation):
+        # Reject overload before submit. ThreadPoolExecutor alone has an unbounded queue.
+        if not self._slots.acquire(blocking=False):
+            return None, "busy", None
+        deadline = time.monotonic() + CHAT_LIMIT
+
+        def execute():
+            # Never start a paid call if a delayed worker missed its deadline.
+            if time.monotonic() >= deadline:
+                return None, "slow", None
+            return operation()
+
+        try:
+            work = self._executor.submit(execute)
+        except RuntimeError:
+            self._slots.release()
+            return None, "busy", None
+        # A late DNS/TLS/read still consumes capacity. Only the worker finishing
+        # may release its slot. Its late result cannot change a trace or cache.
+        work.add_done_callback(lambda _: self._slots.release())
+        try:
+            result = work.result(timeout=max(0, deadline - time.monotonic()))
+        except FutureTimeout:
+            return None, "slow", None
+        return result if time.monotonic() <= deadline else (None, "slow", None)
+
+
+_POOL = None
+_POOL_LOCK = threading.Lock()
+
+
+def _shared_pool():
+    global _POOL
+    with _POOL_LOCK:
+        if _POOL is None:
+            _POOL = _CallPool(configured_capacity())
+        return _POOL
 
 
 def configured_tier():
@@ -195,8 +247,38 @@ class OpenAISelector:
         self.enabled = True
         self._cache = {}
         self._lock = threading.Lock()
-        self._gate = threading.BoundedSemaphore(2)
+        self._calls = _shared_pool()
         self._retry_after = 0.0
+        self._cooldowns = {}
+
+    def call(self, operation, scope, trace, clock):
+        """Keep transport failures local and reserve global backoff for provider limits."""
+        start = clock()
+        with self._lock:
+            if start < max(self._retry_after, self._cooldowns.get(scope, 0)):
+                if trace is not None:
+                    trace.update(status="unavailable", reason="cooldown")
+                return None
+
+        value, status, used = self._calls.run(operation)
+        now = clock()
+        if status in ("key", "limit", "access"):
+            with self._lock:
+                self._retry_after = max(self._retry_after, now + 15)
+        elif status == "unavailable" or (scope[0] == "faq" and status == "slow"):
+            # Transient errors only delay the affected dialogue or public FAQ.
+            # Invalid model output and local overload must not poison other turns.
+            with self._lock:
+                self._cooldowns.pop(scope, None)
+                if len(self._cooldowns) >= 256:
+                    self._cooldowns.pop(next(iter(self._cooldowns)))
+                self._cooldowns[scope] = now + 2
+        if trace is not None:
+            if status == "busy":
+                trace.update(status="unavailable", reason="capacity")
+            else:
+                trace.update(status=status, tier=used, elapsed_ms=round((now - start) * 1000))
+        return value
 
     def choose(self, query: str, candidates: dict[str, str]) -> str | None:
         if not self.enabled or not query or not 1 <= len(candidates) <= 4:
@@ -217,48 +299,19 @@ class OpenAISelector:
                 if trace is not None:
                     trace.update(status="cached", selected=saved[1], elapsed_ms=0)
                 return saved[1]
-            if start < self._retry_after or not self._gate.acquire(blocking=False):
-                if trace is not None:
-                    trace["status"] = "unavailable"
-                return None
-
-        # A socket timeout alone does not limit DNS + TLS + read time together.
-        # Keep the slot occupied until the worker exits, even on a late response.
-        try:
-            work = _POOL.submit(
-                _request,
-                query,
-                list(candidates.values()),
-                self.tier,
-                CHAT_LIMIT,
-                self.model,
-                self.effort,
-            )
-        except RuntimeError:
-            self._gate.release()
-            if trace is not None:
-                trace["status"] = "unavailable"
-            return None
-        work.add_done_callback(lambda _: self._gate.release())
-        try:
-            choice, status, used = work.result(timeout=max(0, CHAT_LIMIT - (time.monotonic() - start)))
-        except FutureTimeout:
-            work.cancel()
-            choice, status, used = None, "slow", None
-
-        now = time.monotonic()
+        excerpts = list(candidates.values())
+        choice = self.call(
+            lambda: _request(query, excerpts, self.tier, CHAT_LIMIT, self.model, self.effort),
+            ("faq", hash(cache_key)), trace, time.monotonic,
+        )
         selected = ids[choice - 1] if choice else None
-        with self._lock:
-            if choice is None:
-                self._retry_after = now + (2 if status in ("slow", "unavailable") else 15)
-            elif selected:
+        if selected:
+            with self._lock:
                 if len(self._cache) >= 128:
                     self._cache.pop(next(iter(self._cache)))
-                self._cache[cache_key] = (now + 300, selected)
-        if trace is not None:
-            trace.update(
-                status=status, selected=selected, elapsed_ms=round((now - start) * 1000), tier=used
-            )
+                self._cache[cache_key] = (time.monotonic() + 300, selected)
+            if trace is not None:
+                trace["selected"] = selected
         return selected
 
 

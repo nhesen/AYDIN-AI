@@ -16,8 +16,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import transport
 from .dialogue import DOC, KB, TARIFFS, assist, say
 from .dialogue_ai import respond
+from .ingress import IngressMiddleware
 from .openai_api import observe_selection
-from .payments import PACKS, get_account, public_account
+from .payments import PACKS, get_account, public_account, read_account
 from .state import Store, key, remember
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
@@ -82,12 +83,6 @@ async def invalid(_request, _exc):
 
 @app.middleware("http")
 async def headers(request: Request, call_next):
-    if request.method == "POST":
-        size = request.headers.get("content-length", "0")
-        if not size.isdigit() or len(size) > 8 or int(size) > 65536:
-            return JSONResponse({"detail": "Sorğu çox böyükdür."}, status_code=413)
-        if request.headers.get("content-type", "").split(";")[0].lower().strip() != "application/json":
-            return JSONResponse({"detail": "JSON tələb olunur."}, status_code=415)
     try:
         res = await call_next(request)
     except Exception:
@@ -103,6 +98,9 @@ async def headers(request: Request, call_next):
     return res
 
 
+app.add_middleware(IngressMiddleware)
+
+
 def process(turn, *, planner=None):
     rid = turn["request_id"]
     fp = key(turn["account_token"], turn["message"])
@@ -114,9 +112,17 @@ def process(turn, *, planner=None):
             if cached[0] != fp:
                 return say("Sorğunun məlumatları uyğun gəlmir. Yeni mesaj göndərin.", "HP-03")
             return cached[1]
-        account = get_account(turn)
+        # A turn token is single-use across request IDs. Keep only a digest,
+        # bounded by the same 80-turn window as response replay.
+        token_digest = key("turn", turn["account_token"])
+        if token_digest in state.get("accepted_tokens", []):
+            return say("Sorğunun məlumatları uyğun gəlmir. Yeni mesaj göndərin.", "HP-03")
+        status, account = read_account(turn)
         if account is None:
-            state.pop("pending", None)
+            # A delayed packet must not erase another turn's valid quote.
+            # For unknown upstream failures invalidate stale consent instead.
+            if status not in (401, 403):
+                state.pop("pending", None)
             return assist(
                 "Hesabı yoxlaya bilmədim. Alış sorğusu göndərilmədi.",
                 "Hesab məlumatlarımı yoxlamaq mümkün olmur.",
@@ -156,18 +162,30 @@ def process(turn, *, planner=None):
         result.setdefault("account", public_account(account))
         result["pending"] = bool(state.get("pending"))
         result.setdefault("kind", "info")
+        state["accepted_tokens"] = [*state.get("accepted_tokens", [])[-79:], token_digest]
+        # The public event contract has no UI fields. Do not retain a separate
+        # balance snapshot and an entire pack list for each replayable turn.
+        if not transport.PRACTICE:
+            result = {field: result[field] for field in ("reply", "source_ids")}
         remember(state, rid, fp, result)
         return result
 
 
 @app.get("/health")
-def health():
+async def health():
     return {
         "status": "ok",
         "practice": transport.PRACTICE,
         "sources": len(DOC),
         "provider": KB.ai.provider,
     }
+
+
+@app.get("/ready")
+def readiness():
+    if not db.ready():
+        return JSONResponse({"status": "unavailable"}, status_code=503)
+    return {"status": "ready"}
 
 
 @app.post("/chat")

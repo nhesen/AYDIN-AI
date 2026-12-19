@@ -195,6 +195,7 @@ def start(args):
         api_env = env.copy()
         if key:
             api_env["OPENAI_API_KEY"] = key
+            api_env.setdefault("AYDIN_VECTOR_MODE", "hybrid")
         services.append(
             stack.enter_context(
                 process(

@@ -3,6 +3,7 @@
 Index builds are explicit and offline from the web process. Only public KB
 documents and already-projected search terms may go to the embeddings API.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -34,8 +35,12 @@ def embed(texts, timeout):
     conn = http.client.HTTPSConnection("api.openai.com", timeout=timeout)
     try:
         body = json.dumps({"model": MODEL, "input": texts, "dimensions": DIM, "encoding_format": "float"})
-        conn.request("POST", "/v1/embeddings", body.encode(),
-                     {"Authorization": "Bearer " + secret, "Content-Type": "application/json"})
+        conn.request(
+            "POST",
+            "/v1/embeddings",
+            body.encode(),
+            {"Authorization": "Bearer " + secret, "Content-Type": "application/json"},
+        )
         response = conn.getresponse()
         if response.status != 200:
             raise RuntimeError(f"Embedding HTTP {response.status}")
@@ -57,8 +62,10 @@ def embed(texts, timeout):
 
 
 def fingerprint(corpus):
-    if not corpus or len({sid for sid, _ in corpus}) != len(corpus) or any(
-        sid.startswith("HP-") for sid, _ in corpus
+    if (
+        not corpus
+        or len({sid for sid, _ in corpus}) != len(corpus)
+        or any(sid.startswith("HP-") for sid, _ in corpus)
     ):
         raise ValueError("Only unique public sections may be indexed")
     raw = json.dumps([1, MODEL, DIM, corpus], ensure_ascii=False, separators=(",", ":"))
@@ -76,14 +83,18 @@ def build(corpus, destination=DEFAULT):
         with closing(sqlite3.connect(candidate)) as db, db:
             db.execute("CREATE TABLE manifest(version TEXT, model TEXT, dimension INTEGER)")
             db.execute("INSERT INTO manifest VALUES (?,?,?)", (digest, MODEL, DIM))
-            db.execute("CREATE TABLE vectors(source_id TEXT PRIMARY KEY, vector BLOB NOT NULL, checksum TEXT NOT NULL)")
+            db.execute(
+                "CREATE TABLE vectors(source_id TEXT PRIMARY KEY, vector BLOB NOT NULL, checksum TEXT NOT NULL)"
+            )
             for start in range(0, len(corpus), 48):
-                batch = corpus[start:start + 48]
+                batch = corpus[start : start + 48]
                 rows = embed([text for _, text in batch], timeout=35)
                 for (sid, _), row in zip(batch, rows, strict=True):
                     raw = row.astype("<f4").tobytes()
-                    db.execute("INSERT INTO vectors VALUES (?,?,?)",
-                               (sid, raw, hashlib.sha256(sid.encode() + raw).hexdigest()))
+                    db.execute(
+                        "INSERT INTO vectors VALUES (?,?,?)",
+                        (sid, raw, hashlib.sha256(sid.encode() + raw).hexdigest()),
+                    )
         VectorStore(corpus, candidate)
         os.replace(candidate, target)
     finally:
@@ -151,8 +162,17 @@ class VectorStore:
         ranking = ()
         try:
             ranking = self.nearest(embed([projection], timeout=0.55)[0])
-        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError,
-                AttributeError, OverflowError, RuntimeError, IndexError):
+        except (
+            OSError,
+            http.client.HTTPException,
+            ValueError,
+            KeyError,
+            TypeError,
+            AttributeError,
+            OverflowError,
+            RuntimeError,
+            IndexError,
+        ):
             pass  # A failed embedding leaves lexical retrieval and rules available.
         finally:
             with self._lock:
@@ -167,6 +187,7 @@ class VectorStore:
 
 def main():
     import argparse
+
     from .knowledge import Knowledge
 
     parser = argparse.ArgumentParser()

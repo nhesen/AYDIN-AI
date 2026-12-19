@@ -12,3 +12,7 @@
 **/*.sqlite*
 **/*.pyc
 **/__pycache__
+
+!requirements-vector.txt
+!data/
+!data/knowledge.sqlite3

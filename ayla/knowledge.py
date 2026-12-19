@@ -586,6 +586,15 @@ class Knowledge:
                         if key and len(w) < len(self._vocabulary.get(key, " " * 32)):
                             self._vocabulary[key] = w
         self._avg = sum(self._length.values()) / len(self.docs)
+        self.vectors = None
+        mode = os.environ.get("AYDIN_VECTOR_MODE", "off").strip().lower()
+        if mode not in ("hybrid", "off"):
+            raise ValueError("AYDIN_VECTOR_MODE must be hybrid or off")
+        if provider == "openai" and mode == "hybrid":
+            from .vector_store import DEFAULT, VectorStore
+
+            # Do not serve stale evidence. A selected snapshot must validate at boot.
+            self.vectors = VectorStore(self._corpus, os.environ.get("AYDIN_VECTOR_PATH") or DEFAULT)
         self._services = services
         self._service_pattern = (
             re.compile(
@@ -651,6 +660,25 @@ class Knowledge:
 
     def search(self, message: str, limit: int = 3) -> list[tuple[str, float]]:
         return self._rank(message)[0][: max(0, limit)]
+
+    def public_lexical(self, projection):
+        return [sid for sid, _ in self.search(projection, 16) if not sid.startswith("HP-")][:8]
+
+    def evidence(self, projection):
+        """Fuse ranks, not incompatible BM25 and cosine scores. Pin the lexical leader."""
+        lexical = self.public_lexical(projection)
+        if self.vectors is None:
+            return lexical[:3]
+        dense = [
+            sid for sid, _ in self.vectors.search_public(projection)
+            if sid in self.docs and not sid.startswith("HP-")
+        ]
+        scores = Counter()
+        for ranking in (lexical, dense):
+            for rank, sid in enumerate(ranking):
+                scores[sid] += 1.0 / (10 + rank)
+        merged = [sid for sid, _ in scores.most_common()]
+        return list(dict.fromkeys(lexical[:1] + merged))[:3]
 
     def answer(self, message: str) -> dict | None:
         ranked, selected, query = self._rank(message)

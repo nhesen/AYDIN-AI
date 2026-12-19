@@ -36,6 +36,8 @@ def main():
     if provider == "openai" and not os.getenv("OPENAI_API_KEY", "").strip():
         raise SystemExit("OpenAI rejimi üçün serverdə OPENAI_API_KEY təyin edin.")
     os.environ["AYDIN_PROVIDER"] = provider
+    if provider == "openai":
+        os.environ.setdefault("AYDIN_VECTOR_MODE", "hybrid")
     uvicorn.run(
         "ayla.api:app",
         host="0.0.0.0",

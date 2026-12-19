@@ -65,10 +65,14 @@ def public_account(a: dict | None) -> dict | None:
 
 
 def get_account(turn: dict) -> dict | None:
-    """Read through the current turn. Never retry an invalid authorization."""
+    return read_account(turn)[1]
+
+
+def read_account(turn: dict) -> tuple[int, dict | None]:
+    """Distinguish unauthenticated turns from an outage when preserving consent."""
     token = turn.get("account_token")
     if not _label(token):
-        return None
+        return 401, None
     # Retry a fast transient fault once. Do not spend a second full timeout
     # when the account service is already slow.
     start = monotonic()
@@ -78,10 +82,10 @@ def get_account(turn: dict) -> dict | None:
         except (OSError, ValueError):
             status, account = 0, None
         if status == 200:
-            return account if _valid(account) else None
+            return (200, account) if _valid(account) else (502, None)
         if status not in (0, 502, 503, 504) or monotonic() - start > 0.45:
             break
-    return None
+    return status, None
 
 
 def _info(text, *sources, **extra):
