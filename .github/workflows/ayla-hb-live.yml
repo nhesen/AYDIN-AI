@@ -1,4 +1,4 @@
-name: Astra unseen text comparison
+name: Astra Fast final live check
 on:
   push:
     branches: ["bench/ayla-hb-3b3a1b9-live"]
@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '8e5d8343be284b1664eb6bd69dbd13b0c9115ef6' && github.run_attempt == 1
+    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == 'd2b3ff413f987a114334aa1345f71d2275655a2c' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a6859362b745dd92b56d70b8e9df9e38492231bb
+          ref: ceda9ebef3c98846b8b738e899d2205b83bfdaed
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -36,7 +36,7 @@ jobs:
               name,profile,suite=task
               path=out/(name+"-"+suite+".json")
               env={k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","LD_LIBRARY_PATH","OPENAI_API_KEY","AYDIN_PROVIDER")}
-              env.update(PYTHONUTF8="1",AYDIN_OPENAI_PROFILE=profile)
+              env.update(PYTHONUTF8="1")
               subprocess.run([sys.executable,"-m","tests.hard_eval","--mode","openai","--suite",suite,"--out",str(path)],env=env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=360)
               x=json.loads(path.read_text())
               ts=[t for c in x["cases"] for t in c["turns"]]
@@ -46,8 +46,8 @@ jobs:
               if any(statuses[v] for v in ["limit","key","access"]): raise SystemExit("Account error")
           def series(jobs):
               for job in jobs: run(job)
-          with ThreadPoolExecutor(3) as pool:
-              list(pool.map(run,[(k,v,"transfer") for k,v in [("base","gpt-6.2-astra:medium"),("med","gpt-6.3-astra:medium"),("low","gpt-6.3-astra:low")]]))
+          with ThreadPoolExecutor(4) as pool:
+              list(pool.map(run,[("fast","gpt-6.3-astra:low",s) for s in ["challenge","fresh","holdout","transfer"]]))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
