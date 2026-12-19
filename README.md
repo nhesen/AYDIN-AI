@@ -144,19 +144,25 @@ GitHub nüsxəsində `python tools/check_acceptance.py` sınaq hesablarında 29 
 
 ### Paralel sınaq və bilik axtarışı
 
-`data/knowledge.sqlite3` faylında 153 açıq məlumat bölməsinin `text-embedding-3-large` ilə yaradılmış 512 ölçülü vektorları var. Faylda sessiyalar və ödəniş tarixçəsi yoxdur. Başlanğıcda hər proses məzmunu və vektorları yoxlayıb yaddaşda ayrıca FAISS indeksi qurur. Aktiv hibrid rejimdə köhnəlmiş və ya zədələnmiş fayl tətbiqin açılmasına mane olur.
+Hibrid rejimdə 153 açıq bölmənin 512 ölçülü `text-embedding-3-large` vektoru istifadə olunur. Səkkiz daxili qayda, istifadəçi mesajları, sessiyalar və ödənişlər bu indeksə daxil edilmir. Redis vektorların ortaq nüsxəsini saxlayır. Hər proses FAISS ilə öz yaddaşında dəqiq axtarış aparır. Sənədlər üçün sorğu zamanı yenidən vektor yaradılmır.
+
+1. Başlanğıcda server `data/knowledge.sha256` faylından gözlənilən buraxılışı oxuyur. Redis açarı `aydin:rag:v1:<sha256>` formatındadır.
+2. Açar yoxdursa, server `data/knowledge.npz` faylını yoxlayıb tək atomik `SET NX EX` əmri ilə 7 günlük nüsxə yazır. Paralel başlayan proseslər mövcud məlumatı əvəz etmir. Müddət bitəndə işləyən proseslərin indeksi qalır. Növbəti başlanğıcda nüsxə yenidən yaradılır.
+3. Server arxivi açmazdan əvvəl onun SHA-256 dəyərini, sonra mətnlərə, modelə və ölçüyə uyğunluğunu, mənbə sırasını və vektorların normallaşdırılmasını yoxlayır. Redis seçilibsə, nasazlıq və ya uyğunsuzluq zamanı yeni proses işə düşmür. Vektor axtarışı başladıqdan sonra Redis sorğusu tələb etmir. Sessiyalar üçün Redis bağlantısı ayrıca lazımdır.
+4. Geri qayıtmaq üçün əvvəlki tətbiq versiyasını öz indeks faylları ilə birlikdə yerləşdir. Köhnə və yeni versiyaların açarları ayrıdır. Redis-i təmizləməyə ehtiyac yoxdur.
 
 Axtarış üçün yalnız lüğətin icazə verdiyi xidmət sözləri istifadə olunur. BM25 və FAISS nəticələri birləşir. Sorğunun vektorunu almaq mümkün olmayanda mətn axtarışı qalır. Modelə seçilmiş mənbə parçaları verilir. Alışı Python qaydaları və hesab xidməti yoxlayır.
 
 ```sh
 python -m ayla.vector_store verify
+python -m unittest tests.test_vector_store tests.test_vector_redis tests.test_package_event -q
 python -m tests.load_chat --backend sqlite
 python -m tests.load_chat --backend redis
 ```
 
 Hər yük sınağı iki tətbiq prosesi və ayrıca yerli hesab simulyatoru başladır. Redis sınağı üçün sistemdə `redis-server` olmalıdır. Sınaqlar 2, 10 və 50 sessiyada cavabların qarışmasını və təkrar alışları yoxlayır. Model standart olaraq sönülüdür. Canlı API ilə məhdud sınaq üçün `python -m tests.load_chat --backend redis --live --users 2 8` işlət. Mənbə seçimini müqayisə etmək üçün `python -m tests.retrieval_benchmark --live` işlət. Bu iki əmr ödənişli ola bilər.
 
-İctimai bilik bazası dəyişəndə `python -m ayla.vector_store build` əmri ilə yenidən indekslə. Bu əmrin OpenAI API xərci var. Yoxlamadan sonra kodu, məlumatları və indeks faylını eyni versiyada yerləşdir. Model açarını və sessiya bazasını arxivə qoyma.
+`python -m ayla.vector_store verify` yalnız paketdəki nüsxəni oflayn yoxlayır. Redis inteqrasiya testləri ayrıca müvəqqəti `redis-server` başladır. Yalnız açıq mənbələr dəyişəndə `python -m ayla.vector_store build` ilə namizəd hazırla. Bu əmrin OpenAI API xərci var və nəticəni `.runtime/knowledge.npz` faylına yazır. Yoxlanmış namizədi `data/knowledge.npz` yerinə qoy, çap edilmiş 64 simvolluq SHA-256 dəyərini `data/knowledge.sha256` faylına yaz və `verify` əmrini təkrarla. Mətnləri və hər iki faylı bir commitdə burax. Model açarını və sessiya bazasını arxivə əlavə etmə.
 
 ### GPT‑6.3 Astra ilə əvvəlki yoxlama · 19 dekabr 2026
 
@@ -306,7 +312,8 @@ Təhvil üçün komandanın **öz tətbiqinin** tam HTTPS `/chat` ünvanını ve
 | `OLLAMA_MODEL` | Standart seçim `qwen3:4b-instruct` |
 | `AYDIN_OPENAI_MAX_INFLIGHT` | Bir proses üçün paralel model qərarlarının sayı. Standart 8, seçim aralığı 1–32. |
 | `AYDIN_VECTOR_MODE` | OpenAI ilə `run.py` və `ayla.event` standart olaraq `hybrid` seçir. Vektorları söndürmək üçün `off` seç. |
-| `AYDIN_VECTOR_PATH` | Yalnız ictimai mətnlərin indeks faylı. Standart yol `data/knowledge.sqlite3`. |
+| `AYDIN_VECTOR_BACKEND` | `auto` standart seçimdir. `REDIS_URL` təyin olunubsa Redis, əks halda fayl işləyir. `redis` server tələb edir. `file` oflayn sınaq üçündür. |
+| `AYDIN_VECTOR_PATH` | Standart yol `data/knowledge.npz`. Eyniadlı `.sha256` faylı da tələb olunur. |
 | `AYDIN_EMBED_MODEL` | Yalnız Qwen üçün yerli axtarış modeli. Lokal `bge-m3` seçilərsə indeks ilk ehtiyacda arxa planda qurulur. |
 
 Qwen sorğusu yarımçıq qalanda Ayla Python qaydaları ilə cavab verir. Ollama modeli arxa planda yenidən yükləmək üçün ən çox dəqiqədə bir dəfə boş sorğu alır. Həmin sorğuya istifadəçinin mesajı və ya əməliyyat məlumatları daxil edilmir.

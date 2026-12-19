@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _MANIFEST = """
 .dockerignore .env.example Dockerfile README.md railway.json requirements.txt
 requirements-vector.txt run.py BASLA.cmd EVENT.cmd FAST.cmd OPENAI.cmd
-ULTRAFAST.cmd LOCAL.cmd MODEL.cmd data/knowledge.sqlite3
+ULTRAFAST.cmd LOCAL.cmd MODEL.cmd data/knowledge.npz data/knowledge.sha256
 kit/API.md kit/accounts.json kit/check_public.py kit/hp_client.py kit/practice.py
 kit/practice_cases.json kit/public.json kit/service.py kit/kb/jsonl/core.jsonl
 kit/kb/jsonl/optional.jsonl kit/kb/jsonl/policy.jsonl
@@ -42,8 +42,8 @@ ayla/reconciliation.py ayla/roaming.py ayla/selection.py ayla/service_context.py
 ayla/shopping.py ayla/state.py ayla/transport.py ayla/vector_store.py
 """
 FILES = tuple(sorted(_MANIFEST.split()))
-# Pin the reviewed public snapshot. Recheck the full database before changing this.
-SNAPSHOT = "0d5900d37140a2373fe2325f2bc832c325880b46c5e2af580cd1eb79211d438c"
+# Trust the reviewed checkout, never a pin supplied by a candidate --source.
+SNAPSHOT = (ROOT / "data/knowledge.sha256").read_text(encoding="ascii").strip()
 CREDENTIAL = re.compile(
     rb"sk-[\w-]{20,}|gh[pousr]_\w{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|"
     rb"(?:redis|rediss|https?)://[^/\s@]+:[^/\s@]+@|"
@@ -72,11 +72,10 @@ def build(directory: Path, source: Path = ROOT) -> Path:
             data = path.read_bytes()
             if not data or CREDENTIAL.search(data):
                 raise ValueError(f"Empty file or possible credential: {name}")
-            if (
-                name == "data/knowledge.sqlite3"
-                and hashlib.sha256(data).hexdigest() != SNAPSHOT
-            ):
+            if name == "data/knowledge.npz" and hashlib.sha256(data).hexdigest() != SNAPSHOT:
                 raise ValueError("Unreviewed vector snapshot")
+            if name == "data/knowledge.sha256" and data.strip() != SNAPSHOT.encode("ascii"):
+                raise ValueError("Unreviewed vector digest")
             info = ZipInfo(name, (2026, 12, 19, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16

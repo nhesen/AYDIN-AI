@@ -82,7 +82,8 @@ class PackageEventTests(unittest.TestCase):
         for name, payload in (
             ("NEBZ_App/index.html", None),
             (".env.example", b"OPENAI_API_KEY=secret"),
-            ("data/knowledge.sqlite3", b"other database"),
+            ("data/knowledge.npz", b"other vectors"),
+            ("data/knowledge.sha256", b"0" * 64),
         ):
             with self.subTest(name=name):
                 path = self.source / name
