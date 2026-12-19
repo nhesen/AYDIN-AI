@@ -22,9 +22,15 @@ def requested(s, intent, previous):
 
 def advise(s, state, account, decision, previous, days, cap):
     from .dialogue import BY_ID, COMPARE, describe, purchase_prompt, say, wallet_problem
-    previous = previous or state.get("topic") == "pack" and bool(state.get("advice_preferences"))
+    previous = previous or state.get("advice_active", False)
     if not account or not requested(s, (decision or {}).get("intent"), previous):
         return None
+    fresh = re.search(r"evvelki .*unut|yeni ehtiyac|(?:ayrica|yeni) (?:secim|tovsiye)|"
+                      r"(?:basdan|sifirdan).*(?:sec|tap|tovsiye)", s)
+    if fresh or not previous:
+        # Product habits belong to this recommendation, while funding limits
+        # and explicit renewal restrictions remain binding until changed.
+        state.pop("advice_preferences", None)
     periods = set(int(n) * (7 if unit == "hefte" else 1)
                   for n, unit in re.findall(r"\b(\d{1,3}) (gun|hefte)", s))
     if len(periods) > 1 and not re.search(r"evezine|yerine|sehv dedim|yox ", s):

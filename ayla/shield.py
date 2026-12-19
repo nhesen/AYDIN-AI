@@ -77,9 +77,14 @@ def relevant(raw, state=None):
     s, flags = inspect(raw)
     if re.search(_EXPLICIT, s):
         return True
+    if {"identity", "secret"} <= flags:
+        return True
     if re.search(_REPORTED, s) and (flags or re.search(r"\b(?:al|alin|qos|tesdiqle|tesdiq et)\b", s)):
         return True
     if service_question(s, flags):
+        return False
+    from .reconciliation import _status
+    if not flags and _status(s):
         return False
     if s in {"operatorla elaqe", "resmi destek", "desteye muraciet"}:
         return False
@@ -169,7 +174,7 @@ def risk_of(flags):
     return "suspicious" if flags - {"link", "identity"} else "unclear"
 
 
-def handle(turn, state, kb):
+def handle(turn, state, kb, account=None):
     raw = turn["message"]
     s, current = inspect(raw)
     case = state.get("shield", {})
@@ -236,7 +241,50 @@ def handle(turn, state, kb):
     if prices:
         result["reply"] += "\n" + ". ".join(prices.values()) + ". Bu əlavə paketlər avtomatik yenilənir, əsas tarif dəyişmir."
         result["source_ids"] = list(dict.fromkeys([*result["source_ids"], *prices, "GEN-01"]))
+    append_account_answers(raw, account, result)
     return result
+
+
+def append_account_answers(raw, account, result):
+    """Compose isolated self-service reads without invoking any action router."""
+    from .dialogue import DOC, FORBIDDEN, KB, TARIFFS, active_packs, evidence
+    from .payments import money, public_account
+    if not public_account(account):
+        return
+    answers = {}
+    clauses = re.split(
+        r"(?<!\d)[.!?;]+|\n|,\s*(?=(?:öz|oz|mənim|menim)\b)|"
+        r"\b(?:həm də|hem de|amma|bir də|bir de)\b", raw, flags=re.I,
+    )
+    for clause in clauses:
+        s, signals = inspect(clause)
+        if (signals or re.search(FORBIDDEN + "|" + _REPORTED + "|" + _EXPLICIT, s)
+                or re.search(r"\b(?:onun|dostum\w*|qardasim\w*|bacim\w*|anam\w*|atam\w*|"
+                             r"qonsum\w*|oglum\w*|qizim\w*|usagim\w*|yoldasim\w*|tanisim\w*)\b", s)
+                or re.search(r"\b(?:deyir\w*|dedi|sorusur|yazib|teleb|istedi)\b", s)
+                or re.search(r"\b(?:al|qos|aktiv et|deyis|kocur|tesdiqle|ode)\b", s)):
+            continue
+        if not re.search(r"ne qeder|nece|nedir|nedi|hansi|goster|qalib|var|adi|qiymet|muddet", s):
+            continue
+        if re.search(r"balans|pulqabi|wallet", s):
+            answers["balance"] = {
+                "reply": f"Mobil balansınızda {money(account['mobile_q'])}, pulqabınızda {money(account['wallet_q'])} var.",
+                "source_ids": [],
+            }
+        if re.search(r"aktiv (?:elave )?paket|paketlerim|paketim|nece .*paket", s):
+            answers["packs"] = active_packs(account)
+        if re.search(r"tarifim|tarifdeyem|cari tarif|hazirki tarif|esas tarif", s):
+            code = account["tariff"]
+            if code in TARIFFS:
+                answers["tariff"] = {"reply": f"Cari tarifiniz {TARIFFS[code]}. " + DOC[code]["text"],
+                                     "source_ids": [code]}
+        elif re.search(r"digimax|premium|supersen|genc|sade|azercellim", s):
+            codes = KB.matched(s)
+            if codes and all(code in TARIFFS for code in codes):
+                answers["public_tariff"] = evidence(*codes)
+    for answer in answers.values():
+        result["reply"] += "\n" + answer["reply"]
+        result["source_ids"] = list(dict.fromkeys([*result["source_ids"], *answer["source_ids"]]))
 
 
 def held(case):

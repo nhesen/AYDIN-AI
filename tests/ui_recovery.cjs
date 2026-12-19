@@ -296,14 +296,20 @@ async function interactions(browser) {
   assert.equal(await page.locator('body').evaluate(el => el.classList.contains('paused')),false);
   await click(page,'Hərəkəti dayandır');
   await click(page,'Şübhəli SMS-i yoxla');
-  await page.locator('#sample').fill('Kodu daxil et');
-  await click(page,'Mətni araşdır');
-  assert.match(await page.locator('#analysis').innerText(),/şübhəli/);
-  await click(page,'Dəstək al');
-  await click(page,'Xəttim aktivdir?');
+  assert.match(await page.locator('#input').inputValue(),/dələduzluq baxımından yoxla/);
+  assert.equal(requests,0,'Opening Shield must only prepare an editable draft');
+  await page.locator('#input').fill('SMS gəlib, bank əməkdaşı OTP istəyir. Öz balansım nə qədərdir?');
+  await click(page,'Göndər');
   await wait(page,'.reply');
+  assert.match(await page.locator('.reply').last().innerText(),/Yüksək risk/);
+  assert.match(await page.locator('.reply').last().innerText(),/6,00 AZN/);
+  assert.equal(await page.locator('[data-act=confirm]').count(),0);
+  await click(page,'Ana səhifəyə qayıt');
+  await page.locator('#home [data-open="support"]').click();
+  await click(page,'Xəttim aktivdir?');
+  await wait(page,'.turn:nth-of-type(2) .reply');
   await click(page,'Tarixçə');
-  await page.locator('.record').click();
+  await page.locator('.record').first().click();
   await wait(page,'.turn');
   await click(page,'Ana səhifəyə qayıt');
   await page.locator('.hero-mascot').click();
@@ -312,17 +318,22 @@ async function interactions(browser) {
   await wait(page,'#input');
   await page.locator('#input').fill(balance);
   await page.keyboard.press('Shift+Enter');
-  assert.equal(requests,1);
+  assert.equal(requests,2);
   await click(page,'Göndər');
-  await wait(page,'.turn:nth-of-type(2) .reply');
+  await wait(page,'.turn:nth-of-type(3) .reply');
   await haveBalance(page,'6,00','5,00',0);
   await snap(page,'390-dark-balance');
   await page.reload();
   await wait(page,'.past');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.locator('.past summary').click();
-  assert.equal(await page.locator('.past li').count(),2);
+  assert.equal(await page.locator('.past li').count(),3);
+  assert.equal(await page.locator('[data-act=confirm]').count(),0);
   await click(page,'Açıq rejimə keç');
+  // Only the customer's separate, explicit close command can end the hold.
+  await page.locator('#input').fill('Şübhəli söhbəti dayandırdım, alışa qayıdaq');
+  await click(page,'Göndər');
+  await page.locator('.reply').last().filter({hasText:'Hadisəni bağladım'}).waitFor();
   await click(page,'Ana səhifəyə qayıt');
   await page.locator('[data-plan="NET-01"]').click();
   await click(page,'Bu paketi seç');
@@ -459,8 +470,18 @@ async function animatedNebz(browser) {
     const page = await launchPage(ctx);
     assert.equal(await page.locator('.soft-purple').evaluate(el=>getComputedStyle(el).opacity),'1');
     assert.equal(await page.locator('#balance').textContent(),'6,00 ₼');
-    const requests = [];
-    page.on('request',req=>{ if (req.method() === 'POST') requests.push(req.url()); });
+    const requests = [], alertReads = [];
+    page.on('request',req=>{
+      if (req.method() !== 'POST') return;
+      if (req.url() === origin+'/ui/alerts') {
+        // Read-only operator notices run when chat opens. They must never
+        // carry a message, confirmation or payment payload.
+        const body = req.postDataJSON();
+        assert.deepEqual(Object.keys(body),['session']);
+        assert.match(body.session,/^[\w-]{1,128}$/);
+        alertReads.push(req.url());
+      } else requests.push(req.url());
+    });
     await page.emulateMedia({reducedMotion:'no-preference'});
     const running = async (selector, name) => {
       await page.waitForFunction(([s,n])=>document.querySelector(s)?.getAnimations().some(
@@ -501,6 +522,7 @@ async function animatedNebz(browser) {
     await page.waitForFunction(()=>document.querySelector('#input')?.value === 'Bəli, təsdiq edirəm.');
     await running('.nabz-welcome-mascot img','chatFloat');
     assert.deepEqual(requests,[]);
+    assert.ok(alertReads.length > 0,'Chat must check read-only operator notices');
     await page.locator('#input').fill('');
     await click(page,'Paketlər');
     await running('.nabz-pack-card','packFloat');
@@ -524,9 +546,14 @@ async function animatedNebz(browser) {
   } finally { await ctx.close(); }
 }
 
+function assertUnpaid(health) {
+  assert.ok(health.practice === true && health.provider === 'openai' &&
+    health.paid_api_enabled === false, 'Use a local OpenAI practice server with OPENAI_API_KEY empty');
+}
+
 async function run() {
   const health = await (await fetch(origin+'/health',{redirect:'error'})).json();
-  assert.ok(health.practice && health.provider !== 'openai','Use a local, unpaid practice server');
+  assertUnpaid(health);
   if (shots) fs.mkdirSync(shots,{recursive:true});
   const engine = safari ? webkit : chromium;
   const browser = await engine.launch({headless:!preview, executablePath:safari ? undefined : process.env.CHROMIUM_BIN || undefined});
@@ -552,4 +579,5 @@ async function run() {
     console.log('Practice UI OK · server mount');
   } finally { await browser.close(); }
 }
-run().catch(e => { console.error(e); process.exitCode = 1; });
+module.exports = {assertUnpaid};
+if (require.main === module) run().catch(e => { console.error(e); process.exitCode = 1; });

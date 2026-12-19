@@ -31,7 +31,7 @@ from .payments import (
     PACKS, funding_allowed, get_account, public_account, read_account, remember_funding_limits,
     refresh_funding_limits,
 )
-from .reconciliation import recover
+from .reconciliation import recover, track_pending_receipt
 from .state import Store, key, remember
 
 STATIC = Path(__file__).resolve().parents[1] / "NEBZ_App"
@@ -298,6 +298,7 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
         if state.setdefault("account_key", account_key) != account_key:
             return say("Hesab bu dialoqa aid deyil. Əməliyyat edilmədi.", "HP-03")
         refresh_funding_limits(account, state)
+        track_pending_receipt(account, state)
         # Previews are local. Consume any edits under the same lock as the next
         # turn, before even a typed confirmation can reach the consent handler.
         if planner is not None:
@@ -311,7 +312,7 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
             if turn["message"].strip().casefold() == care.FORWARD.casefold():
                 result = operations.forward(db, state, turn["session_id"])
             else:
-                result = shield.handle(turn, state, KB)
+                result = shield.handle(turn, state, KB, account)
             if result is None:
                 result = recover(turn, account, state)
             if transport.PRACTICE and result and result.get("kind") == "success":
@@ -405,12 +406,15 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
 
 @app.get("/health")
 async def health():
-    return {
+    result = {
         "status": "ok",
         "practice": transport.PRACTICE,
         "sources": len(DOC),
         "provider": KB.ai.provider,
     }
+    if transport.PRACTICE:
+        result["paid_api_enabled"] = bool(os.getenv("OPENAI_API_KEY", "").strip())
+    return result
 
 
 @app.get("/ready")

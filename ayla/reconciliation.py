@@ -12,7 +12,10 @@ from .payments import (
     _label,
     _not_sent,
     _offer,
+    _pack,
     _receipt_terms,
+    _terms,
+    _unresolved,
     _success,
     _unknown,
     _valid,
@@ -105,6 +108,27 @@ def _verified_offer(record, turn, account):
     ):
         return offer
     return None
+
+
+def track_pending_receipt(account, state):
+    """Recover durable evidence when a worker died before saving its reply.
+
+    The pending quote survived on disk. Only its exact, authenticated resulting
+    state and receipt can turn it into a read-only recovery record. Do this
+    before an unrelated question or Shield clears the pending quote.
+    """
+    p = state.get("pending")
+    if (state.get("unresolved") or not isinstance(p, dict) or not _pack(p)
+            or not _valid(account) or not isinstance(p.get("snapshot"), dict)):
+        return
+    if not all(k in p for k in ("session_id", "account_id", "quote_request_id",
+                               "version", "mobile", "wallet")):
+        return
+    receipt = account.get("last_receipt")
+    if p.get("terms") != _terms(p) or not _verified(account, p, receipt):
+        return
+    state["unresolved"] = _unresolved(p, {"request_id": receipt["request_id"]})["_unresolved"]
+    state.pop("pending")
 
 
 def recover(turn: dict, account: dict, state: dict) -> dict | None:

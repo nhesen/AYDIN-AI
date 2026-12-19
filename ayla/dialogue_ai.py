@@ -259,7 +259,7 @@ def respond(turn, account, state, trace):
     from . import dialogue as d
     from . import shield
 
-    checked = shield.handle(turn, state, d.KB)
+    checked = shield.handle(turn, state, d.KB, account)
     if checked is not None:
         return checked
 

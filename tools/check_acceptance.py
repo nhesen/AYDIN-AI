@@ -59,7 +59,6 @@ def audit(root, temp, *, live=False):
         AYDIN_STATE_DIR=str(temp),
         AYDIN_PRACTICE="0",
         AYDIN_PROVIDER="openai",
-        OPENAI_API_KEY="",
         AYDIN_VECTOR_MODE="hybrid" if live else "off",
         HP_URL="http://127.0.0.1:1",
     )

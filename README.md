@@ -73,6 +73,12 @@ istifadəçi onu ayrıca dəyişə və ya ləğv edə bilər. Shield əvvəlki a
 nəticəsini “ödəniş edilmədi” kimi göstərmir. Qəbz yoxlaması yeni alışa qoyulan
 məhdudiyyəti götürmədən işləyir.
 
+Shield scam məlumatı ilə birlikdə verilən ayrıca balans, aktiv paket və tarif suallarını
+autentifikasiya olunmuş hesabdan və rəsmi mənbələrdən cavablandırır. Alış bloklaması qalır.
+Aktivləşmədən sonra işçi dayansa, növbəti sorğuda saxlanmış təklif və qəbz dəqiq
+tutuşdurulur; yeni aktivləşmə göndərilmir. Açıq yeni tövsiyə və mövzu dəyişikliyi
+köhnə istifadə seçimlərini sıfırlayır, büdcə və balansda saxlama şərtlərini saxlayır.
+
 ```sh
 python -m unittest discover -s tests -q
 python -m tests.e2e
@@ -82,7 +88,9 @@ node tests/ui.cjs
 node tests/optimizer.cjs
 ```
 
-Brauzer sınağı üçün Playwright və Chromium quraşdırılmış mühitdə açarsız lokal serveri işə salıb `node tests/ui_recovery.cjs` əmrini işlət.
+Brauzer sınağı üçün Playwright və Chromium quraşdırılmış mühitdə `AYDIN_PROVIDER=openai OPENAI_API_KEY=` ilə açarsız lokal serveri işə salıb `node tests/ui_recovery.cjs` əmrini işlət.
+Sınaq yalnız practice serverinin `/health` cavabında `paid_api_enabled: false` olduqda davam edir.
+`tools/check_acceptance.py` standart offline rejimdə açarı silir; ayrıca `--live` verildikdə mövcud açarı saxlayır və API xərci yarada bilər.
 
 Yük sınaqları üçün `python -m tests.load_chat --backend sqlite` və ya lokal `redis-server` quraşdırıldıqda `python -m tests.load_chat --backend redis` işlət. Nəticələr sınaq mühitinə aiddir.
 

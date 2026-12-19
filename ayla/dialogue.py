@@ -509,13 +509,22 @@ def balance_query_cost(s):
 def respond(turn, a, state, decision=None, *, shield_checked=False):
     from . import shield
     if not shield_checked:
-        checked = shield.handle(turn, state, KB)
+        checked = shield.handle(turn, state, KB, a)
         if checked is not None:
             return checked
     refresh_funding_limits(a, state)
     # A follow-up may keep public document IDs and typed quantities, never raw text.
     previous_refs = state.get("references", [])
+    advice_active = state.get("advice_active", False)
     result = _respond(turn, a, state, decision)
+    advised = result.pop("_advice", False)
+    if advised or advice_active and re.search(
+        r"budce|limit|pulqabi.*(?:toxunma|istifade|saxla|qalsin)|balans.*(?:qalsin|saxla)",
+        normalize_order(turn["message"]),
+    ):
+        state["advice_active"] = True
+    else:
+        state.pop("advice_active", None)
     result = complete_service_reply(turn["message"], a, previous_refs, result)
     result = care.finish(state, a, result)
     if state.get("shield", {}).get("hold") and state.get("pending"):
@@ -724,6 +733,17 @@ def _respond(turn, a, state, decision):
         return say(text + " Yalnız öz nömrəniz üzrə xidmətlərə kömək edə bilərəm.", "HP-03")
 
     refs = state.get("references", [])
+    if (has(r"\btarif\w*") and has(r"deyis(?:e|mek|dir|im|$)|kec(?:e|mek|im)|kecid")
+            and not sizes and not has(
+                r"digimax|premium|supersen|genc|sade|azercellim|deyismesin|deyismeden|deyismeyecek|deyismir|deyisib|deyisecek|"
+                r"bonus|elave|paket|deqiqe|sms|qalig|qiymet|haqq|silin|bilmi|alinmi|mumkun deyil|xeta"
+            )):
+        return say(
+            "Tarifi burada dəyişə bilmirəm. Hansı tarifə keçmək istəyirsiniz? "
+            + DOC["TAR-02"]["text"] + " " + DOC["TAR-03"]["text"],
+            "HP-01", "TAR-02", "TAR-03",
+            suggestions=["DigiMax tarifləri", "Premium+ tarifləri"], _care=True,
+        )
     if has(r"yenilenme\w* (?:raziyam|raziliq verirem)|avtomatik yenilensin"):
         state.pop("requires_no_renewal", None)
     if state.get("requires_no_renewal") and has(_ORDER):
@@ -1284,7 +1304,7 @@ def _respond(turn, a, state, decision):
         state["wallet"] = True
 
     if advice := recommendations.advise(s, state, a, decision, advice_waiting, days, cap):
-        return dict(advice, _care=True)
+        return dict(advice, _care=True, _advice=True)
 
     if "reserve_mobile" in changes and not (prior or purchase_topic or has(_ORDER)):
         detail = ""
