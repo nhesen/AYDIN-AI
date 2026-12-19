@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import threading
 
 import anyio
 from starlette.responses import JSONResponse
@@ -13,6 +14,7 @@ _ERRORS = {
     408: "Sorğunun göndərilmə vaxtı bitdi.",
     413: "Sorğu çox böyükdür.",
     415: "JSON tələb olunur.",
+    503: "Xidmət məşğuldur. Eyni sorğunu bir qədər sonra təkrarlayın.",
 }
 
 
@@ -58,15 +60,23 @@ class IngressMiddleware:
     """Read a bounded POST once, retaining the ASGI disconnect channel for the app."""
 
     def __init__(
-        self, app: ASGIApp, *, max_bytes: int = 65536, body_timeout: float = 5.0
+        self,
+        app: ASGIApp,
+        *,
+        max_bytes: int = 65536,
+        body_timeout: float = 5.0,
+        max_active: int = 128,
     ):
         if (
-            type(max_bytes) is not int
+            type(max_active) is not int
+            or max_active < 1
+            or type(max_bytes) is not int
             or max_bytes < 1
             or not (0 < body_timeout < math.inf)
         ):
             raise ValueError("Invalid request limits")
         self.app = app
+        self._slots = threading.BoundedSemaphore(max_active)
         self.max_bytes = max_bytes
         self.body_timeout = body_timeout
 
@@ -96,6 +106,17 @@ class IngressMiddleware:
             await self.app(scope, receive, send)
             return
 
+        # Refuse overload before buffering or touching an account. A rejected
+        # call has no side effects. Health checks bypass this POST bulkhead.
+        if not self._slots.acquire(blocking=False):
+            await self._reject(scope, receive, send, 503)
+            return
+        try:
+            await self._post(scope, receive, send)
+        finally:
+            self._slots.release()
+
+    async def _post(self, scope: Scope, receive: Receive, send: Send) -> None:
         try:
             declared = _declared_size(scope, self.max_bytes)
             # One deadline for the complete upload. It never wraps a payment.
@@ -121,11 +142,15 @@ class IngressMiddleware:
             await self.app(scope, replay, send)
             return
 
+        await self._reject(scope, receive, send, status)
+
+    @staticmethod
+    async def _reject(scope: Scope, receive: Receive, send: Send, status: int) -> None:
         headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        if status == 503:
+            headers["Retry-After"] = "1"
         if scope.get("http_version") in ("1.0", "1.1"):
             # Unread bytes from an early rejection must not survive on a reused socket.
             headers["Connection"] = "close"
-        reply = JSONResponse(
-            {"detail": _ERRORS[status]}, status_code=status, headers=headers
-        )
+        reply = JSONResponse({"detail": _ERRORS[status]}, status_code=status, headers=headers)
         await reply(scope, receive, send)

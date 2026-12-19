@@ -95,9 +95,7 @@ class IngressTests(unittest.IsolatedAsyncioTestCase):
             (b"Content-Type", b"Application/JSON; charset=utf-8"),
             (b"content-length", str(len(raw)).encode()),
         )
-        await self.call(
-            [chunk(raw[:split], True), chunk(raw[split:])], headers, inner=app
-        )
+        await self.call([chunk(raw[:split], True), chunk(raw[split:])], headers, inner=app)
         start, body = self.sent
         self.assertEqual(start["status"], 200)
         self.assertEqual(json.loads(body["body"]), "Əlaqə")
@@ -109,9 +107,7 @@ class IngressTests(unittest.IsolatedAsyncioTestCase):
             (JSON, (b"content-length", b"65536")),
         ):
             with self.subTest(headers=headers):
-                await self.call(
-                    [chunk(b"x" * 65536, True), chunk(PRIVATE, True), chunk()], headers
-                )
+                await self.call([chunk(b"x" * 65536, True), chunk(PRIVATE, True), chunk()], headers)
                 self.rejected(413)
                 self.assertEqual(len(self.remaining), 1)
                 self.assertEqual(dict(self.sent[0]["headers"])[b"connection"], b"close")
@@ -198,3 +194,39 @@ class IngressTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(events)
 
         await asyncio.gather(*(upload(i) for i in range(20)))
+
+    async def test_bounded_post_admission_and_slot_release(self):
+        started, finish = asyncio.Event(), asyncio.Event()
+        live = []
+        sent = []
+
+        async def endpoint(scope, read, send):
+            live.append(scope["method"])
+            if scope["method"] == "POST":
+                started.set()
+                await finish.wait()
+
+        async def write(msg):
+            sent.append(msg)
+
+        async def read():
+            return chunk(b"{}")
+
+        async def no_body():
+            self.fail("Overloaded POST reached request parsing")
+
+        app = IngressMiddleware(endpoint, max_active=1)
+        scope = {"type": "http", "method": "POST", "headers": [JSON]}
+        first = asyncio.create_task(app(scope, read, write))
+        await asyncio.wait_for(started.wait(), 2)
+        try:
+            await app(scope, no_body, write)
+            self.assertEqual(sent[0]["status"], 503)
+            self.assertEqual(dict(sent[0]["headers"])[b"retry-after"], b"1")
+            await app(dict(scope, method="GET"), no_body, write)
+            self.assertEqual(live, ["POST", "GET"])
+        finally:
+            finish.set()
+            await first
+        await app(scope, read, write)
+        self.assertEqual(live, ["POST", "GET", "POST"])

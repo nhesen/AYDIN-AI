@@ -7,7 +7,7 @@ import re
 from .amounts import currency_values
 from .catalogue_context import _answer, _fees, _number
 from .constraints import limits
-from .knowledge import Knowledge
+from .knowledge import Knowledge, fibre_promotion
 from .pack_status import _PACK, _usage
 from .payments import money
 
@@ -76,7 +76,7 @@ def _fibre(s, prior, hints, context, kb):
     def has(pattern):
         return bool(re.search(pattern, s))
 
-    if has("ohdelik|pulsuz|12 ay|bir illik|muqavile.*poz"):
+    if fibre_promotion(s):
         return kb.render(["FIB-01"])
     if has("modem|adsl|standart muqavile|qosulma haqq"):
         result = kb.render(["FIB-02"])
@@ -191,9 +191,10 @@ def _identity(s, prior, hints, kb):
             return kb.render(docs)
         if has(_PRICE) or has("tranzaksiya|odenis"):
             docs.append("ID-02")
-        if has("sertifikat|ilk defe|hara|nece qosul|nece ac|asxm"):
+        paperwork = has("mektub|mohur|blank|sened|vesiqe|kagiz|teqdim")
+        if has("sertifikat|hara|nece qosul|nece ac|asxm") or (has("ilk defe") and not paperwork):
             docs.append("ID-01")
-        if has(_PAPERS) and (not docs or has("teqdim|vesiqe|kagiz|blank|ad[iy]na")):
+        if paperwork or (has(_PAPERS) and (not docs or has("ad[iy]na"))):
             docs.append("ID-03")
         return kb.render(docs) if docs else None
 

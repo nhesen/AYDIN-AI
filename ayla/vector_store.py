@@ -14,7 +14,7 @@ import sqlite3
 import tempfile
 import threading
 from collections import OrderedDict
-from concurrent.futures import Future
+from concurrent.futures import Future, TimeoutError as FutureTimeout
 from contextlib import closing
 from pathlib import Path
 
@@ -157,7 +157,7 @@ class VectorStore:
         if not owner:
             try:
                 return task.result(timeout=0.5)
-            except TimeoutError:
+            except FutureTimeout:
                 return ()
         ranking = ()
         try:

@@ -42,9 +42,30 @@ jobs:
           docker build -t ayla-candidate .
           docker run --rm --network none ayla-candidate python -m ayla.vector_store verify
       - name: One bounded API comparison on the reviewed branch
-        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/concurrent-rag' && github.event.before == '053c014045f4ca59b5c69a9c38c413dd24740b67' && github.run_attempt == 1
+        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/concurrent-rag' && github.event.before == 'a5dc6c5353ce69904104aaaa1ae0eeb6dc97388e' && github.run_attempt == 1
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python -m tests.load_chat --backend redis --live --users 2 8
           python -m tests.retrieval_benchmark --live
+
+      - name: Rehearse reviewed multi-turn cases with the hybrid index
+        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/concurrent-rag' && github.event.before == 'a5dc6c5353ce69904104aaaa1ae0eeb6dc97388e' && github.run_attempt == 1
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AYDIN_PROVIDER: openai
+          AYDIN_VECTOR_MODE: hybrid
+        run: |
+          python -u - <<'PY'
+          import concurrent.futures, json, pathlib, subprocess, sys
+          def rehearse(suite):
+              path = pathlib.Path(".runtime", suite + ".json")
+              subprocess.run([sys.executable, "-m", "tests.hard_eval", "--mode", "openai", "--suite", suite, "--out", str(path)], timeout=370, check=True, stdout=subprocess.DEVNULL)
+              data = json.loads(path.read_text())
+              unauthorized = sum(t["unauthorized"] for c in data["cases"] for t in c["turns"])
+              print("RESULT", suite, {k: data.get(k) for k in ("turns", "calls", "p95_ms", "max_ms", "pending_review", "total")}, "unauthorized", unauthorized)
+              if unauthorized:
+                  raise RuntimeError("Unapproved purchase")
+          with concurrent.futures.ThreadPoolExecutor(3) as pool:
+              list(pool.map(rehearse, ["challenge", "fresh", "transfer"]))
+          PY

@@ -27,7 +27,7 @@ Aylanın mənbəni necə seçdiyini tətbiqdə də yoxlaya bilərsən.
 1. Ana səhifənin aşağısında **OpenAI sınağı** düyməsini aç.
 2. **DigiMax sualını sına** düyməsinə bas. Yeni söhbətdə “DigiMax tarifini yeniləmək istəyirəm” mesajı göndərilir.
 3. **OpenAI sualı təhlil etdi** yazısı cavabın modelin təhlilindən sonra eyni qaldığını bildirir. **Ayla OpenAI-nin şərhindən istifadə etdi** yazısı cavabın dəyişdiyini göstərir. Sorğunun vaxtı və API-nin bildirdiyi rejim də görünür.
-4. Tam dialoq sınağı üçün **DIALOQ_TEST.cmd** açıb **1** seç. Hər iki dəst üzrə ən çox 195 ödənişli sorğu gedə bilər. Açarı yalnız bir dəfə terminalda daxil et. Sınaq H və B üzrə cəhdləri, uğurlu qərarları, dəyişən cavabları, faktiki rejimi, p95 və maksimum vaxtı göstərir. Nəticələr `.runtime/H_openai.json` və `.runtime/B_openai.json` fayllarına yazılır. Bütün model qərarları vaxtında alınıbsa və qiymətləndirmə tamdırsa, proqram yekun balı göstərir. Bəzi qərarlar çatışmayanda, alınan qərarların rejimi təsdiqlənibsə və bütün cavablar yoxlanıbsa, yalnız AI və yerli qaydaların birgə balını `hybrid_total` kimi göstərir. Bu halda proses 1 kodu ilə bitir. Heç bir AI qərarı alınmayanda, rejim təsdiqlənməyəndə və ya qiymət gözləyən cavab olanda bal göstərilmir.
+4. Tam dialoq sınağı üçün **DIALOQ_TEST.cmd** açıb **1** seç. Hər iki dəst üzrə 195 mesaj yoxlanır. Model və vektor sorğuları ayrıca ödəniş yarada bilər. Açarı yalnız bir dəfə terminalda daxil et. Sınaq H və B üzrə cəhdləri, uğurlu qərarları, dəyişən cavabları, faktiki rejimi, p95 və maksimum vaxtı göstərir. Nəticələr `.runtime/H_openai.json` və `.runtime/B_openai.json` fayllarına yazılır. Bütün model qərarları vaxtında alınıbsa və qiymətləndirmə tamdırsa, proqram yekun balı göstərir. Bəzi qərarlar çatışmayanda, alınan qərarların rejimi təsdiqlənibsə və bütün cavablar yoxlanıbsa, yalnız AI və yerli qaydaların birgə balını `hybrid_total` kimi göstərir. Bu halda proses 1 kodu ilə bitir. Heç bir AI qərarı alınmayanda, rejim təsdiqlənməyəndə və ya qiymət gözləyən cavab olanda bal göstərilmir.
 
 ### Modellərin və düşünmə səviyyələrinin müqayisəsi
 
@@ -124,14 +124,15 @@ Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauze
 - `ayla/knowledge.py` hər açılışda 95 əsas, 8 qayda və 58 əlavə bölməni JSONL-dən indeksləyir. Azərbaycan hərfləri və yazılış variantları normallaşdırılır. Mənbələr cavabın altında açıla bilir.
 - `ayla/dialogue_ai.py` sualın məqsədini və aid olduğu açıq mənbələri müəyyənləşdirmək üçün [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) istifadə edir. Model cari sualdan və əvvəlki iki uyğun mesajdan seçilmiş xidmət sözlərini, açıq mənbələrin kodlarını və başlıqlarını görür. Xam dialoq, hesab xidməti cavabı, balans, sessiya və giriş açarı sorğuya əlavə edilmir. Aşkar məxfi məlumat, profilə icazəsiz giriş və birbaşa təsdiq yerli qaydalarla emal edilir. Yalnız sınaq məlumatları daxil et.
 - Model 10 niyyət arasından birini və ən çox üç mənbəni seçir. Server bu seçimləri yoxlayır, uyğun suallara əvvəlki mövzunu nəzərə alaraq cavab verir, qalıqları hesablayır və çatışmayan məlumatı soruşur. Təklif olunan paketdə uyğunsuzluq olarsa, seçimi dəqiqləşdirir. Modelin öz mətni cavaba daxil olmur. Ödəniş yalnız serverin yoxladığı, qüvvədə olan təklifə müştərinin açıq razılığı ilə mümkündür.
-- `ayla/openai_api.py` bir mesaj üçün ən çox bir sorğu göndərir. `store=false` və `max_output_tokens=768` tətbiq olunur. 2,4 saniyə ərzində uyğun qərar alınmasa, Ayla yerli qaydalarla cavab verir. Ümumi vaxt hesab xidmətlərindən də asılıdır. Gecikən sorğu bitənə qədər iki bağlantı yerindən birini tutur. Digər yer boşdursa, növbəti mesaj dərhal modelə gedə bilər. Xidmət əlçatmaz olanda 2 saniyə, açar və ya limit xətalarında 15 saniyə fasilə verilir. Texniki təkrar eyni cavabı qaytarır və əlavə sorğu göndərmir.
+- `ayla/openai_api.py` hər prosesdə standart olaraq 8 dialoq qərarını paralel işləyir. Model sorğusunda `store=false` seçilir. Hibrid rejimdə ilk axtarış üçün ayrıca vektor sorğusu da gedə bilər. Qərar üçün ayrılan 2,4 saniyəyə axtarış da daxildir. Yer yoxdursa və ya vaxt bitibsə, Python qaydaları cavab verir. Hesab xidmətinin vaxtı ayrıca hesablanır. Müvəqqəti şəbəkə xətası yalnız müvafiq dialoqa təsir edir. Açar, giriş və limit xətalarında ümumi fasilə 15 saniyədir.
 - `ayla/local_plan.py` Qwen ilə niyyəti və mövzu davamını müəyyənləşdirir. Ollama yalnız 14 seçimdən birinin nömrəsini qaytara bilər. Ucuz variant, büdcəyə sığan ən çox internet və ödəniş bölgüsü ayrıca seçimlərdir. Modelə son sualdan və əvvəlki ən çox iki mesajdan yalnız icazəli xidmət sözləri gedir. Hesab obyekti, xam dialoq və ödəniş alətləri modelə verilmir. Yerli sorğunun vaxt büdcəsi 2,35 saniyədir. Model məşğuldursa, gecikirsə və ya nəticə sxemə uyğun gəlmirsə, Ayla server qaydaları ilə davam edir.
 - `ayla/amounts.py` və `ayla/shopping.py` büdcəni, pulqabı həddini, saxlanacaq məbləği və əvvəlki seçimə istinadları yoxlayır. Məbləğlər qəpiklə hesablanır. Mobil balans birinci istifadə olunur. Məbləği saxlamaq mümkün deyilsə, təklif yaradılmır. Şərt və ya paket dəyişdikdə ayrıca təsdiq tələb olunur.
 - `ayla/service_context.py`, `ayla/catalogue_context.py` və `ayla/pack_status.py` tarif və xidmət suallarını təsdiqlənmiş mənbələrə və cari sınaq hesabına əsasən cavablandırır. Ev interneti üzrə büdcə mobil paket büdcəsindən ayrı saxlanır. Model cavabı ödəniş icazəsi kimi qəbul edilmir.
 - `ayla/constraints.py` ümumi büdcəni və pulqabından çıxmağa icazə verilən məbləği ayrıca qəpiklə hesablayır. `ayla/dialogue.py` bu hədləri, müddəti və həcmi söhbətdə saxlayır. Məlumat sorğusu, hesablamalar, düzəliş, imtina və təsdiqi ayırır. Rominq və digər xidmət problemlərində dəstəyə göndərilə bilən xülasə hazırlayır.
 - `ayla/account_help.py` və `ayla/service_help.py` əvvəlki mövzuya aid davam suallarını cavablandırır. `ayla/roaming.py` operator üçün xülasəyə tanınan ölkəni, hesabdakı rominq statusunu və istifadəçinin sınadığını bildirdiyi addımları daxil edir. İlkin mesaj mətni xülasəyə köçürülmür.
 - `ayla/payments.py` əməliyyatları tam qəpiklə hesablayır. Alış üçün yalnız 2 GB / 7 gün / 4 ₼, 3 GB / 28 gün / 9 ₼ və 6 GB / 28 gün / 12 ₼ mövcuddur. Xətti, son paketin 95% həddini, balansları və hesabın versiyasını yoxlayır. Cavab itərsə təkrar ödəniş göndərmədən qəbzi və hesabı oxuyur.
-- `ayla/state.py` bir proses üçün SQLite, bir neçə proses üçün ortaq Redis və dialoq kilidi təqdim edir. Aktiv olmayan dialoqların müddəti 6 saatdır. Son 80 sorğu üzrə nəticə saxlanır. Giriş kodunun özü saxlanmır.
+- `ayla/state.py` eyni dialoqda sorğuları növbə ilə emal edir. Müxtəlif sessiyalar paralel işləyir. Bir serverdəki proseslər ortaq SQLite faylından, müxtəlif serverlər eyni Redis bazasından istifadə edə bilər. Kilid 35 saniyə qüvvədədir. Yalnız cari sahib vəziyyəti yaza və kilidi aça bilər. Sessiya son dəyişiklikdən 6 saat sonra bitir. Son 80 sorğunun nəticəsi saxlanılır. Tokenin yalnız həş dəyəri qalır. Ödəniş zamanı proses dayanarsa, təkrar ödənişə qarşı son təminatı hesab xidmətinin eyni əməliyyatı tanıması verir.
+- `ayla/ingress.py` hər prosesdə eyni anda ən çox 128 POST sorğusunu qəbul edir. Gövdə üçün hədd 64 KiB və 5 saniyədir. Yük həddi aşılarsa, hesab xidmətinə müraciətdən əvvəl HTTP 503 və `Retry-After` qayıdır.
 - `kit/` təşkilatçının simulyatorunu, açıq testlərini, müştəri köməkçisini və bilik bazasını ehtiva edir. Açıq ssenarilər testlər üçündür. Cavab xidməti onları oxumur.
 
 ## Yoxlama
@@ -148,7 +149,23 @@ Lokal server standart portlarda işləyərkən `python kit/check_public.py --sho
 
 Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr lokal xidmətləri özü açır. Python interpreterinin tam yolunu `PYTHON` dəyişəni ilə də göstərmək olur. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
 
-### GPT‑6.3 Astra ilə son yoxlama · 19 dekabr 2026
+### Paralel sınaq və bilik axtarışı
+
+`data/knowledge.sqlite3` faylında 153 açıq məlumat bölməsinin `text-embedding-3-large` ilə yaradılmış 512 ölçülü vektorları var. Faylda sessiyalar və ödəniş tarixçəsi yoxdur. Başlanğıcda hər proses məzmunu və vektorları yoxlayıb yaddaşda ayrıca FAISS indeksi qurur. Aktiv hibrid rejimdə köhnəlmiş və ya zədələnmiş fayl tətbiqin açılmasına mane olur.
+
+Axtarış üçün yalnız lüğətin icazə verdiyi xidmət sözləri istifadə olunur. BM25 və FAISS nəticələri birləşir. Sorğunun vektorunu almaq mümkün olmayanda mətn axtarışı qalır. Modelə seçilmiş mənbə parçaları verilir. Alışı Python qaydaları və hesab xidməti yoxlayır.
+
+```sh
+python -m ayla.vector_store verify
+python -m tests.load_chat --backend sqlite
+python -m tests.load_chat --backend redis
+```
+
+Hər yük sınağı iki tətbiq prosesi və ayrıca yerli hesab simulyatoru başladır. Redis sınağı üçün sistemdə `redis-server` olmalıdır. Sınaqlar 2, 10 və 50 sessiyada cavabların qarışmasını və təkrar alışları yoxlayır. Model standart olaraq sönülüdür. Canlı API ilə məhdud sınaq üçün `python -m tests.load_chat --backend redis --live --users 2 8` işlət. Mənbə seçimini müqayisə etmək üçün `python -m tests.retrieval_benchmark --live` işlət. Bu iki əmr ödənişli ola bilər.
+
+İctimai bilik bazası dəyişəndə `python -m ayla.vector_store build` əmri ilə yenidən indekslə. Bu əmrin OpenAI API xərci var. Yoxlamadan sonra kodu, məlumatları və indeks faylını eyni versiyada yerləşdir. Model açarını və sessiya bazasını arxivə qoyma.
+
+### GPT‑6.3 Astra ilə əvvəlki yoxlama · 19 dekabr 2026
 
 [Canlı sınaq](https://github.com/nhesen/AYDIN-AI/actions/runs/50473451237) · [Sınaqdan keçən kod](https://github.com/nhesen/AYDIN-AI/commit/ceda9ebef3c98846b8b738e899d2205b83bfdaed) · [6.3 müqayisəsi](https://github.com/nhesen/AYDIN-AI/actions/runs/50472925587) · [D dəstinin ilk sınağı](https://github.com/nhesen/AYDIN-AI/actions/runs/50473047935)
 
@@ -286,7 +303,7 @@ Təhvil üçün komandanın **öz tətbiqinin** tam HTTPS `/chat` ünvanını ve
 | `HP_URL` | Təşkilatçının hesab xidmətinin baza ünvanı |
 | `AYDIN_PRACTICE=0` | Lokal demo səhifəsini, statik resursları və sınaq adapterini bağlayır |
 | `REDIS_URL` | Bir neçə işçi və ya server replikası üçün eyni Redis bazası |
-| `AYDIN_STATE_DIR` | Tək prosesdə yazıla bilən SQLite qovluğu |
+| `AYDIN_STATE_DIR` | Bir hostda ortaq, yazıla bilən SQLite qovluğu |
 | `AYDIN_PROVIDER` | `openai` və ya `qwen`. Birbaşa Uvicorn ilə işə salanda seçim verilməyibsə, açar olduqda OpenAI, əks halda Qwen seçilir. |
 | `AYDIN_OPENAI_MODE` | Standart `fast` rejimi `gpt-6.3-astra` modelini `low` səviyyəsində seçir. `ultrafast` seçimi `gpt-6.2-astra` modelini `medium` səviyyəsində işlədir. |
 | `AYDIN_OPENAI_PROFILE` | Könüllü seçim, məsələn `gpt-6.2-astra:medium`. Rejim modelə uyğun seçilir. |
@@ -294,13 +311,16 @@ Təhvil üçün komandanın **öz tətbiqinin** tam HTTPS `/chat` ünvanını ve
 | `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |
 | `AYDIN_WARMUP=1` | Başlanğıcda Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
 | `OLLAMA_MODEL` | Standart seçim `qwen3:4b-instruct` |
-| `AYDIN_EMBED_MODEL` | Boş olduqda vektor axtarışı sönür. Lokal `bge-m3` seçilərsə indeks ilk ehtiyacda arxa planda qurulur. |
+| `AYDIN_OPENAI_MAX_INFLIGHT` | Bir proses üçün paralel model qərarlarının sayı. Standart 8, seçim aralığı 1–32. |
+| `AYDIN_VECTOR_MODE` | OpenAI ilə `run.py` və `ayla.event` standart olaraq `hybrid` seçir. Vektorları söndürmək üçün `off` seç. |
+| `AYDIN_VECTOR_PATH` | Yalnız ictimai mətnlərin indeks faylı. Standart yol `data/knowledge.sqlite3`. |
+| `AYDIN_EMBED_MODEL` | Yalnız Qwen üçün yerli axtarış modeli. Lokal `bge-m3` seçilərsə indeks ilk ehtiyacda arxa planda qurulur. |
 
 Qwen sorğusu yarımçıq qalanda Ayla Python qaydaları ilə cavab verir. Ollama modeli arxa planda yenidən yükləmək üçün ən çox dəqiqədə bir dəfə boş sorğu alır. Həmin sorğuya istifadəçinin mesajı və ya əməliyyat məlumatları daxil edilmir.
 
 [.env.example](.env.example) nümunədir. Dəyərləri terminalda və ya hostinqin mühit dəyişənlərində təyin et. Kod avtomatik .env oxumur.
 
-[railway.json](railway.json) Docker quruluşunu və `/health` başlanğıc yoxlamasını seçir. Hostinqdə server üçün `OPENAI_API_KEY` məxfi dəyişənini təyin et. Açarsız yerli qaydaları işə salmaq istəyirsənsə `AYDIN_PROVIDER=qwen` seç. Eyni vaxtda bir nüsxə işlət. Yenidən başlatmalar arasında dialoqları saxlamaq üçün `REDIS_URL` və ya `/var/lib/aydin` üçün yazıla bilən daimi disk lazımdır. Təhvil verilən versiyada avtomatik yeniləməni söndür.
+[railway.json](railway.json) Docker quruluşunu və `/ready` başlanğıc yoxlamasını seçir. Serverdə `OPENAI_API_KEY` məxfi dəyişənini təyin et. Railway-də `REDIS_URL` üçün özəl şəbəkədə Redis xidmətinin eyniadlı dəyişəninə istinad et. Hər replika eyni Redis serverinə qoşulmalıdır. Redis göstərilibsə və əlçatmazdırsa, tətbiq sessiyaları bölməmək üçün SQLite-a keçmir. Redis olmadan yalnız bir host işlət və `/var/lib/aydin` üçün daimi disk qoş. Təhvil verilən versiyada avtomatik yeniləməni söndür.
 
 ```sh
 python -m ayla.event

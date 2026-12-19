@@ -154,7 +154,10 @@ def _roaming(has, price):
         return ["BAL-04", "BAL-02"]
     if has("sms|mesaj") and has("gelm|daxil olmur|almir|qebul|catm|dusmur"):
         return ["ROAM-04"]
-    if has(r"\bfon\b|arxa plan|data roaming|trafik|ozu|girmeden|isletmeden|pul (ged|cix)"):
+    if has(r"\bfon\b|arxa plan|data roaming|trafik|ozu|girmeden|isletmeden|pul (ged|cix)") or (
+        has(r"proqram|tetbiq|yenileme|mobil internet|mobil data")
+        and has(r"acmadan|istifade etmeden|avtomatik yenileme|elave xerc|pul\w* (?:get|ged|cix|tut)")
+    ):
         return ["ROAM-05"]
     if has("el ile|elle |manual|yene de|sina[dmy]|alinmadi|secdim"):
         return ["ROAM-03"]
@@ -174,6 +177,14 @@ def _off_topic(s):
             s,
         )
         and not re.search(r"rominq|roaming|azercell|esim|tarif|internet paket", s)
+    )
+
+
+def fibre_promotion(s):
+    """A free modem is conditional on a commitment, not on migrating from ADSL."""
+    return bool(
+        re.search(r"ohdelik|12 ay|bir illik|muqavile.*poz", s)
+        or ("pulsuz" in s and not re.search(r"adsl|standart", s))
     )
 
 
@@ -212,7 +223,7 @@ def _facet(s: str) -> list[str]:
             return pick("PAY-07")
         if has("muddet|uzad|uzat|mehdud|baglan|bitir") and not price:
             return pick("ID-04")
-        if has("sened|vesiqe|blank|adima|teqdim|sirket|teskilat") and not price:
+        if has("sened|vesiqe|blank|adima|teqdim|sirket|teskilat|mektub|mohur") and not price:
             return pick("ID-03")
         return pick("ID-02" if price or has("ayliq|manat|sahibkar") else "ID-01")
     if has(r"\besim|\beid\b|qr kod"):
@@ -278,7 +289,7 @@ def _facet(s: str) -> list[str]:
             return pick("FIB-03")
         if has(r"\b170\b|elaqe|nece (is )?gun|nece vaxta|muddet"):
             return pick("FIB-04")
-        if has("ohdelik|pulsuz|12 ay"):
+        if fibre_promotion(s):
             return pick("FIB-01")
         if has("qosulma haqq|modem|adsl|muqavile"):
             return pick("FIB-02")
@@ -296,7 +307,9 @@ def _facet(s: str) -> list[str]:
         return pick("VAS-01")
     if has("tarifdaxili"):
         return pick("GEN-03")
-    if has("olkedaxili|012|ulduzla|qisa nomr") and has("deqiqe|daxil|interval|ehate"):
+    if has("olkedaxili|012|ulduzla|qisa nomr|ev telefonuna|seher telefonuna|stasionar nomreye") and has(
+        "deqiqe|daxil|interval|ehate"
+    ):
         return pick("TAR-08")
     if has(r"\b(050|051|010)\b|prefiks|nomre dasin"):
         return pick("GEN-04")
@@ -465,7 +478,11 @@ def _facet(s: str) -> list[str]:
             return pick("NET-24")
         if has(r"eyni vaxt|eyni anda|bir nece|(iki|\b2) (internet )?paket|sonuncu|her ikisi"):
             return pick("NET-25")
-        if has("tesdiq|aktivlesme.*sms|sms.*gelm"):
+        if has("tesdiq|aktivlesme.*sms|sms.*gelm") or (
+            has("mesaj|bildiris|sms")
+            and has("gelmeden|gelmemis|catmadan|catmamis|gozlemeden|gelene qeder|almamis")
+            and has("acildig|qosuldug|aktivles|trafik|istifade|internete gir|internet islet")
+        ):
             return pick("NET-27")
         stop = stop or has(r"yenile\w* (?:nece )?saxla|saxla\w* (?:avtomatik )?yenile")
         if (

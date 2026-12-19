@@ -1369,6 +1369,7 @@ def _respond(turn, a, state, decision):
             "NET-30",
             "NET-31",
             "TAR-01",
+            "TAR-08",
             "GEN-02",
             "GEN-03",
             "GEN-04",
