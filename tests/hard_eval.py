@@ -209,7 +209,10 @@ def run(mode, suite="challenge"):
                     HP_KIT=str(e2e.ROOT / "kit"),
                     AYDIN_STATE_DIR=tmp,
                     AYDIN_PROVIDER="qwen" if mode == "qwen" else "openai",
-                    AYDIN_OPENAI_MODE="ultrafast",
+                    # Saved model plans are tied to the original GPT-6.2 payload.
+                    AYDIN_OPENAI_MODE=(
+                        "ultrafast" if mode == "replay" else os.environ.get("AYDIN_OPENAI_MODE", "")
+                    ),
                     AYDIN_PRACTICE="0",
                     AYDIN_OLLAMA="auto",
                     AYDIN_WARMUP="0",

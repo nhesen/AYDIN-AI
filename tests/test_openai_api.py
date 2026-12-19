@@ -69,9 +69,9 @@ class OpenAIClientTests(unittest.TestCase):
         payload = json.loads(data)
         self.assertFalse(payload["store"])
         self.assertNotIn("tools", payload)
-        self.assertEqual(payload["model"], "gpt-6.2-astra")
-        self.assertEqual(payload["service_tier"], "ultrafast")
-        self.assertEqual(payload["reasoning"], {"effort": "medium"})
+        self.assertEqual(payload["model"], "gpt-6.3-astra")
+        self.assertEqual(payload["service_tier"], "fast")
+        self.assertEqual(payload["reasoning"], {"effort": "low"})
         self.assertGreaterEqual(payload["max_output_tokens"], 512)
         output = payload["text"]["format"]
         self.assertTrue(output["strict"])

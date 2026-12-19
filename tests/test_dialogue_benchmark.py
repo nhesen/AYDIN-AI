@@ -12,7 +12,7 @@ from tools import dialogue_benchmark as bench
 
 
 class DialogueBenchmarkTests(unittest.TestCase):
-    def check_run(self, statuses, *, tier="ultrafast", pending=False):
+    def check_run(self, statuses, *, tier="fast", pending=False):
         turns = [
             dict(routed=True, model_called=True, ai_tier=tier, ai_status=s)
             for s in statuses
@@ -21,9 +21,9 @@ class DialogueBenchmarkTests(unittest.TestCase):
         result = dict(
             suite="challenge",
             mode="openai",
-            model="gpt-6.2-astra",
-            effort="medium",
-            tier="ultrafast",
+            model="gpt-6.3-astra",
+            effort="low",
+            tier="fast",
             calls=len(statuses),
             p95_ms=1450,
             max_ms=2430,
@@ -48,7 +48,7 @@ class DialogueBenchmarkTests(unittest.TestCase):
     def test_no_score_for_unverified_or_unreviewed_results(self):
         for statuses, options in [
             (["slow"], {}),
-            (["planned", "slow"], {"tier": "fast"}),
+            (["planned", "slow"], {"tier": "ultrafast"}),
             (["planned", "slow"], {"pending": True}),
             (["planned"], {"pending": True}),
         ]:

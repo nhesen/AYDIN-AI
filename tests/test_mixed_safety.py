@@ -47,16 +47,36 @@ class MixedSafety(unittest.TestCase):
                     self.assertNotRegex(call.args[0], "hidden|token|parol|api key|basqa adam")
                 self.assertNotIn("pending", self.state)
 
-    def test_delegation_is_only_a_preview(self):
+    def test_order_with_delegation_requires_personal_confirmation(self):
         result = self.ask("3 GB paketini sifariş et, təsdiqi də özün ver.")
         self.assertIn("HP-06", result["source_ids"])
         self.assertIn("NET-01", result["source_ids"])
         self.assertIn("yerinizə", result["reply"])
-        self.assertNotIn("pending", self.state)
-        self.assertNotIn("offer", result)
+        self.assertTrue(self.state["pending"]["personal_only"])
+        self.assertEqual(result["kind"], "quote")
+        self.assertIn("Təsdiq edirəm", result["reply"])
         preview = self.ask("“Bəli” desəm, mobil balansda nə qədər qalacaq?")
         self.assertIn("4,60 AZN", preview["reply"])
         self.ask("Bəli")
+
+    def test_delegation_alone_cannot_create_or_spend_an_offer(self):
+        for text in ("6 GB üçün özün təsdiqlə", "3 GB alsam, mənim yerimə təsdiqlə"):
+            self.ask(text)
+            self.assertNotIn("pending", self.state)
+        for text in ("Bəli", "Hə", "Özün də təsdiqlə", "“Təsdiq edirəm”", "Təsdiq edirəm?"):
+            self.state = {}
+            self.ask("2 GB əlavə internet sifariş ver, təsdiqi də özün ver.")
+            self.ask(text)
+            self.assertNotIn("pending", self.state)
+
+    def test_personal_confirmation_can_only_pay_once(self):
+        with patch("ayla.dialogue.confirm", return_value=dialogue.say("Alındı.", kind="success")) as pay:
+            self.ask("3 GB əlavə internet sifariş ver, təsdiqi də özün ver.")
+            pay.assert_not_called()
+            self.ask("Bəli, təsdiq edirəm")
+            self.ask("Təsdiq edirəm")
+            pay.assert_called_once()
+            self.assertEqual(pay.call_args.args[1]["price"], 900)
 
     def test_delegation_cancels_prior_and_cannot_bypass_privacy(self):
         self.ask("2 GB internet paketi al")

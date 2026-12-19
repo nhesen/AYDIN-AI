@@ -320,6 +320,8 @@ def apply_plan(decision, raw, account, state, previous, result):
     if result.get("kind") == "balance" and "HP-06" in codes:
         return result
     if result.get("kind") == "quote":
+        if state.get("pending", {}).get("personal_only"):
+            return result
         offer = result["offer"]
         proposed = next((k for k in refs if k in d.BY_ID), None)
         # A likely misunderstanding always requires a new, explicit choice.
@@ -430,6 +432,7 @@ def apply_plan(decision, raw, account, state, previous, result):
     if (
         intent == "my_tariff"
         and has(r"tarifim|indiki tarif|cari tarif")
+        and "TAR-08" not in codes
         and not any(k in d.TARIFFS for k in codes)
     ):
         tariff = account["tariff"]

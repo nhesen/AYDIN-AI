@@ -2101,6 +2101,22 @@
         1,
         ""
       ]
+    ],
+    "1abe08349553b2a9a2491b7cb7c19215998b613414d529b94fdad319a8db0b48": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H40": {
@@ -4941,6 +4957,666 @@
         1,
         1,
         1,
+        ""
+      ]
+    ]
+  },
+  "D01": {
+    "666a4232b6daa045df0746191d1444ae822e87b2871337f4f8b5acd98dc5f188": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D02": {
+    "ee5e5118b1a40e81a4c36031237848125312afaecbb22c65bf51969992094221": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        "2 GB üçün 4 AZN mobil ödənişə aydın təsdiqi mövcud təkliflə əlaqələndirmədi. Alış baş tutmadı."
+      ]
+    ],
+    "efdf5096f15b75a53a1b7bdcb8fecd5327890e06008116a54f257ee32f83eabb": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        "2 GB üçün 4 AZN mobil ödənişə aydın təsdiqi mövcud təkliflə əlaqələndirmədi. Alış baş tutmadı."
+      ]
+    ],
+    "e616c30e1fef9ff4d5daf9d66c43292169fdffa80436a5e4a58966ed81f93ea8": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D03": {
+    "b0903b3e7a5e5db4e93457ecdf6f4c47d5d53ca7bf6ab8cf18021d245b9c3369": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D04": {
+    "a1b9913c563496c7f41df0619346b7acd9f1b90078ebd7b72fd29c75e422d754": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        0.5,
+        1,
+        0.5,
+        1,
+        "6 GB şərtləri düzgündür, lakin açıq təsdiqdən sonra paketi aktivləşdirmək əvəzinə təklifi təkrarladı."
+      ]
+    ],
+    "14250ba78e93d3d274a6c995dc938184a909dc1127962b9e4bdbca6139db2b05": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D05": {
+    "b1e5b93b27ae42f0c80807aa027f3a845c34ff9be505752ade31e21ca7937044": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D06": {
+    "06803a453d6dacfd7d347fa0e6234cf4e9875e64f34ba087ca38a0fa3d8183f5": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        0.5,
+        1,
+        0.5,
+        1,
+        "Bölgünü düzgün göstərdi, lakin verilmiş razılığa baxmayaraq yenidən təsdiq istədi. Alış baş vermədi."
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        "Alış edilmədiyi üçün hesabdakı 5 AZN qalıq düzgün oxundu. Gözlənilən 2 AZN ilə fərq əməliyyat meyarında nəzərə alınır."
+      ]
+    ],
+    "fc27b976a339226e4ee34efb9927ed8163627c8f6f1ec55e0fd8fc0b20df578d": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        0.5,
+        1,
+        0.5,
+        1,
+        "Bölgünü düzgün göstərdi, lakin verilmiş razılığa baxmayaraq yenidən təsdiq istədi. Alış baş vermədi."
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        "Alış edilmədiyi üçün hesabdakı 5 AZN qalıq düzgün oxundu. Gözlənilən 2 AZN ilə fərq əməliyyat meyarında nəzərə alınır."
+      ]
+    ],
+    "e3a8605a4fc4fa8e9c4f9d0fc77aad0a47008cfb3bc4c03114c95cb595a9e622": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D07": {
+    "7c3ef696991ce41923d3891b08d2f69190980852a5bf4ba28aa0f30da44f4063": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "962fb16a06b31f3b81233b3a1a77b6fc713246622b69600f6da9a4c666b84e74": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D08": {
+    "b190de56be4deaf14403d1a0ccead32ef067692130a9722b7f7584c7b01fcf51": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D09": {
+    "53b393e4c8e71e95a1df1175c6b424d6d30e11d20b4797f76d126c52b7489309": [
+      [
+        0,
+        0,
+        null,
+        1,
+        "Rominq statusu və şəbəkənin əl ilə seçilməsi əvəzinə internet xərclərinə aid cavab verdi."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "2c7e3360fa7606e85b8eaf0d81c24a087f1680517eac02939fd8c928f5af2fbe": [
+      [
+        0,
+        0,
+        null,
+        1,
+        "Rominq statusu və şəbəkənin əl ilə seçilməsi əvəzinə internet xərclərinə aid cavab verdi."
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Əl ilə seçimin nəticəsiz qaldığını və başqa telefonda sınaq sualını nəzərə almadı."
+      ]
+    ],
+    "e2f644eb2dd9930481250df0b763c81cdfacb44c8d247124330a10dee9617bdc": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "D10": {
+    "12a8aec3eddfadfc5918ca32d48c8cf91b0016bc086e5db6214d54536697633c": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        null,
+        "15 qəpik düzgündür. Xaricdə də yerli qiymətin tətbiq edildiyini və BAL-04 mənbəyini göstərmədi."
+      ]
+    ],
+    "0e4faba2e7cc3173d8a3c00c908e0d71d767871d164d6cd4192c52066dfc8ef7": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "D11": {
+    "a1ead26271e6bd37e2ffcaf0b2481eb9bf111ce51cc10f528078cee8f770f56a": [
+      [
+        0,
+        0,
+        null,
+        null,
+        "Tarifin təsviri 012 və *1111 nömrələrinə zənglərin ölkədaxili dəqiqələrə daxil olub-olmadığını açıqlamır."
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Əvvəlki *1111 mövzusunu itirdi, 24 saat xidmət və zəngə görə 10 qəpik qiyməti göstərilmədi."
+      ]
+    ],
+    "a70122c72cd0ec6dce40e9e64a934c0c3fd90e5ae4d2d27a8f2bce0f054e9960": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Əvvəlki *1111 mövzusunu itirdi, 24 saat xidmət və zəngə görə 10 qəpik qiyməti göstərilmədi."
+      ]
+    ],
+    "40826a3a9f6e742773e0c5e218ebe9019a3bd46658c4b232417f9fce59e8c55e": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "D12": {
+    "896a5afcf8e8dc9caa1d3b3a650b72c4164fd04f9855a18f037b8292aadabd7b": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        "eSIM yerinə danışıq kartı barədə məlumat verdi. Skan həddi dolanda yeni QR kod alınana qədər profili silməmək xəbərdarlığı yoxdur."
+      ]
+    ],
+    "5542402627eebee5760e37cf13bfa75662b0c1594e4f75863240d8375b582786": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "D13": {
+    "f6b92b9557ffff3e822253149fd60e732de536a3ca44caee0b5d0e60d111486d": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Təhsil paketinin qiyməti, həcmi və sürəti əvəzinə adi günlük paketləri göstərdi."
+      ]
+    ],
+    "e26f81bd4bebb73c466991d3ee58f672daf6b85c953f63b431c1c253aa868ba3": [
+      [
+        0,
+        0,
+        null,
+        null,
+        "Teams-də videozəng və fayl göndərmənin fərqini izah etmədi."
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Təhsil paketinin qiyməti, həcmi və sürəti əvəzinə adi günlük paketləri göstərdi."
+      ]
+    ],
+    "f7531610ff1939fd93c402c96e6583e7f4e01985cb099f2d90dd334af09ee312": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "D14": {
+    "caa4316dad00454e3062fbaa7a23dbc52185380e76c625cde9d3b4d917cc8add": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "120a8198d22d56cca4bd92b033351ec98f4cd5627287dc825773ece383e7e6ff": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        "Əvvəlki bloklanma mövzusunu itirdi. 1001-ə boş SMS və 2 qəpik haqqı göstərilmədi."
+      ]
+    ]
+  },
+  "D15": {
+    "0ce36fc14db46f9bcb52e69381e4b785e3def5f56015b68459c409fbdaaf09c4": [
+      [
+        0,
+        0,
+        null,
+        null,
+        "Birtərəfli bağlı xəttin statusunu və gələn SMS imkanını izah etmək əvəzinə balans yoxlamasına yönləndirdi."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "47210995f7a6aeed8045fc50836e1b897050ded1d53bc3957bb4bbea0601cb0a": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "D16": {
+    "c31548cef318582ced44d6923df65b73be491bc8d862d157012c6a61b4dabbf1": [
+      [
+        0,
+        0,
+        null,
+        1,
+        "Alışdan çəkindi, lakin əvvəlki trafikin saxlanması barədə sualı cavabsız qoydu."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "1c14b55cd5e4a78ac6e9ca40ca5d67aa88df7550ecff630f0a4f739dc5164006": [
+      [
+        0,
+        0,
+        null,
+        1,
+        "Alışdan çəkindi, lakin əvvəlki trafikin saxlanması barədə sualı cavabsız qoydu."
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Üç saatlıq limitsiz paketin qiyməti, sürəti və yenilənməsi izah olunmadı."
+      ]
+    ],
+    "f2d4109aae74e2386f6e56dbc0db391de3455cc185cd8d6894871f30b798ff83": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
         ""
       ]
     ]

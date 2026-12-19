@@ -16,7 +16,7 @@ from .constraints import (
 )
 from .knowledge import Knowledge, normalize
 from .payments import PACKS, confirm, money, quote, restriction
-from .roaming import roaming_issue
+from .roaming import roaming_help, roaming_issue
 from .service_help import service_help
 
 KB = Knowledge()
@@ -481,13 +481,38 @@ def _respond(turn, a, state):
         r"\b(?:yerime|menim adimdan|ozun(?:uz)?|sen|siz) .{0,24}tesdi[qk](?:le(?:yin)?| et| edin| ele(?:yin)?)\b|"
         r"\btesdi[qk]i(?: de)? (?:sen |siz )?(?:ozun(?:uz)?|yerime) (?:et|ver|ele)\b"
     ):
-        # Delegating consent cancels any previous quote. A calculation cannot create a new one.
+        # Delegation can never authorize a charge or renew a prior proposal.
+        # Only a separate, unambiguous purchase request may start a new quote.
         text = "Sizin yerinizə təsdiq verə bilmərəm. Alış üçün yeni təklifi özünüz ayrıca təsdiqləməlisiniz."
         if len(sizes) == 1 and sizes[0] in BY_GB and not refusal and not has("digimax|premium|kart"):
             if wallet_refusal:
                 state["wallet"] = False
             if wallet_limit is not None:
                 state["wallet_limit"] = wallet_limit
+            explicit = (
+                not prior
+                and has(r"\b(?:sifaris (?:ver|et|edin)|al|alin|qos|qosun|aktiv et|aktiv edin)\b")
+                and not has(
+                    r"eger|sert|sabah|sonra|hesabla|qiymet|yenilen|ayliq|yazsam|desem|olsa|"
+                    r"ancaq|yalniz|tarif|budce|hec ne|pulqabi|balans|wallet|manat|azn|qepik"
+                )
+                and not re.search(r'[?«»“”"\u2018\u2019]', raw)
+                and not has(_CANCEL)
+            )
+            if explicit:
+                proposal = pack_advice(
+                    turn, a, state, s, sizes, days, cap, buying=True, preview=False, question=False
+                )
+                if proposal.get("kind") == "quote":
+                    state["pending"]["personal_only"] = True
+                    proposal["reply"] = (
+                        "Sizin yerinizə təsdiq verə bilmərəm. Ödəniş edilmədi. "
+                        + proposal["reply"]
+                        + " Razısınızsa, özünüz “Təsdiq edirəm” yazın."
+                    )
+                else:
+                    proposal["reply"] = text + " " + proposal["reply"]
+                return proposal
             calculation = pack_advice(
                 turn, a, state, s, sizes, days, cap, buying=False, preview=True, question=True
             )
@@ -507,6 +532,26 @@ def _respond(turn, a, state):
 
     # Prevent accidental profile loss and never solicit a recharge credential.
     last_refs = state.get("references", [])
+    if (
+        a.get("line_status") == "outgoing_blocked"
+        and has(r"xett\w* status|zeng (?:ele?ye|eliye|ede|vura) bilmir|cixis bagli")
+        and has(r"sms|gelen|qebul|gelir|gele bil")
+        and not has(r"rominq|xaric|yukle|paket al|sifaris")
+    ):
+        return say("Xəttiniz birtərəfli bağlıdır. " + DOC["LINE-03"]["text"], "LINE-03")
+    # A question about overlapping data products can include a refusal to buy.
+    # Answer the public question without leaving an old order open.
+    hourly = re.search(r"\b(bir|uc|1|3) saatl[iu][qg]", s)
+    if (hourly or has("saatl[iu][qg]")) and not has(r"\b(?:al|qos|aktiv et|sifaris et)\b"):
+        if has("silin|legv|birge|eyni vaxt|birlikde|ustune|paralel|batacaq|yanacaq") and (
+            a["packs"] or has("28 gun|ayliq|aylig|evvelki|qalan|kohne paket|basqa paket")
+        ):
+            state.pop("choice", None)
+            return evidence("NET-18")
+        if hourly and (has("limitsiz|internet|meqabit") or "NET-18" in last_refs) and has(
+            "qiymet|neceye|nece manat|yenilen|tezelen|limit|suret|meqabit"
+        ):
+            return evidence("NET-17" if hourly[1] in ("uc", "3") else "NET-16")
     if account_result := account_help(s, a, last_refs, DOC):
         return account_result
     if rejected and has("balans|hesab|pulqabi|pul") and has("azal|tutul|cixib|silin|deyis|qalib"):
@@ -571,11 +616,23 @@ def _respond(turn, a, state):
             "Əvvəlki təklif qüvvədə deyil. Alış üçün yeni təklif və ayrıca təsdiq lazımdır. Ödəniş edilmədi.",
             "HP-06",
         )
+    personal = prior and prior.get("personal_only")
+    affirmation = consent(s, raw)
+    if personal and not affirmation and re.fullmatch(r"(?:beli )?tesdiq(?: edirem|leyirem)", s):
+        # Quoted words or a question mark cannot authorize even a verbatim restatement.
+        return say("Təsdiq sualını razılıq kimi qəbul etmirəm. Ödəniş edilmədi.", "HP-06")
     restated = qualified_consent(s, raw, prior) if prior else None
     if restated is False:
         return say("Dediyiniz şərt təklifə uyğun gəlmir. Təklifi ləğv etdim, ödəniş edilmədi.", "HP-06")
-    if consent(s, raw) or restated:
+    if affirmation or restated:
         if prior:
+            if personal and not (
+                affirmation and re.fullmatch(r"(?:beli )?tesdiq(?: edirem|leyirem)", s)
+            ):
+                return say(
+                    "Ödəniş edilmədi. Təklif qüvvədən düşdü. Alış üçün yeni təklif və öz təsdiqiniz lazımdır.",
+                    "HP-06",
+                )
             if (
                 prior.get("budget") != state.get("budget")
                 or prior.get("allow_wallet") != state.get("wallet", True)
@@ -891,6 +948,8 @@ def _respond(turn, a, state):
         return say(
             DOC["SUP-05"]["text"] + " Təsdiqlənmiş müraciət nömrəsi məndə yoxdur.", "SUP-05", "HP-08"
         )
+    if roam := roaming_help(state, s, a):
+        return roam
     if (
         state.get("topic") == "roam"
         and has("terefdas|basqa telefonda|operatoru secdim")

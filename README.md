@@ -5,7 +5,7 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 ## Windows-da başla
 
 1. ZIP faylını ayrıca qovluğa çıxar və ya repozitoriyanı klonla. Python 3.10 və ya daha yeni versiya lazımdır.
-2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6.2 Astra · Ultrafast · Medium** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
+2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6.3 Astra · Fast · Low** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
 3. OpenAI rejimində `OPENAI_API_KEY` təyin edilməyibsə, terminal açarı istəyəcək. Öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar yalnız həmin sessiyada istifadə olunur və fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
 4. Lokal hesab xidməti və tətbiq birlikdə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) səhifəsinə keç. Serveri dayandırmaq üçün terminalda Ctrl+C bas. Lokal demonu yenidən başladanda sınaq hesabları ilkin vəziyyətə qayıdır.
 
@@ -13,8 +13,8 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 
 | Windows-da işə sal | Model | Rejim | PowerShell-də bir sorğu ilə yoxla |
 | --- | --- | --- | --- |
-| `OPENAI.cmd` və ya `ULTRAFAST.cmd` | GPT-6.2 Astra | [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) | `.\OPENAI.cmd --check-openai` |
-| `FAST.cmd` | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\FAST.cmd --check-openai` |
+| `ULTRAFAST.cmd` | GPT-6.2 Astra | [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) | `.\ULTRAFAST.cmd --check-openai` |
+| `OPENAI.cmd` və ya `FAST.cmd` | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\FAST.cmd --check-openai` |
 
 `BASLA.cmd` mühitdə verdiyin seçimləri saxlayır. Cədvəldəki skriptlər isə göstərilən modeli və rejimi seçir. Ultrafast rejimində standart düşünmə səviyyəsi `medium`, Fast rejimində isə `low`-dur. Mühitdə `AYDIN_OPENAI_PROFILE` verildikdə həmin profilin modeli, rejimi və səviyyəsi üstünlük qazanır. Rejimi dəyişmək üçün serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejim avtomatik dəyişmir.
 
@@ -160,7 +160,7 @@ Hər iki profil üzrə 24 sınaq alışının hamısı düzgün tamamlandı. Yal
 
 İlk yoxlamada bir gecikmə sonrakı mesajların modelə göndərilməsinə də mane olurdu. İndi bir sorğu gecikəndə növbəti mesaj üçün boş bağlantıdan istifadə edilir. İlk tam müqayisədə bir model büdcəni aşan paketə qayıtdı, digəri avtomatik yenilənməni dayandırmaq əvəzinə paketi dərhal ləğv edən kod verdi. Yeni versiyada büdcə və əməliyyat növü yerli yoxlamalarla qorunur. Ümumi balans və 2112-yə təkrar SMS xərci də yerli hesablanır.
 
-Standart profil `gpt-6.2-astra:medium` olaraq qalır. Digər yoxlanmış profili PowerShell-də ayrıca sınaqdan keçirmək üçün aşağıdakı əmrləri işlət.
+Bu müqayisə zamanı standart profil `gpt-6.2-astra:medium` idi. Digər yoxlanmış profili PowerShell-də ayrıca sınaqdan keçirmək üçün aşağıdakı əmrləri işlət.
 
 ```powershell
 $env:AYDIN_OPENAI_PROFILE="gpt-6-astra:medium"
@@ -237,7 +237,7 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `REDIS_URL` | Bir neçə işçi və ya server replikası üçün eyni Redis bazası |
 | `AYDIN_STATE_DIR` | Tək prosesdə yazıla bilən SQLite qovluğu |
 | `AYDIN_PROVIDER` | `openai` və ya `qwen`. Birbaşa Uvicorn ilə işə salanda seçim verilməyibsə, açar olduqda OpenAI, əks halda Qwen seçilir. |
-| `AYDIN_OPENAI_MODE` | Standart `ultrafast` rejimi `gpt-6.2-astra` modelini `medium` səviyyəsində seçir. `fast` rejimi `gpt-6.3-astra` modelini seçir. |
+| `AYDIN_OPENAI_MODE` | Standart `fast` rejimi `gpt-6.3-astra` modelini `low` səviyyəsində seçir. `ultrafast` seçimi `gpt-6.2-astra` modelini `medium` səviyyəsində işlədir. |
 | `AYDIN_OPENAI_PROFILE` | Könüllü seçim, məsələn `gpt-6.2-astra:medium`. Rejim modelə uyğun seçilir. |
 | `OPENAI_API_KEY` | Serverdə OpenAI sorğuları üçün istifadə olunur. `run.py` açarı interaktiv terminalda gizli qəbul edə bilir. |
 | `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |
@@ -255,7 +255,7 @@ Docker üçün hostda `HP_URL` və `OPENAI_API_KEY` təyin et. Aşağıdakı əm
 
 ```sh
 docker build -t aydin-ai .
-docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL -e OPENAI_API_KEY -e AYDIN_PROVIDER=openai -e AYDIN_OPENAI_MODE=ultrafast aydin-ai
+docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL -e OPENAI_API_KEY -e AYDIN_PROVIDER=openai -e AYDIN_OPENAI_MODE=fast aydin-ai
 ```
 
 OpenAI olmadan işlətmək üçün yalnız `HP_URL` təyin et və `docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL -e AYDIN_PROVIDER=qwen aydin-ai` əmrini işlət.

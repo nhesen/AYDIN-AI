@@ -173,12 +173,12 @@ class OpenAIDialogueTests(unittest.TestCase):
             self.assertTrue(self.ask(FAQ)["reply"])
         self.https.assert_not_called()
 
-    def test_default_uses_ultrafast_with_key(self):
+    def test_default_uses_fast_with_key(self):
         del os.environ["AYDIN_PROVIDER"]
         os.environ.pop("AYDIN_OPENAI_MODE", None)
         kb = Knowledge()
         self.assertEqual(
             (kb.ai.provider, kb.ai.model, kb.ai.tier, kb.ai.effort),
-            ("openai", "gpt-6.2-astra", "ultrafast", "medium"),
+            ("openai", "gpt-6.3-astra", "fast", "low"),
         )
         self.https.assert_not_called()

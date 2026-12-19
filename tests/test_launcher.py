@@ -217,7 +217,7 @@ class LauncherTests(unittest.TestCase):
 
         setup = script("BASLA.cmd")
         self.assertIn('if not defined AYDIN_PROVIDER set "AYDIN_PROVIDER=openai"', setup)
-        self.assertIn('if not defined AYDIN_OPENAI_MODE set "AYDIN_OPENAI_MODE=ultrafast"', setup)
+        self.assertIn('if not defined AYDIN_OPENAI_MODE set "AYDIN_OPENAI_MODE=fast"', setup)
         clear = setup.index('set "OPENAI_API_KEY="')
         self.assertEqual(setup[clear - 1], "setlocal")
         restore = setup.index("endlocal")
@@ -238,7 +238,7 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("LOCAL.cmd", (run.ROOT / "MODEL.cmd").read_text(encoding="utf-8"))
 
     def test_windows_openai_modes(self):
-        routes = (("OPENAI.cmd", "ultrafast"), ("ULTRAFAST.cmd", "ultrafast"), ("FAST.cmd", "fast"))
+        routes = (("OPENAI.cmd", "fast"), ("ULTRAFAST.cmd", "ultrafast"), ("FAST.cmd", "fast"))
         for name, mode in routes:
             with self.subTest(script=name):
                 script = (run.ROOT / name).read_text(encoding="ascii")

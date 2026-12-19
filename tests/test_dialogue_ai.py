@@ -43,7 +43,7 @@ class DialoguePlannerTests(unittest.TestCase):
         plan = {"intent": intent, "refs": refs, **extra}
         content = [{"type": "output_text", "text": json.dumps(plan)}]
         output = [{"type": "message", "role": "assistant", "status": "completed", "content": content}]
-        body = dict(status="completed", service_tier="ultrafast", output=output)
+        body = dict(status="completed", service_tier="fast", output=output)
         self.response.read.return_value = json.dumps(body).encode()
 
     def ask(self, message):
@@ -64,9 +64,9 @@ class DialoguePlannerTests(unittest.TestCase):
         self.ask("DigiMax tarifini yeniləmək istəyirəm")
         self.conn.request.assert_called_once()
         payload = self.last_payload()
-        self.assertEqual(payload["model"], "gpt-6.2-astra")
-        self.assertEqual(payload["reasoning"]["effort"], "medium")
-        self.assertEqual((payload["service_tier"], self.trace["tier"]), ("ultrafast", "ultrafast"))
+        self.assertEqual(payload["model"], "gpt-6.3-astra")
+        self.assertEqual(payload["reasoning"]["effort"], "low")
+        self.assertEqual((payload["service_tier"], self.trace["tier"]), ("fast", "fast"))
         self.assertIs(payload["store"], False)
         self.assertNotIn("tools", payload)
         self.assertTrue(payload["text"]["format"]["strict"])

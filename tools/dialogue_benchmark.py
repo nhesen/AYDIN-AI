@@ -20,7 +20,7 @@ import run
 
 OUTPUT = run.ROOT / ".runtime"
 SUITES = {"challenge": ("H", 99), "fresh": ("B", 96)}
-PROFILE = ("gpt-6.2-astra", "ultrafast", "medium")
+PROFILE = ("gpt-6.3-astra", "fast", "low")
 ENV_NAMES = {
     "PATH",
     "SYSTEMROOT",
@@ -135,7 +135,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Canlı, ödənişli API sınağını işə sal")
     args = parser.parse_args()
-    print("GPT-6.2 Astra · Ultrafast · Medium · 80 dialoq · ən çox 195 ödənişli API sorğusu", flush=True)
+    print("GPT-6.3 Astra · Fast · Low · 80 dialoq · ən çox 195 ödənişli API sorğusu", flush=True)
     if not args.live:
         print("Canlı sınaq üçün --live əlavə edin.")
         return 0

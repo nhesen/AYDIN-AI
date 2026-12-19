@@ -134,17 +134,16 @@ _TERMS = (
     r"(?:senin |sizin )?dediyin(?:iz)? kimi)"
 )
 _OBJECT = rf"(?:(?:{_REFERENCE} )?(?:alisi|odenisi|teklifi|teklifinizi|paketi|bolgunu|sifarisi))"
+_CONFIRM = r"tesdi[qk](?:leyirem| edirem)"
 _APPROVAL = (
-    rf"(?:(?:{_OBJECT} )?(?:tesdi[qk](?:leyirem| edirem)|qebul edirem)|"
-    rf"(?:(?:{_REFERENCE} )?(?:teklife|teklifinize|teklifle|teklifinizle|sertlere|bolguye) )?{_AGREE})"
+    rf"(?:(?:{_OBJECT} )?(?:{_CONFIRM}|qebul edirem)|"
+    rf"(?:(?:{_REFERENCE} )?(?:alisa|teklife|teklifinize|teklifle|teklifinizle|sertlere|bolguye) )?{_AGREE})"
 )
-_COMMAND = (
-    rf"(?:{_OBJECT} )?(?:aktiv et|aktiv edin|aktivlesdir(?:in)?|qos(?:un)?|al|alin|ode|odeyin|"
-    r"davam et|icra et|tesdi[qk] et)"
-)
+_ACTIVATE = r"(?:aktiv et|aktiv edin|aktivlesdir(?:in)?|qos(?:un)?)"
+_COMMAND = rf"(?:{_OBJECT} )?(?:{_ACTIVATE}|al|alin|ode|odeyin|davam et|icra et|tesdi[qk] et)"
 _CONSENT = re.compile(
     rf"{_YES}|(?:(?:{_YES}|{_AGREE}|oldu) )?(?:{_TERMS} )?"
-    rf"(?:{_APPROVAL}(?: {_COMMAND})?|{_COMMAND}(?: raziyam| tesdiq edirem)?)"
+    rf"(?:{_APPROVAL}(?: (?:{_COMMAND}|indi {_ACTIVATE}))?|{_COMMAND}(?: raziyam| tesdiq edirem)?)"
 )
 
 
@@ -174,7 +173,7 @@ def qualified_consent(s: str, raw: str, offer: dict) -> bool | None:
     if not re.fullmatch(r"[a-zA-ZƏəıİÖöÜüÇçŞşĞğ0-9.,!\s]+", raw) or ".." in raw:
         return True if matches_offer(s, raw, offer) else None
     prefix = rf"(?:(?:{_YES}|oldu) )?"
-    accept = r"(?:aktiv et|aktiv edin|aktivlesdir(?:in)?|qos(?:un)?|tesdi[qk](?:leyirem| edirem))"
+    accept = rf"(?:{_ACTIVATE}|{_CONFIRM})"
     if re.fullmatch(rf"{prefix}(?:{_TERMS} )?ikinci paketi {accept}", s):
         return len(offer.get("snapshot", {}).get("packs", [])) == 1
     period = re.fullmatch(
@@ -261,23 +260,28 @@ def matches_offer(s: str, raw: str, prior: dict | None) -> bool:
     total = _quoted_amount(price)
     named = rf"(?:{target}(?: {total})?|{total}(?: {target})?)"
     approve = rf"(?:{_APPROVAL}(?: {_COMMAND})?|{_COMMAND})"
-    if re.fullmatch(rf"{named} {approve}", body):
+    if re.fullmatch(rf"{named} {approve}|{_CONFIRM} {target} (?:indi )?{_ACTIVATE}", body):
         return True
 
     # A source may authorize only its own share. "All" and "only" must
     # describe a single-source quote, even if the account can afford more.
-    body = re.sub(rf"^{target} ", "", body, count=1)
     only = r"(?:tekce|yalniz|ancaq|sirf)"
+    phone = _portion(r"(?:mobil )?balans(?:im|in)?dan", mobile, price)
+    purse = _portion(_WALLET_FROM, wallet, price)
+    if mobile and wallet:
+        full = rf"(?:{phone}(?: ve)? {purse}|{purse}(?: ve)? {phone})"
+        split = rf"(?:{full}|{phone}|{purse})"
+    else:
+        full = split = rf"(?:{only} )?" + (phone if mobile else purse)
+    # Confirming a debit names every source and its exact share. A partial
+    # restatement cannot silently authorize taking the rest from the wallet.
+    if re.fullmatch(rf"(?:{target} ucun )?{full} (?:tutulmasini|cixilmasini) {_CONFIRM}", body):
+        return True
+    body = re.sub(rf"^{target} ", "", body, count=1)
     if mobile == price or wallet == price:
         source = r"(?:mobil )?balans(?:im)?la" if mobile else r"pul ?qabi(?:m)?la"
         if re.fullmatch(rf"{only} {source}(?: olan)? {approve}", body):
             return True
-    phone = _portion(r"(?:mobil )?balans(?:im|in)?dan", mobile, price)
-    purse = _portion(_WALLET_FROM, wallet, price)
-    if mobile and wallet:
-        split = rf"(?:{phone}(?:(?: ve)? {purse})?|{purse}(?:(?: ve)? {phone})?)"
-    else:
-        split = rf"(?:{only} )?" + (phone if mobile else purse)
     charge = rf"(?:(?:tutmaga|cixmaga|goturmeye|odemeye) {_AGREE}|tutub|cixib|goturub|odeyib)"
     return bool(re.fullmatch(rf"{split} (?:{charge} {_COMMAND}|{approve}|tut|cix|gotur)", body))
 

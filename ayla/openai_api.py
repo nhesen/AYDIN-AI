@@ -12,7 +12,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-DEFAULT_TIER = "ultrafast"
+DEFAULT_TIER = "fast"
 PROFILES = {"fast": "gpt-6.3-astra", "ultrafast": "gpt-6.2-astra"}
 DEFAULT_EFFORTS = {"fast": "low", "ultrafast": "medium"}
 MODEL = PROFILES[DEFAULT_TIER]

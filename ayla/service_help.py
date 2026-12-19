@@ -45,6 +45,33 @@ def service_help(s: str, tariff: str, refs: list[str], kb: Knowledge, matched: l
 
     # A new, explicitly named service takes precedence over an earlier topic.
     first = matched[0] if matched else ""
+    # Coverage and speed are shared by both education plans, but prices and
+    # allowances are period-specific. An isolated "daily" can be a follow-up.
+    education = {"NET-19", "NET-20", "NET-21"}
+    if (
+        first in education
+        or (
+            refs
+            and refs[0] in education
+            and first in {"", "NET-12", "NET-13"}
+            and not has(r"\d+ (?:mb|gb)|\b(?:2525|stop|minus)\b|elave internet|digimax|premium|limitsiz")
+        )
+    ) and not has(r"\b(?:al|qos|sifaris|aktiv et|tesdiq)\b|dayandir|legv"):
+        coverage = has(r"fayl|pdf|sened|video|brauzer|yazisma|sesli|suret|meqabit|mbit")
+        terms = has(r"hecm|nece gi|nece gb|neceye|qiymet|haqqi|nece manat|nece gun")
+        if coverage or terms:
+            daily = has(r"gunluk|gunluy|24 saat")
+            monthly = has(r"ayliq|aylig|30 gun")
+            plans = [k for k, active in (("NET-20", daily), ("NET-21", monthly)) if active]
+            if not plans and terms:
+                plans = [k for k in matched if k in {"NET-20", "NET-21"}]
+                if not plans:
+                    plans = [k for k in refs if k in {"NET-20", "NET-21"}]
+            if coverage:
+                plans.append("NET-19")
+            if plans:
+                return kb.render(plans)
+
     if first in {"NET-14", "NET-15", "NET-19", "OFF-01", "OFF-02"}:
         return kb.render(matched)
     if first.startswith("VAS-") or (

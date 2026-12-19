@@ -32,6 +32,40 @@ def account_help(s: str, a: dict, last_refs: list[str], docs: dict) -> dict | No
     if has(r"\b(?:al|alin|qos|qosun|aktiv et|aktivlesdir|sifaris|tesdiq|pulqabi\w*|wallet)\b"):
         return None
 
+    # Keep the previous public service for an elliptical follow-up. A new
+    # number, another product or a payment instruction changes the subject.
+    if (
+        any(k in last_refs for k in ("SUP-02", "SUP-03"))
+        and has(r"zeng|danis|yigsa|cavab ver|telefon merkezi")
+        and has(r"gece|saat|deqiqe|neceye|pul tutur|qepik")
+        and not has(r"\b\d{3,}\b|ev telefon|seher|rominq|xaric|tarif|paket|\bgb\b|olkedaxili")
+    ):
+        codes = ["SUP-02"]
+        if has("premium") and not has(r"premium\w* .{0,30}(?:deyil|daxil olma)"):
+            codes.append("SUP-03")
+        return answer("\n".join(docs[k]["text"] for k in codes), *codes)
+
+    if (
+        "ESIM-04" in last_refs
+        and has(r"profil|qr|esim|skan|oxut|oxud")
+        and has(r"sil|yenisi|yeni kod|deyis|dublikat|limit|besinci|5 ci")
+        and not has(r"kart|balans|asan ?imza|pin|puk|sifre|qiymet|pulsuz")
+    ):
+        return answer(
+            "QR kod 12 ayda ən çox 5 dəfə oxudulur. Bu həddə çatmısınızsa, yeni kod lazımdır. "
+            + docs["ESIM-05"]["text"],
+            "ESIM-04",
+            "ESIM-05",
+        )
+
+    if (
+        "PAY-06" in last_refs
+        and has(r"acim|acmaq|acdir|berpa|blok|gozleye bilmir|gozlemeden")
+        and has(r"sms|mesaj|hara yaz|ne yaz|nomreye|ne gonder|neceye|neciye")
+        and not has(r"\b(?!1001\b)\d{3,}\b|sim|rominq|paket|tarif|abune|seriya|xett")
+    ):
+        return answer(docs["PAY-06"]["text"], "PAY-06")
+
     if (
         has(r"\b1111\b")
         and has(r"zeng|danis|deqiqe|qepik")
