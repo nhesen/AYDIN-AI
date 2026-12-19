@@ -16,7 +16,7 @@ GROUPS = {
     "other": ("Dəstək", "Sual açıq qaldı", "Məsələni abunəçi ilə dəqiqləşdirin."),
 }
 CHECKS = {
-    "restart": ("Telefonu yenidən başlatdı", r"(?:yeniden (?:baslat?|yandir)|restart et|sondurub yandir|acib bagla)(?:di[mn]|mis|mus|tim|dum)"),
+    "restart": ("Telefonu yenidən başlatdı", r"(?:yeniden (?:baslat?|yandir)|restart et|sondurub yandir|acib bagla)(?:di[mn]|mis|mus|tim|dum)|yeniden baslatmisam"),
     "airplane": ("Təyyarə rejimini sınadı", r"teyyare.{0,32}(?:yoxladi|sinadi|bagladi|sondurdu|acdi)"),
     "data": ("Mobil interneti yoxladı", r"mobil (?:internet|data)\w* (?:aciq|aktiv|yoxladi|acdi)"),
     "sim": ("Başqa telefonda sınadı", r"basqa telefonda.{0,20}(?:yoxladi|sinadi|islemi|eyni)"),
@@ -26,7 +26,7 @@ CHECKS = {
     "debit": ("Pulun tutulduğunu bildirir", r"(?:kart|pul|mebleg)\w*.{0,18}(?:tutulub|cixib|silinib)"),
 }
 FAIL = r"hele de|yene (?:de )?(?:islemi|olm|alinm)|alinmadi|alinmir|duzelmedi|xeyri olmadi|komek etmedi|hell (?:olm|edilm)|eyni problem|davam edir|netice (?:yox|verm)|faydasi olmadi|problem qalir"
-AGENT = r"operatorla (?:elaqe|danis)|operatora (?:qos|bagla|yonlendir|otur)|canli operator|musteri xidmet\w* (?:qos|yonlendir)|xulase\w* (?:hazirla|ver|goster)|^operator$|^destek$"
+AGENT = r"operatorla (?:elaqe|danis)|operatora (?:qos|bagla|yonlendir|otur|ne yaz|ne dey)|canli operator|musteri xidmet\w* (?:qos|yonlendir)|xulase\w* (?:hazirla|ver|goster)|^operator$|^destek$"
 HELP = "Operator üçün xülasə hazırla"
 FORWARD = "Xülasəni operatora göndər"
 DATA = {p["id"]: p for p in PACKS}
@@ -188,6 +188,12 @@ def respond(s, state, a, decision):
         return say("Problem davam edirsə, hansı yoxlamanı etdiyinizi yazın. Məxfi məlumat göndərməyin.",
                    suggestions=["Problem davam edir", HELP], _care=True)
     if not code:
+        if current and current["code"] == "connection" and re.fullmatch(
+                r"(?:mobil )?balansim(?:da)? (?:pul )?var|internetim var|paketim var", s):
+            # An answer to diagnosis is context, not a switch to a new topic.
+            return say(snapshot(a) + " Balansın olması təkbaşına bağlantıya zəmanət vermir. "
+                       "Mobil internet üçün doğru SIM seçilib? Problem davam edir?",
+                       "NET-28", suggestions=["Problem davam edir", HELP], _care=True)
         if current:
             state.pop("care", None)
             if state.get("issue") == current.get("summary"):

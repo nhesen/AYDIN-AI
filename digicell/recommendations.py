@@ -20,10 +20,10 @@ def requested(s, intent, previous):
                                           r"whatsapp|mesaj|yazis|internet paylas|qalsin|qenaet|en ucuz", s))
 
 
-def advise(s, state, account, decision, previous, days, cap):
+def advise(s, state, account, decision, previous, days, cap, *, read_only_request=False):
     from .dialogue import BY_ID, COMPARE, describe, purchase_prompt, say, wallet_problem
     previous = previous or state.get("advice_active", False)
-    if not account or not requested(s, (decision or {}).get("intent"), previous):
+    if not account or not (read_only_request or requested(s, (decision or {}).get("intent"), previous)):
         return None
     fresh = re.search(r"evvelki .*unut|yeni ehtiyac|(?:ayrica|yeni) (?:secim|tovsiye)|"
                       r"(?:basdan|sifirdan).*(?:sec|tap|tovsiye)", s)
@@ -132,5 +132,5 @@ def advise(s, state, account, decision, previous, days, cap):
         text += f" Pulqabından {money(p['price'] - account['mobile_q'])} üçün razılığınız lazım olacaq."
     if last and last["used_pct"] < 95:
         text += " Alışdan əvvəl hazırkı qalığı və müddəti yoxlayın."
-    return say(text + " Paket avtomatik yenilənir. Ödəniş edilmədi.", p["id"], "HP-05", "HP-06",
+    return say(text + " Paket avtomatik yenilənir. Əsas tarifiniz dəyişmir. Ödəniş edilmədi.", p["id"], "GEN-01", "HP-05", "HP-06",
                suggestions=[purchase_prompt(p), COMPARE])

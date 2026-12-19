@@ -26,9 +26,9 @@ def normalize(text: str) -> str:
     text = re.sub(r"\byeddi (?=gun)", "7 ", text)
     # Unit suffixes and short number words are common in spoken package requests.
     words = {"bir": "1", "iki": "2", "uc": "3", "dord": "4", "bes": "5", "alti": "6"}
-    text = re.sub(r"\b(bir|iki|uc|dord|bes|alti) (?=gi[qg]a|gb\b)", lambda m: words[m[1]] + " ", text)
+    text = re.sub(r"\b(bir|iki|uc|dord|bes|alti) (?=gi[qg](?:a|\b)|gb\b)", lambda m: words[m[1]] + " ", text)
     text = re.sub(
-        r"\b(\d+(?:\.\d+)?)\s*(?:gi[qg]a(?:bayt)?|qb|gb)(?:liq|lik|luq|luk|ni[n]?|in|ya|ye|dan|den)?\b",
+        r"\b(\d+(?:\.\d+)?)\s*(?:gi[qg](?:a(?:bayt)?)?|qb|gb)(?:liq|lik|luq|luk|ni[n]?|in|ya|ye|dan|den)?\b",
         r"\1 gb",
         text,
     )
@@ -38,7 +38,8 @@ def normalize(text: str) -> str:
 
 def normalize_order(raw):
     """Use identical wording for confirmation, refusal and receipt guards."""
-    return re.sub(r"\bnet(?:i|e|im|imden|den)?\b", "internet", normalize(raw))
+    s = re.sub(r"\bnet(?:i|e|im|imden|den)?\b", "internet", normalize(raw))
+    return re.sub(r"\b(\d+(?:\.\d+)?) m\b", r"\1 manat", s)
 
 
 _STOP = set(

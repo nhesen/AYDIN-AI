@@ -109,6 +109,11 @@ def read_status(s: str, a: dict, refs: list[str], kb) -> dict | None:
         )
     if packs and has("faiz bendi") and has("catmi|eskik|lazim|qeder"):
         return _threshold(a, kb)
+    targets = re.findall(r"\b(\d+(?:\.\d+)?) gb\b", s)
+    if (packs and len(targets) == 1 and has(r"kecim|kece biler|kecmek|deyisim")
+            and float(targets[0]) < _PACK[packs[-1]["pack_id"]]["gb"]
+            and has("faiz|qalib|istifade|islen")):
+        return _threshold(a, kb)
     if len(packs) > 1 and has("qalig|qaliq|qalan") and has("novbeti dovr|gelen ay|kecir|kecek"):
         old = _PACK[packs[-2]["pack_id"]]
         current = _PACK[packs[-1]["pack_id"]]

@@ -118,6 +118,38 @@ def catalogue():
     )
 
 
+def revised_advice(s, a, state, days, previous):
+    """Read-only alternatives after a withdrawal; never retain a payment quote."""
+    changes = resolve_amounts(s, a, state)
+    if changes.get("ambiguous"):
+        return say("Əvvəlki təklif qüvvədən düşdü. Məbləğ şərtini dəqiqləşdirin. Ödəniş edilmədi.", "HP-06")
+    for key in ("budget", "wallet_limit", "reserve_mobile", "combined_reserve"):
+        if key in changes:
+            state[key] = changes[key]
+    if denies_wallet(s):
+        state["wallet"] = False
+    old_need = state.get("advice_preferences", {}).get("need") or state.get("gb")
+    if previous:
+        old_need = old_need or previous["gb"]
+    cap = state.get("budget")
+    if re.search(r"daha ucuz|ucuzunu", s) and previous:
+        cap = min(cap if cap is not None else previous["price"], previous["price"] - 1)
+    # An explicitly different duration asks for an alternative. Report any
+    # volume reduction rather than silently claiming the original need is met.
+    if days is not None or re.search(r"daha ucuz|ucuzunu", s):
+        state.pop("advice_preferences", None)
+    answer = recommendations.advise(s, state, a, None, True, days, cap, read_only_request=True)
+    answer["reply"] = "Əvvəlki təklif qüvvədən düşdü. " + answer["reply"]
+    selected = BY_ID.get(state.get("choice"))
+    if selected and previous and selected["id"] != previous["id"]:
+        state["old_choice"] = previous["id"]
+    if selected and old_need and selected["gb"] < old_need:
+        answer["reply"] += (
+            f" Bu alternativ {selected['gb']} GB-dır; əvvəlki {old_need:g} GB ehtiyacınızı tam qarşılamır."
+        )
+    return dict(answer, _advice=True, _care=True)
+
+
 def forecast(p, a, cap, wallet, *, brief=False):
     problem = restriction(a, p, cap, wallet)
     if problem:
@@ -516,7 +548,11 @@ def respond(turn, a, state, decision=None, *, shield_checked=False):
     # A follow-up may keep public document IDs and typed quantities, never raw text.
     previous_refs = state.get("references", [])
     advice_active = state.get("advice_active", False)
+    if state.get("choice") in BY_ID:
+        state["last_pack"] = state["choice"]
     result = _respond(turn, a, state, decision)
+    if state.get("choice") in BY_ID:
+        state["last_pack"] = state["choice"]
     advised = result.pop("_advice", False)
     if advised or advice_active and re.search(
         r"budce|limit|pulqabi.*(?:toxunma|istifade|saxla|qalsin)|balans.*(?:qalsin|saxla)",
@@ -569,7 +605,7 @@ def _respond(turn, a, state, decision):
     prior = state.pop("pending", None)
     advice_waiting = state.pop("advice_waiting", False)
     signed_number = r"(?<!\w)[-−]\s*(?:\d+(?:[.,]\d+)?|[.,]\d+)"
-    if re.search(signed_number + r"\s*(?:₼|azn\b|manat|q[eə]pi[kq])", raw, re.I) or (
+    if re.search(signed_number + r"\s*(?:₼|azn\b|manat|m\b|q[eə]pi[kq])", raw, re.I) or (
         has(r"budce|limit|xerc")
         and re.search(signed_number + r"\s*[.!?]?\s*$", raw)
     ):
@@ -715,6 +751,24 @@ def _respond(turn, a, state, decision):
                 if own["balance"].startswith("pulqabi"):
                     return say(text + f" Öz pulqabınızda {money(a['wallet_q'])} var.", "HP-03")
                 return say(text + f" Öz mobil balansınızda {money(a['mobile_q'])} var.", "HP-03")
+            if (re.search(r"paket|internet", part) and re.search(r"tap|tovsiye|meslehet|ne var", part)
+                    and not re.search(_ORDER + "|" + _TRANSFER + r"|balans|pulqabi|hesab|tarif", part)):
+                # Catalogue-only answer: neither account data nor a purchase
+                # request is passed through the unsafe mixed-message route.
+                amounts = resolve_amounts(part, a, {})
+                from .amounts import currency_values
+                values = currency_values(part)
+                budget = amounts.get("budget", values[0] if len(values) == 1 else None)
+                period = duration(part)
+                volumes = pack_sizes(part)
+                options = [p for p in PACKS if (period is None or p["days"] == period)
+                           and (budget is None or p["price"] <= budget)
+                           and (not volumes or p["gb"] >= max(volumes))]
+                if options and not amounts.get("ambiguous"):
+                    product = min(options, key=lambda p: p["price"])
+                    return say(text + " " + describe(product) + ". Avtomatik yenilənir; əsas tarif dəyişmir. "
+                               "Bu, kataloq variantıdır; alış üçün öz hesabınız ayrıca yoxlanmalıdır.",
+                               "HP-03", product["id"], "GEN-01")
             if "?" not in clause and not re.search(
                 r"nece|neciy|ne qeder|hansi|qiymet|haqqi|melumat|izah", part
             ):
@@ -766,6 +820,11 @@ def _respond(turn, a, state, decision):
             "Paketin adını və ekrandakı xəta mətnini yazın. Şəxsi və təsdiq kodlarını göndərməyin.",
             "Əlavə internet paketinin qoşulma kodu qəbul olunmur. Uyğunluğu və xəta səbəbini yoxlayın.",
         )
+    if ((retracts_request(s) or refusal or has(r"fikrimi deyis")) and not ends_service(s)
+            and has(r"daha ucuz|ucuzunu|ne var|hansi|tovsiye|meslehet|alternativ")
+            and not has(_ORDER)
+            and (days is not None or sizes or has(r"daha ucuz|ucuzunu"))):
+        return revised_advice(s, a, state, days, prior or BY_ID.get(state.get("last_pack")))
     if notice := tariffs.answer(s, a, turn.get("_board"), decision):
         return notice
 
@@ -1302,6 +1361,15 @@ def _respond(turn, a, state, decision):
             )
     elif wallet_permission(s, raw):
         state["wallet"] = True
+
+    if (has(r"evvelki(?:ni| paket\w*| secim\w*)? (?:isteyirem|qayit|goster)")
+            and not has(r"tesdiq|aktiv et|qos|sifaris")
+            and state.get("old_choice") in BY_ID):
+        product = BY_ID[state["old_choice"]]
+        return pack_advice(turn, a, state, s, [product["gb"]], product["days"],
+                           cap, False, False, True)
+    if has(r"daha ucuz|ucuzunu") and not has(_ORDER) and state.get("last_pack") in BY_ID:
+        return revised_advice(s, a, state, days, BY_ID[state["last_pack"]])
 
     if advice := recommendations.advise(s, state, a, decision, advice_waiting, days, cap):
         return dict(advice, _care=True, _advice=True)
