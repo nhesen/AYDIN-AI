@@ -63,6 +63,7 @@ class LocalAI:
         self._available = set()
         self._probe_after = 0.0
         self._rerank_after = 0.0
+        self._reload_after = 0.0
         self._index_after = 0.0
         self._indexing = False
         self._vectors = {}
@@ -109,6 +110,36 @@ class LocalAI:
             return bool(result.get("message"))
         finally:
             self._gate.release()
+
+    def recover_model(self):
+        """Called under the planner gate after a failed local request.
+
+        A cold load can take longer than a message deadline. Keep serving
+        via Python while Ollama reloads. Never replay the failed request.
+        """
+        now = time.monotonic()
+        if now < self._reload_after:
+            self._rerank_after = now + 2
+            return
+        self._reload_after = now + 60
+        self._rerank_after = float("inf")
+
+        def preload():
+            ready = False
+            try:
+                result = _ollama(
+                    "generate",
+                    {"model": self.model, "stream": False, "options": {"num_ctx": 2048}},
+                    60,
+                )
+                ready = result.get("done") is True
+            finally:
+                self._rerank_after = 0.0 if ready else time.monotonic() + 15
+
+        try:
+            threading.Thread(target=preload, daemon=True, name="ayla-local-reload").start()
+        except RuntimeError:
+            self._rerank_after = now + 15
 
     def _embed(self, texts, timeout):
         output = _ollama("embed", {"model": self.embed_model, "input": texts}, timeout)

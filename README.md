@@ -282,9 +282,12 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `AYDIN_OPENAI_PROFILE` | Könüllü seçim, məsələn `gpt-6.2-astra:medium`. Rejim modelə uyğun seçilir. |
 | `OPENAI_API_KEY` | Serverdə OpenAI sorğuları üçün istifadə olunur. `run.py` açarı interaktiv terminalda gizli qəbul edə bilir. |
 | `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |
-| `AYDIN_WARMUP=1` | Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
+| `AYDIN_WARMUP=1` | Başlanğıcda Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
+
 | `OLLAMA_MODEL` | Standart seçim `qwen3:4b-instruct` |
 | `AYDIN_EMBED_MODEL` | Boş olduqda vektor axtarışı sönür. Lokal `bge-m3` seçilərsə indeks ilk ehtiyacda arxa planda qurulur. |
+
+Qwen sorğusu yarımçıq qalanda Ayla Python qaydaları ilə cavab verir. Ollama modeli arxa planda yenidən yükləmək üçün ən çox dəqiqədə bir dəfə boş sorğu alır. Həmin sorğuya istifadəçinin mesajı və ya əməliyyat məlumatları daxil edilmir.
 
 [.env.example](.env.example) nümunədir. Dəyərləri terminalda və ya hostinqin mühit dəyişənlərində təyin et. Kod avtomatik .env oxumur.
 

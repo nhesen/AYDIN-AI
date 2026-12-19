@@ -90,8 +90,7 @@ def local_plan(kb, data, trace):
         response = local_ai._ollama("chat", body, remaining)
         msg = response.get("message")
         if not isinstance(msg, dict) or response.get("done") is not True:
-            if time.monotonic() - start <= 2:
-                ai._rerank_after = time.monotonic() + 2
+            ai.recover_model()
             trace["status"] = "slow" if time.monotonic() - start > 2 else "unavailable"
             return None
         trace["status"] = "invalid"

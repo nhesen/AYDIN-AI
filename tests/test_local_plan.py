@@ -2,6 +2,7 @@
 
 import json
 import os
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -89,6 +90,50 @@ class LocalPlanTests(unittest.TestCase):
         self.assertIn("HP-04", result["source_ids"])
         self.assertNotIn("pending", self.state)
         self.model.assert_not_called()
+
+    def test_failed_local_turn_reloads_without_replaying_message_or_debit(self):
+        started, finish = threading.Event(), threading.Event()
+        workers = []
+
+        def transport(path, body, timeout):
+            if path == "generate":
+                workers.append(threading.current_thread())
+                started.set()
+                finish.wait(3)
+                return {"done": True}
+            return {}
+
+        self.model.side_effect = transport
+        try:
+            self.ask("DigiMax tarifimi necə yeniləyim?")
+            self.assertTrue(started.wait(1))
+            self.ask("Mənim balansım nə qədərdir?")
+            self.assertEqual(self.trace["status"], "unavailable")
+            self.assertEqual([c.args[0] for c in self.model.call_args_list], ["chat", "generate"])
+            self.assertEqual(
+                self.model.call_args.args[1],
+                {"model": self.kb.ai.model, "stream": False, "options": {"num_ctx": 2048}},
+            )
+        finally:
+            finish.set()
+            for worker in workers:
+                worker.join(2)
+        self.model.reset_mock()
+        self.model.side_effect = None
+        self.ask("DigiMax tarifimi necə yeniləyim?")
+        self.model.assert_called_once()
+        self.debit.assert_not_called()
+
+    def test_repeated_failure_does_not_start_another_reload(self):
+        self.model.side_effect = lambda *_: {}
+        with patch("ayla.local_ai.threading.Thread") as worker:
+            worker.return_value.start.side_effect = RuntimeError("thread limit")
+            self.ask("DigiMax tarifimi necə yeniləyim?")
+            self.assertGreater(self.kb.ai._rerank_after, 0)
+            self.kb.ai._rerank_after = 0.0
+            self.ask("DigiMax tarifimi necə yeniləyim?")
+            worker.assert_called_once()
+        self.debit.assert_not_called()
 
     def test_preference_never_creates_quote(self):
         result = self.ask("Büdcəm 10 manatdır, ən çox internet hansıdır?", 12)
