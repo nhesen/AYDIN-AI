@@ -98,3 +98,4 @@ button:disabled{cursor:wait;opacity:.65}
  .proposal .stack button{padding-block:7px}
  .proposal .row,.proposal p,.proposal .split{margin-block:5px}
 }
+.nabz-dialog .service-alerts{flex:none;margin:8px 0;padding:12px 15px;max-height:18vh;overflow:auto;font-size:14px;line-height:1.5;border-radius:14px;white-space:pre-wrap;background:#efecff;color:#38268a;border:1px solid #d8d2ff}

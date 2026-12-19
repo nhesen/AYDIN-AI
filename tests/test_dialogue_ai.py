@@ -60,6 +60,18 @@ class DialoguePlannerTests(unittest.TestCase):
     def last_payload(self):
         return json.loads(self.conn.request.call_args.args[2])
 
+    def test_care_plan_cannot_grant_consent_or_see_the_account(self):
+        self.answer("transfer", [])
+        answer = self.ask("Pul əməliyyatı alınmır")
+        self.assertEqual(self.trace["intent"], "transfer")
+        self.assertIn("Köçürmə", answer["reply"])
+        self.assertEqual(self.conn.request.call_count, 1)
+        payload = json.dumps(self.last_payload())
+        for secret in ("private-account-500", "private-session", "private-bearer"):
+            self.assertNotIn(secret, payload)
+        self.confirm.assert_not_called()
+        self.assertNotIn("pending", self.state)
+
     def test_ambiguous_faq_uses_one_request_and_requested_profile(self):
         self.ask("DigiMax tarifini yeniləmək istəyirəm")
         self.conn.request.assert_called_once()

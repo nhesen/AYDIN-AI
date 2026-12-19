@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import transport, shield
+from . import transport, shield, care, operations, tariffs
 from .cancellation import withdraws_order
 from .constraints import asks_for_quote_amount, consent, qualified_consent
 from .dialogue import DOC, KB, TARIFFS, assist, say
@@ -37,6 +37,7 @@ from .state import Store, key, remember
 STATIC = Path(__file__).resolve().parents[1] / "NEBZ_App"
 app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
+operations.install(app, db)
 FIXTURES = {
     "split": "Bölünmüş ödəniş · 6 + 5 ₼",
     "standard": "Mobil balans · 15 ₼",
@@ -148,7 +149,8 @@ def _approval(raw, pending):
 
 def _interrupts_quote(raw, state=None):
     # An intervening cap or a different quantity also breaks continuity.
-    if shield.relevant(raw, state) or asks_for_quote_amount(normalize_order(raw)):
+    if (shield.relevant(raw, state) or asks_for_quote_amount(normalize_order(raw))
+            or care.identify(normalize_order(raw)) or raw.strip().casefold() == care.FORWARD.casefold()):
         return True
     return withdraws_order(raw) or bool(re.search(
         r"\b(?:pul ?qabi\w*|wallet\w*|budce\w*|limit\w*|yalniz|ancaq|tekce|"
@@ -306,7 +308,10 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
             if planner.budget is not None:
                 state["budget"] = planner.budget
         with observe_selection() as trace:
-            result = shield.handle(turn, state, KB)
+            if turn["message"].strip().casefold() == care.FORWARD.casefold():
+                result = operations.forward(db, state, turn["session_id"])
+            else:
+                result = shield.handle(turn, state, KB)
             if result is None:
                 result = recover(turn, account, state)
             if transport.PRACTICE and result and result.get("kind") == "success":
@@ -333,7 +338,8 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
                 def authorize(pending):
                     return _dispatch_gate(turn, state, admission, pending)
 
-                result = respond(dict(turn, _payment_gate=authorize), account, state, trace)
+                result = respond(dict(turn, _payment_gate=authorize, _board=db if operations.enabled() else None),
+                                 account, state, trace)
                 if not admission.quote and not result.get("_shield"):
                     remember_funding_limits(normalize_order(turn["message"]), account, state)
                 if state.get("pending") and not funding_allowed(state["pending"], state):
@@ -343,7 +349,9 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
                         "Ödəniş edilmədi. Limitləri yenidən dəqiqləşdirin.",
                         "HP-05", "HP-06",
                     )
+        operations.after_turn(db, state, turn, result, account)
         result.pop("_shield", None)
+        result.pop("_tariff", None)
         if unresolved := result.pop("_unresolved", None):
             state.setdefault("unresolved", unresolved)
         if result.pop("_unsent", False):
@@ -455,6 +463,24 @@ async def receive_chat(body: Turn):
 
 
 if transport.PRACTICE:
+    class AlertQuery(Payload):
+        session: str = Field(max_length=128)
+
+    @app.post("/ui/alerts")
+    def service_alerts(body: AlertQuery):
+        ui = db.snapshot("ui", body.session)
+        sid = ui.get("sid")
+        if not sid:
+            raise HTTPException(410, "Yeni söhbət başladın.")
+        if not operations.enabled():
+            return {"notices": []}
+        state = db.snapshot("chat", sid)
+        notices = operations.alerts(db, state, False)
+        code = state.get("subscriber_tariff", ui.get("tariff"))
+        if code and (note := tariffs.notification(db, {"tariff": code}, state, mark=False)):
+            notices.append(note)
+        return {"notices": notices}
+
     class Screenshot(Payload):
         session: str = Field(max_length=128)
         image: str = Field(max_length=1_333_336, repr=False)
@@ -509,6 +535,7 @@ if transport.PRACTICE:
         with db.update("ui", handle) as data:
             data["sid"] = turn["session_id"]
             data["issued"] = {}
+            data["tariff"] = account["tariff"]
         return {"session": handle, "account": public_account(account)}
 
     @app.post("/ui/message")

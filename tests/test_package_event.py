@@ -53,7 +53,7 @@ class PackageEventTests(unittest.TestCase):
                 self.assertEqual(zipped.read(name), (ROOT / name).read_bytes())
             self.assertEqual(set(zipped.namelist()), set(FILES))
             self.assertEqual(
-                set(ROOT.glob("ayla/*.py")),
+                set(ROOT.glob("ayla/*.py")) | {p for p in (ROOT / "ayla/staff").iterdir() if p.is_file()},
                 {ROOT / n for n in FILES if n.startswith("ayla/")},
             )
             self.assertEqual(

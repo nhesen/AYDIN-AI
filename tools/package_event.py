@@ -36,6 +36,7 @@ NEBZ_App/style.css
 NEBZ_App/sw.js
 NEBZ_App/theme.css
 NEBZ_App/theme.js
+ayla/care.py ayla/operations.py ayla/tariffs.py ayla/recommendations.py ayla/staff/index.html ayla/staff/app.js
 ayla/__init__.py ayla/account_help.py ayla/amounts.py ayla/api.py ayla/cancellation.py
 ayla/catalogue_context.py ayla/comparison.py ayla/constraints.py ayla/deadline.py ayla/dialogue.py
 ayla/dialogue_ai.py ayla/event.py ayla/ingress.py ayla/knowledge.py ayla/openai_api.py ayla/pack_status.py ayla/payments.py

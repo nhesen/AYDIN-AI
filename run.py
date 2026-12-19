@@ -6,6 +6,7 @@ import argparse
 import getpass
 import http.client
 import os
+import secrets
 import signal
 import socket
 import subprocess
@@ -143,7 +144,8 @@ def start(args):
     check_port(args.port)
     key = openai_key()
     # Keep the kit and any new browser process outside the credential scope.
-    with temporary_environment(OPENAI_API_KEY=None), ExitStack() as stack:
+    admin = os.getenv("NEBZ_ADMIN_TOKEN")
+    with temporary_environment(OPENAI_API_KEY=None, NEBZ_ADMIN_TOKEN=None), ExitStack() as stack:
         env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1", AYDIN_PROVIDER=provider)
         services = []
         if event:
@@ -191,6 +193,8 @@ def start(args):
         if not practice:
             env["AYDIN_PRACTICE"] = "0"
         api_env = env.copy()
+        if admin or practice:
+            api_env["NEBZ_ADMIN_TOKEN"] = admin or secrets.token_hex(24)
         if key:
             api_env["OPENAI_API_KEY"] = key
             api_env.setdefault("AYDIN_VECTOR_MODE", "hybrid")
@@ -221,6 +225,10 @@ def start(args):
         if event:
             print("Qiymətləndirmə rejimi aktivdir. Təhvil üçün ayrıca açıq HTTPS /chat ünvanı lazımdır.", flush=True)
         print("Dayandırmaq üçün Ctrl+C basın.", flush=True)
+        if practice:
+            print("NƏBZ operator paneli", base + "/admin", flush=True)
+            if not admin:
+                print("Yalnız bu lokal sınağın giriş açarı", api_env["NEBZ_ADMIN_TOKEN"], flush=True)
         if practice and not args.no_browser:
             try:
                 webbrowser.open(base + "/")

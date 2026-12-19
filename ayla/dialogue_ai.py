@@ -35,7 +35,11 @@ teams video fayl esas nomre nomrem nomreme nomremde nomremden gozle pulsuz bahad
 evvelki kohne ikisi aciq bagli onun kimi muqayise ferq evezine deyisdim fikir tarifim tarifimde
 paketim qalmisam silim itmeden qaligi gedir deyisirem internetdir necedir birlesir silinecek yazsam
 sonradan borc baglansin zengler gostere hereketler ehtiyacim nomremi ozumun ozumde ayriliqda
-detalli melumat azaldi hansidir
+detalli melumat azaldi hansidir dunen bitdi indi hotspot wifi wi fi serfiyyat gedir isletmirem
+islemir alinmir bilmirem ede ata kartdan kocure oture yollaya meblegi gondermek
+azalir yeyilir tukenir qurtarir donur acilmir catmir ugursuz xeta hell duzelmedi alinmadi
+istifade almisdim suret zeyif zeif siqnal restart baglanti teklif tovsiyye tovsiye meslehet
+uygun sec mene tap serfeli adeten orta ayda deyisib bahalasib ucuzlasib deyisecek
 """.split()
 )
 _ROOTS = sorted(
@@ -147,6 +151,8 @@ INTENTS = (
     "compare",
     "support",
     "clarify",
+    "connection", "usage", "wifi", "social", "transfer", "topup", "sms",
+    "still_failing", "tariff_change", "recommend",
     "guard",
 )
 
@@ -161,6 +167,10 @@ def protocol(kb):
         "faq = public question, my_tariff = asks about current base plan, my_packs = active data or usage, balance = money left, "
         "estimate = what-if cost, remaining funds or shortfall, offer = wants an add-on or recommendation, compare = contrast products, "
         "support = escalation, clarify = uncertain, guard = refusal, unsafe or conditional authorization. "
+        "connection = unusable mobile data, usage = unexplained depletion, wifi = data consumed on Wi-Fi, "
+        "social = social app data allowance, transfer = failed money transfer, topup = failed card recharge, "
+        "sms = undelivered SMS, still_failing = problem persists after troubleshooting, "
+        "tariff_change = price or allowance change, recommend = personal package advice only. "
         "No intent grants consent. For offer or estimate put the target add-on first if known. Available here: NET-09 2GB weekly, NET-01 3GB 28d, NET-02 6GB 28d. "
         "A tariff and an internet pack differ. For multiple questions include a source for each. Never guess unknown subscriber details. "
         "Prefixes DM DigiMax, PP Premium+, OLD legacy plans, ID and OFF Asan Imza, KIN Kinon, YAN Yandex, FIB fibre. "
@@ -263,6 +273,10 @@ def respond(turn, account, state, trace):
     trace.setdefault("status", "fallback")
     previous = state.get("references", [])
     result = d.respond(turn, account, state, decision, shield_checked=True)
+    if result.get("_care") or result.get("_shield") or result.get("_tariff"):
+        if decision:
+            trace["intent"] = decision["intent"]
+        return result
     if decision:
         trace["intent"] = decision["intent"]
         answer = apply_plan(decision, raw, account, state, previous, result)

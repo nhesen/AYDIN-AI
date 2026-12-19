@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from . import care, recommendations, tariffs
 from .account_help import account_help
 from .amounts import has_spending_condition, released_limits, resolve_amounts
 from .amounts import wallet_refusal as denies_wallet
@@ -513,7 +514,7 @@ def respond(turn, a, state, decision=None, *, shield_checked=False):
             return checked
     refresh_funding_limits(a, state)
     # A follow-up may keep public document IDs and typed quantities, never raw text.
-    result = _respond(turn, a, state, decision)
+    result = care.finish(state, a, _respond(turn, a, state, decision))
     if state.get("shield", {}).get("hold") and state.get("pending"):
         state.pop("pending", None)
         return shield.held(state["shield"])
@@ -554,6 +555,7 @@ def _respond(turn, a, state, decision):
 
     # Never infer consent from an earlier turn or a language-model result.
     prior = state.pop("pending", None)
+    advice_waiting = state.pop("advice_waiting", False)
     signed_number = r"(?<!\w)[-−]\s*(?:\d+(?:[.,]\d+)?|[.,]\d+)"
     if re.search(signed_number + r"\s*(?:₼|azn\b|manat|q[eə]pi[kq])", raw, re.I) or (
         has(r"budce|limit|xerc")
@@ -717,6 +719,11 @@ def _respond(turn, a, state, decision):
             if codes and all(not code.startswith("HP-") for code in codes):
                 return say(text + " " + evidence(*codes)["reply"], "HP-03", *codes)
         return say(text + " Yalnız öz nömrəniz üzrə xidmətlərə kömək edə bilərəm.", "HP-03")
+
+    if diagnosis := care.respond(s, state, a, decision):
+        return diagnosis
+    if notice := tariffs.answer(s, a, turn.get("_board"), decision):
+        return notice
 
     # A consent or a model suggestion cannot make an unsupported order valid.
     if (purchase_topic or is_offer_context) and (condition := order_condition(s, pending=bool(prior))):
@@ -1251,6 +1258,9 @@ def _respond(turn, a, state, decision):
             )
     elif wallet_permission(s, raw):
         state["wallet"] = True
+
+    if advice := recommendations.advise(s, state, a, decision, advice_waiting, days, cap):
+        return dict(advice, _care=True)
 
     if "reserve_mobile" in changes and not (prior or purchase_topic or has(_ORDER)):
         detail = ""

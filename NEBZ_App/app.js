@@ -415,6 +415,25 @@
   function shortcuts(items) {
     return `<div class="chips">${items.map(msg => ask(msg)).join('')}</div>`;
   }
+  let checkingAlerts = false;
+  async function refreshAlerts() {
+    if (checkingAlerts || view !== 'chat' || busy || !ticket?.session || ticket.pending ||
+        ticket.check || currentQuote() || !navigator.onLine || document.hidden || !gate.hidden) return;
+    const session = ticket.session;
+    const node = $('#service-alerts');
+    if (!node) return;
+    checkingAlerts = true;
+    try {
+      const {notices} = await api('alerts', {session});
+      if (ticket?.session !== session || busy || node !== $('#service-alerts') || !Array.isArray(notices)) return;
+      const text = displayText(notices.join('\n'));
+      if (text !== node.textContent) node.textContent = text;
+      node.hidden = !text;
+    } catch {
+      // A notice is advisory. Never retry a message or invalidate the session.
+    } finally { checkingAlerts = false; }
+  }
+  window.setInterval?.(refreshAlerts, 15000);
   function chat(sending) {
     let thread = messages.map((m,i) => turn(m,i,!sending && i === messages.length-1)).join('');
 
@@ -433,6 +452,7 @@
         ${quick('İnternetim işləmir', 'İnternetim işləmir.', 'life')}</div></div>`;
 
     return `<div class="nabz-conversation">
+      <div id="service-alerts" class="service-alerts" role="status" hidden></div>
       <div class="nabz-chat-history" id="thread" tabindex="0" aria-label="Söhbət" aria-busy="${Boolean(sending)}">
         ${thread || welcome}</div>
       ${sending ? '' : `<form class="nabz-composer" id="composer" autocomplete="off">
@@ -719,6 +739,7 @@
     if (!panel.open) panel.show();
     panel.inert = Boolean(sending);
     if (mode === 'packages') forecast();
+    if (mode === 'chat' && !sending && window.setInterval) setTimeout(refreshAlerts, 0);
     if (!navigator.onLine) connection();
     if (mode === 'chat' && (messages.length || sending)) {
       const last = $('#thread').lastElementChild;

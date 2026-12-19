@@ -3,6 +3,9 @@
 !requirements.txt
 !ayla/
 !ayla/*.py
+!ayla/staff/
+!ayla/staff/index.html
+!ayla/staff/app.js
 !kit/
 !kit/kb/
 !kit/kb/jsonl/

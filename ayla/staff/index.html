@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NƏBZ · Operator paneli</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fc;color:#211f40;font:16px/1.5 system-ui,sans-serif}
+main,header{max-width:1130px;margin:auto;padding:24px 30px}header,nav,.line,.brand{display:flex;align-items:center;gap:12px}
+header{border-bottom:1px solid #dddfee}.brand{font-weight:850;letter-spacing:1px;font-size:21px;color:#5033cd}
+.brand svg{background:#5033cd;border-radius:12px}h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.9px}
+h2{font-size:21px;margin-bottom:5px}small,.muted{font-size:14px;color:#66657e}button,input,select{border:1px solid #d9daea;
+background:white;padding:11px 14px;border-radius:11px;color:inherit;font:inherit}input,select{width:100%;display:block;margin-top:6px}
+button{cursor:pointer;font-size:14px;font-weight:620}button:hover{background:#f0efff;border-color:#8876e7}
+button.primary,button[aria-selected=true]{background:#5033cd;color:white;border-color:#5033cd}button:disabled{opacity:.45;cursor:default}
+.push{margin-left:auto}.title{justify-content:space-between;margin-bottom:22px}
+.stats,.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.box,.stat{padding:24px;border-radius:20px;border:1px solid #e2e3f0;background:white}
+.stat b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.stat:first-child{background:#332485;color:white}
+.stat:first-child small{color:#e2deff}.record{display:grid;grid-template-columns:1fr 90px 170px 180px;align-items:center;gap:15px}
+.record,.ticket{border-top:1px solid #e6e6f1;padding:16px 0}.record small{display:block}.record p{font-size:14px;margin-top:5px}
+.pill{border-radius:20px;background:#f0f1f6;color:#575671;justify-self:start;padding:5px 12px;font-size:13px;font-weight:650}
+.rising{background:#fff1cb;color:#745312}.high,.open{background:#ffdfdf;color:#9d2138}.resolved{background:#ddf6ee;color:#125d44}
+nav,.fields,#groups,#tickets,#changes,.ticket button{margin-top:18px}nav,.fields{margin-bottom:18px}#current{color:#555272;font-size:14px}
+#login{max-width:440px;margin:9vh auto;padding:32px}#login p{margin:12px 0 24px}#login button{width:100%;margin-top:20px}
+[hidden]{display:none!important}#feedback:not(:empty){background:#e9e6ff;color:#35228c;border-radius:10px;padding:12px;margin:12px 0}
+@media(max-width:780px){main,header{padding:16px}header,.line,nav{flex-wrap:wrap}.record{grid-template-columns:1fr auto}.record>div{grid-column:1/-1}
+.stats,.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.box,.stat{padding:16px}.record button{grid-column:1/-1}
+nav button{flex:1;padding:10px 6px;font-size:13px}nav{gap:6px}header>small{display:none}input,select{min-width:0;max-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 21h8l4-11 6 20 4-9h8" stroke="white" stroke-linejoin="round" fill="none" stroke-width="3"/></svg>NƏBZ</div>
+<small>Operator paneli</small><button id="refresh" class="push" hidden>Yenilə</button><button id="exit" hidden>Çıxış</button></header>
+<main>
+<form id="login" class="box"><h1>Panelə giriş</h1><p class="muted">Müraciətlərə baxmaq və xidmət elanlarını idarə etmək üçün operator açarınızı daxil edin.</p>
+<label>Giriş açarı<input type="password" id="secret" autocomplete="off" spellcheck="false" required></label>
+<button class="primary">Daxil ol</button></form>
+<div id="feedback" role="status"></div>
+<div id="dashboard" hidden>
+<div class="title line"><div><h1>Xidmət icmalı</h1><small>Son 15 dəqiqə ərzində daxil olan müraciətlər</small></div><small id="stamp"></small></div>
+<div id="stats" class="stats"></div>
+<nav aria-label="Panel bölmələri"><button data-tab="issues" aria-selected="true">Nasazlıqlar</button><button data-tab="inbox" aria-selected="false">Operator növbəsi</button><button data-tab="prices" aria-selected="false">Tariflər</button></nav>
+<section id="issues" class="box"><h2>Problem qrupları</h2><small>Hər söhbət mövzu üzrə bir dəfə sayılır. 3 müraciət artım, 10 müraciət yüksək sıxlıq sayılır. Abunəçi yalnız təsdiqlənmiş nasazlıq haqqında bildiriş alır.</small>
+<div id="groups"></div></section>
+<section id="inbox" class="box" hidden><h2>Müraciət xülasələri</h2><small>Abunəçinin paylaşdığı xülasələr 6 saat saxlanılır. Tam yazışma ötürülmür.</small><div id="tickets"></div></section>
+<section id="prices" class="box" hidden><h2>Tarif dəyişikliyi</h2><small>Yalnız təsdiqlənmiş məlumatları yayımlayın. Elan seçilən tarifin istifadəçilərinə çatda göstəriləcək.</small>
+<form id="publish"><div class="fields"><label>Tarif<select id="tariff" required></select></label>
+<label>Yeni qiymət (AZN)<input id="price" required type="number" min="0.01" max="999.99" step=".01"></label>
+<label>İnternet (MB)<input id="volume" required type="number" min="0" max="1000000"></label>
+<label>Qüvvəyə minir<input id="date" required type="date"></label></div>
+<div class="line"><p id="current"></p><button class="primary push">Elanı yayımla</button></div></form>
+<div id="changes"></div></section>
+</div>
+</main><script src="/admin/app.js"></script>
+</body></html>

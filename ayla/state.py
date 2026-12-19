@@ -83,7 +83,7 @@ def _claim_sqlite(db, name, owner):
         return row[0] if row else "{}"
 
 
-def _finish_sqlite(db, name, owner, payload):
+def _finish_sqlite(db, name, owner, payload, ttl=TTL):
     with db:
         db.execute("BEGIN IMMEDIATE")
         now = time.time()
@@ -93,7 +93,7 @@ def _finish_sqlite(db, name, owner, payload):
         if not removed.rowcount:
             return False
         if payload:
-            db.execute("INSERT OR REPLACE INTO data VALUES(?,?,?)", (name, payload, now + TTL))
+            db.execute("INSERT OR REPLACE INTO data VALUES(?,?,?)", (name, payload, now + ttl))
         # Bound cleanup even after a long idle period or worker crashes.
         for table in ("data", "leases"):
             db.execute(
@@ -176,7 +176,7 @@ class Store:
             self._writer.release()
 
     @contextmanager
-    def update(self, namespace, session):
+    def update(self, namespace, session, *, ttl=TTL):
         name = "aydin:" + namespace + ":" + key(session)
         owner = secrets.token_hex(16)
         deadline = time.monotonic() + _WAIT
@@ -206,9 +206,9 @@ class Store:
                     payload = encoded
             finally:
                 committed = (
-                    db.eval(_FINISH, 2, name, name + ":lock", owner, TTL, payload)
+                    db.eval(_FINISH, 2, name, name + ":lock", owner, ttl, payload)
                     if remote
-                    else self._write(_finish_sqlite, db, name, owner, payload)
+                    else self._write(_finish_sqlite, db, name, owner, payload, ttl)
                 )
                 if not committed:
                     raise TimeoutError("Session lease expired")

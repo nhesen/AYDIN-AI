@@ -88,3 +88,15 @@ Təmiz nüsxə yaratmaq üçün `python tools/package_event.py dist` işlət. `d
 - Paket müqayisəsi, diaqnostika və alışın yoxlanması üçün [Wisal](https://github.com/SulaimanAlluhaib/wisal), [LinkCortex](https://github.com/moayd0124-debug/linkcortex), [Proto](https://proto.cx/workflows/check-data-balance-and-buy-bundles-through-ai-chat/) və [HAYYAK](https://github.com/hsa990/hayyak-v2) nümunələrinə baxılıb. Layihənin tətbiq məntiqi bu yarış üçün yazılıb.
 - NƏBZ App [Inter](NEBZ_App/assets/Inter-OFL.txt) şriftindən istifadə edir.
 - Kodlaşdırma və testlərin hazırlanmasında OpenAI Codex istifadə olunub. Bu, HackProp üçün sınaq tətbiqidir və real operator əməliyyatı icra etmir.
+
+## NƏBZ operator paneli
+
+Lokal sınağı `python run.py` ilə başlatdıqda terminalda `/admin` ünvanı və müvəqqəti giriş açarı görünür. Uzunmüddətli giriş üçün serverdə `NEBZ_ADMIN_TOKEN` dəyişəninə ən azı 32 təsadüfi ASCII hərf və rəqəm verin. Açarı repoya, URL-ə və ya mesajlara yazmayın. Token təyin olunmayıbsa, panel standart olaraq sönülüdür.
+
+Tək prosesli Railway konteynerində `NEBZ_ADMIN_AUTO=1` hər başlanğıcda ayrıca açar yaradır. Səlahiyyətli şəxs Railway SSH sessiyasında `cat /var/lib/aydin/nebz-operator.key` ilə onu oxuya bilər. Açar loqa yazılmır. Sabit `NEBZ_ADMIN_TOKEN` üstünlük daşıyır. Panel açarı yalnız səhifənin yaddaşında saxlayır.
+
+- Müştəri iki uğursuz dəqiqləşdirmədən sonra və ya “Operator üçün xülasə hazırla” sorğusu ilə qısa xülasə ala bilər. “Xülasəni operatora göndər” seçimi son xülasəni daxili növbəyə ötürür. Tam dialoq göndərilmir. Növbədə ən çox 200 müraciət 6 saat görünür. Bu, canlı operatora qoşulma yaratmır.
+- İnternet diaqnostikası xəttin statusunu və paket faizini yoxlayır. Tətbiq üzrə MB, son istifadə tarixi və aylıq tarixçə hesab API-sində yoxdur. Fərdi tövsiyələr müştərinin bildirdiyi həcmə, vərdişlərə, müddətə, büdcəyə və balans şərtlərinə əsaslanır. Alış üçün ayrıca təklif və təsdiq lazımdır.
+- Panel 15 dəqiqədə hər mövzu üzrə fərqli söhbətləri sayır. 3 müraciətdə artım, 10 müraciətdə yüksək sıxlıq göstərilir. Kartdan balans artırma və köçürmə ayrıca təsdiqlənir. Təsdiq və bərpa bildirişləri həmin mövzuya aid söhbətlərə çatır.
+- Tarif elanı qiyməti, ümumi trafiki və qüvvəyə minmə tarixini Bakı vaxtı ilə müqayisə edir. Gələcək elanı ləğv etmək olur. Hər tarif üçün son 32 qeyd saxlanılır. Reyestr son yazılışdan bir il sonra silinir. Elanlar məlumat məqsədi daşıyır və təşkilatçının ödəniş sisteminə dəyişiklik etmir.
+- Lokal NƏBZ söhbəti açıq olanda bildirişləri 15 saniyədən bir yoxlayır. Railway-də tədbirin `/chat` müqaviləsi saxlanır. Bildiriş növbəti uyğun cavabda gəlir. SMS və telefon bildirişi göndərilmir.
