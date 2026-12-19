@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   snapshot:
-    if: github.repository == 'nhesen/AYDIN-AI' && github.ref == 'refs/heads/feature/concurrent-rag' && (github.event_name == 'workflow_dispatch' || github.event.before == 'f02ed8d6a150818a781bc909837123eaf835e9a5')
+    if: github.repository == 'nhesen/AYDIN-AI' && github.ref == 'refs/heads/feature/concurrent-rag' && (github.event_name == 'workflow_dispatch' || github.event.before == 'a2bd41a603f8bf53c766b21dc58de0ce2f2b0821')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -18,14 +18,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install --only-binary=:all: -r requirements-vector.txt
+      - run: |
+          python -m pip install --only-binary=:all: -r requirements-vector.txt
       - name: Embed public corpus and verify exact index
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python -m ayla.vector_store build
+      - name: Embed public test queries for offline ranking evaluation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          import numpy as np
+          from ayla.dialogue_ai import project
+          from ayla.knowledge import Knowledge
+          from ayla.vector_store import embed
+          kb = Knowledge()
+          qs = [project(c['q'], kb) for c in json.loads(Path("tests/retrieval_holdout.json").read_text())]
+          np.save("data/queries.npy", embed([q or "yox" for q in qs], 25), allow_pickle=False)
+          PYTHON
       - uses: actions/upload-artifact@v4
         with:
           name: public-knowledge
-          path: data/knowledge.sqlite3
+          path: |
+            data/knowledge.sqlite3
+            data/queries.npy
           if-no-files-found: error
           retention-days: 3
