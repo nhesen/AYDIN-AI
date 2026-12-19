@@ -90,6 +90,12 @@ python3 -m venv .venv
 - Açar təyin edilmiş olsa belə, lokal işləmək üçün `AYDIN_PROVIDER=qwen` seç və `--openai` parametrini vermə. Windows-da `LOCAL.cmd` bunu özü edir.
 - Portlar məşğuldursa, `run.py` əmrinə `--port 8081 --service-port 8766` əlavə et. Lokal demo üçün `HP_URL` boş qalmalıdır.
 
+## Ayla ilə söhbət
+
+Ana səhifədə sualınızı yazın və ya **Sürətli keçidlər** bölməsindən internet, balans, tarif və rouminq mövzularından birini seçin. Kompüterdə **Xidmətlər** menyusu, telefonda **Bütün xidmətlər** düyməsi eyni siyahını açır. **Paketlər** bölməsində müddət, büdcə və pulqabı seçimi ilə alışdan sonrakı qalığı müqayisə edə bilərsiniz.
+
+**3 GB ilə sınağa başla** ayrıca sınaq hesabında təklif yaradır. Alış yalnız ayrıca təsdiqlə simulyasiya edilir. Əvvəlki söhbətlərə tarixçə düyməsindən qayıda bilərsiniz.
+
 ## İki dəqiqəlik sınaq
 
 | Addım | Nəyi yoxlayırıq |
@@ -109,7 +115,7 @@ Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauze
 
 ## Necə işləyir
 
-- `static/` əvvəlki Ayla dizaynının HTML, CSS və JavaScript versiyasıdır. İnterfeysi FastAPI təqdim edir. Ayrı Node.js serverinə ehtiyac yoxdur.
+- `static/` Ayla üçün HTML, CSS və JavaScript fayllarını saxlayır. Ana səhifə və menyu [DigiMinds](https://github.com/mustafaqasimov/DigiMinds) layihəsindən, rənglər və xidmət adları isə [Azercell](https://www.azercell.com/az/) saytından ilhamlanıb. Tarif və balans nümunələri HackProp sınaq məlumatlarıdır. İnterfeysi FastAPI təqdim edir. Ayrı Node.js serverinə ehtiyac yoxdur.
 - `ayla/api.py` brauzerin `/ui/message` sorğusunu və rəsmi `POST /chat` sorğusunu eyni `process` funksiyasına ötürür. Yalnız lokal demo serveri `/practice/turn` çağırır. Brauzerə müvəqqəti dialoq açarı və icazəli hesab sahələri verilir.
 - `ayla/knowledge.py` hər açılışda 95 əsas, 8 qayda və 58 əlavə bölməni JSONL-dən indeksləyir. Azərbaycan hərfləri və yazılış variantları normallaşdırılır. Mənbələr cavabın altında açıla bilir.
 - `ayla/dialogue_ai.py` sualın məqsədini və aid olduğu açıq mənbələri müəyyənləşdirmək üçün [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) istifadə edir. Model cari sualdan və əvvəlki iki uyğun mesajdan seçilmiş xidmət sözlərini, açıq mənbələrin kodlarını və başlıqlarını görür. Xam dialoq, hesab xidməti cavabı, balans, sessiya və giriş açarı sorğuya əlavə edilmir. Aşkar məxfi məlumat, profilə icazəsiz giriş və birbaşa təsdiq yerli qaydalarla emal edilir. Yalnız sınaq məlumatları daxil et.

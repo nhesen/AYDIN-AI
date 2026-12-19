@@ -29,6 +29,42 @@ async function run() {
       await page.evaluate(()=>document.fonts.ready);
       assert.ok(await page.evaluate(()=>[...document.images].every(i=>i.complete && i.naturalWidth>0)));
       await layout('home');
+
+      // Both service menus use the same actions. Opening them must leave a draft intact.
+      const draft = 'Tarifim haqqında sualım var';
+      const input = page.locator('#input');
+      await input.fill(draft);
+      if (await page.locator('.more').isVisible()) {
+        const summary = page.locator('.more summary');
+        await summary.click();
+        await page.locator('#service-menu .service').first().waitFor();
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('.more').getAttribute('open'),null);
+        assert.ok(await summary.evaluate(el=>document.activeElement===el));
+      }
+      await page.locator('.quick [data-act="services"]').click();
+      assert.deepEqual(await page.locator('#drawbody .service').allTextContents(),
+                       await page.locator('#service-menu .service').allTextContents());
+      await page.locator('#drawbody .service').filter({hasText:'Balans və pulqabı'}).click();
+      await page.locator('.response .money').waitFor();
+      assert.equal(await input.inputValue(),draft);
+      assert.equal(await page.locator('#composer').count(),1);
+      await page.locator('.brand').click();
+      assert.equal(await page.locator('#ask #input').inputValue(),draft);
+      await page.locator('.feature').scrollIntoViewIfNeeded();
+      await page.locator('header.scrolled').waitFor();
+      await page.locator('.feature [data-act="try"]').click();
+      await page.locator('.payactions').waitFor();
+      assert.equal(await input.inputValue(),'');
+      assert.equal(await page.locator('.done').count(),0);
+      await page.locator('.brand').click();
+      await page.locator('#awaitingOffer').click();
+      await page.locator('.payactions').waitFor();
+      await page.locator('.threadtop button').click();
+      await page.locator('#home').waitFor();
+      await page.locator('header [data-act="support"]').click();
+      await page.locator('.helpgrid .service').first().waitFor();
+      await layout('support');
       await page.locator('header [data-act="packs"]').click();
       await page.locator('#budget').fill('8,99');
       await page.locator('[data-filter="28"]').click();

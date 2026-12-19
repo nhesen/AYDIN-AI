@@ -1,68 +1,127 @@
 <!doctype html>
 <html lang="az">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b0716">
-<title>AYDIN AI · Ayla · Azercell üçün HackProp demosu</title>
-<meta name="description" content="Ayla ilə balansı yoxlayın, internet paketlərini müqayisə edin və bölünmüş ödənişi sınaqdan keçirin.">
-<link rel="icon" href="/static/ayla.webp">
-<link rel="preload" href="/static/dm.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/static/style.css">
-<script defer src="/static/optimizer.js"></script>
-<script defer src="/static/app.js"></script>
-<script defer src="/static/signal.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#512095">
+  <title>Ayla · AYDIN AI · Azercell üçün HackProp demosu</title>
+  <meta name="description" content="Ayla ilə balansınızı yoxlayın, internet paketlərini müqayisə edin və bölünmüş ödənişi sınaqdan keçirin.">
+  <link rel="icon" href="/static/ayla.webp">
+  <link rel="preload" href="/static/dm.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/optimizer.js"></script>
+  <script defer src="/static/app.js"></script>
+  <script defer src="/static/signal.js"></script>
 </head>
 <body data-view="home">
-<div class="atmosphere" aria-hidden="true"><div class="bloom"></div><canvas id="sky"></canvas></div>
 <header>
-  <button class="brand" data-act="home" aria-label="AYDIN AI · Ana səhifə"><img src="/static/azercell.svg" alt="Azercell"><span>AYDIN <b>AI</b></span></button>
-  <nav aria-label="Bölmələr">
-    <button data-act="chat" aria-current="page"><i data-icon="chat"></i>Söhbət</button>
-    <button data-act="packs"><i data-icon="layers"></i>Paketlər</button>
-    <button data-act="support"><i data-icon="support"></i>Dəstək</button>
-  </nav>
-  <div class="tools">
-    <button class="round" data-act="history" aria-label="Söhbət tarixçəsi" title="Söhbət tarixçəsi"><i data-icon="history"></i></button>
-    <button class="profile" data-act="account" aria-label="Hesabım və sınaq rejimi" title="Hesabım"><b data-icon="profile"></b><i data-icon="down"></i></button>
+  <div class="bar wrap">
+    <button class="brand" data-act="home" aria-label="AYDIN AI · HackProp demosu · Ana səhifə">
+      <img src="/static/azercell.svg" alt="Azercell"><span>AYDIN <b>AI</b><small>HackProp demosu</small></span>
+    </button>
+    <nav aria-label="Əsas menyu">
+      <button data-act="chat" aria-current="page"><i data-icon="chat"></i>Söhbət</button>
+      <button data-act="packs"><i data-icon="layers"></i>Paketlər</button>
+      <details class="more">
+        <summary>Xidmətlər<i data-icon="down"></i></summary>
+        <div id="service-menu"></div>
+      </details>
+      <button data-act="support"><i data-icon="support"></i>Dəstək</button>
+    </nav>
+    <div class="tools">
+      <button class="round" data-act="history" aria-label="Söhbət tarixçəsi" title="Söhbət tarixçəsi"><i data-icon="history"></i></button>
+      <button class="profile" data-act="account" aria-label="Hesabım və sınaq rejimi" title="Hesabım">
+        <i data-icon="profile"></i><span>Hesabım</span><i data-icon="down"></i>
+      </button>
+    </div>
   </div>
 </header>
 <main>
- <div id="gateway" role="status" aria-live="polite" hidden></div>
- <section id="home" aria-label="Ayla ilə söhbət">
-   <div class="intro">
-    <div class="portrait" aria-hidden="true">
-      <span class="glimmer"></span><span class="glimmer"></span><span class="glimmer"></span><span class="glimmer"></span>
-      <div class="floating"><img src="/static/ayla.webp" alt="" draggable="false" fetchpriority="high"></div>
+  <div id="gateway" role="status" aria-live="polite" hidden></div>
+  <section id="home" aria-label="Ayla ilə söhbət">
+    <div class="hero">
+      <div class="light-trails" aria-hidden="true"></div>
+      <div class="hero-grid wrap">
+        <div class="portrait" aria-hidden="true">
+          <span class="orb orbit-one"></span><span class="orb orbit-two"></span>
+          <span class="glint"></span><span class="glint"></span><span class="glint"></span>
+          <div class="floating"><img src="/static/ayla.webp" draggable="false" alt="" fetchpriority="high"></div>
+          <span class="bubble"><i></i><i></i><i></i></span>
+        </div>
+        <div class="intro">
+          <div class="eyebrow"><i data-icon="spark"></i>Virtual köməkçi</div>
+          <h1>Salam, mən <span>Ayla!</span></h1>
+          <p>Sizə necə kömək edə bilərəm?</p>
+          <div id="ask">
+            <div id="dock">
+              <button id="awaitingOffer" class="chip" data-act="chat" hidden></button>
+              <form id="composer">
+                <button type="button" class="round plus" aria-label="Digər xidmətlər" title="Digər xidmətlər" data-act="services"><i data-icon="plus"></i></button>
+                <textarea id="input" aria-label="Aylaya mesaj" rows="1" placeholder="Sualınızı yazın..." maxlength="1200" autocomplete="off" spellcheck="false"></textarea>
+                <button type="button" data-act="mic" aria-pressed="false" class="mic" aria-label="Səsli daxiletmə" title="Səsli daxiletmə"><i data-icon="mic"></i></button>
+                <button type="submit" class="send" aria-label="Göndər" title="Göndər"><i data-icon="send"></i></button>
+              </form>
+            </div>
+          </div>
+          <div class="suggest" role="group" aria-label="Nümunə suallar">
+            <button data-q="Balansımı göstər">Balansım nə qədərdir?</button>
+            <button data-q="3 GB internet neçəyədir?">3 GB neçəyədir?</button>
+            <button data-q="Aktiv paketlərim">Aktiv paketlərim</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <h1>Salam, mən <span>Ayla!</span></h1>
-    <p>Sizə necə kömək edə bilərəm?</p>
-   </div>
-   <div class="shortcuts" aria-label="Sürətli seçimlər">
-     <button data-q="İnternet paketlərini müqayisə et"><i class="object globe"></i><span>İnternet paketləri</span></button>
-     <button data-q="Balansımı göstər"><i class="object wallet"></i><span>Balansım</span></button>
-     <button data-q="Tarifim nədir?"><i class="object sim"></i><span>Tarifim</span></button>
-     <button data-q="Rominq haqqında məlumat ver"><i class="object plane"></i><span>Rominq</span></button>
-   </div>
- </section>
- <section id="thread" aria-label="Söhbət" hidden>
-   <div class="threadtop"><div><img src="/static/ayla.webp" alt=""><strong>Ayla</strong><span>Virtual köməkçi</span></div>
-   <button class="subtle" data-act="new"><i data-icon="edit"></i>Yeni söhbət</button></div>
-   <div id="stream" tabindex="0" role="log" aria-label="Mesajlar" aria-live="off"></div>
- </section>
- <section id="page" hidden></section>
- <div id="dock">
-  <button id="awaitingOffer" class="chip" data-act="chat" hidden></button>
-  <form id="composer">
-    <button type="button" class="round plus" aria-label="Digər xidmətlər" title="Digər xidmətlər" data-act="services"><i data-icon="plus"></i></button>
-    <textarea id="input" aria-label="Aylaya mesaj" rows="1" placeholder="Sualınızı yazın..." maxlength="1200" autocomplete="off" spellcheck="false"></textarea>
-    <button type="button" data-act="mic" aria-pressed="false" class="mic" aria-label="Səsli daxiletmə" title="Səsli daxiletmə"><i data-icon="mic"></i></button>
-    <button type="submit" class="send" aria-label="Göndər" title="Göndər"><i data-icon="send"></i></button>
-  </form>
- </div>
+    <section class="quick wrap" aria-labelledby="quick-title">
+      <div class="quick-heading">
+        <h2 id="quick-title">Sürətli keçidlər</h2>
+        <button class="link" data-act="services">Bütün xidmətlər<i data-icon="right"></i></button>
+      </div>
+      <div class="shortcuts">
+        <button data-q="İnternet paketlərini müqayisə et"><i class="object globe"></i><span>İnternet paketləri</span><i data-icon="next"></i></button>
+        <button data-q="Balansımı göstər"><i class="object wallet"></i><span>Balansım</span><i data-icon="next"></i></button>
+        <button data-q="Tarifim nədir?"><i class="object sim"></i><span>Tarifim</span><i data-icon="next"></i></button>
+        <button data-q="Rominq haqqında məlumat ver"><i class="object plane"></i><span>Rouminq</span><i data-icon="next"></i></button>
+      </div>
+    </section>
+    <section class="feature wrap" aria-labelledby="feature-title">
+      <div class="preview" aria-hidden="true">
+        <div class="handset">
+          <div class="screen-top"><b>9:41</b><span></span><i data-icon="battery"></i></div>
+          <div class="phone-title"><img src="/static/ayla.webp" alt="">Ayla</div>
+          <div class="sent">3 GB internet istəyirəm.</div>
+          <div class="sample-quote">
+            <small>28 günlük internet</small><strong>3 GB <span>9 ₼</span></strong>
+            <div class="sample-bar"></div>
+            <p>Mobil balans <b>6 ₼</b></p><p>Pulqabı <b>3 ₼</b></p>
+          </div>
+        </div>
+        <div class="sample-wallet"><i class="object wallet"></i><span>Qalan məbləğ<b>2,00 ₼</b></span></div>
+      </div>
+      <div class="feature-text">
+        <div class="eyebrow"><i data-icon="wallet"></i>Bölünmüş ödəniş</div>
+        <h2 id="feature-title">Balansınız çatmır?</h2>
+        <p>Fərqi pulqabınızdan ödəyə bilərsiniz. Məsələn, 9&nbsp;₼-lik paket üçün mobil balansdan 6&nbsp;₼, pulqabından isə 3&nbsp;₼ istifadə olunur.</p>
+        <button class="primary" data-act="try">3 GB ilə sınağa başla<i data-icon="upRight"></i></button>
+        <small>Yeni sınaq söhbəti açılacaq. Real ödəniş edilmir.</small>
+      </div>
+    </section>
+  </section>
+  <section id="thread" aria-label="Söhbət" hidden>
+    <div class="threadtop">
+      <div><img src="/static/ayla.webp" alt=""><strong>Ayla</strong><span>Virtual köməkçi</span></div>
+      <button class="subtle" data-act="new"><i data-icon="edit"></i>Yeni söhbət</button>
+    </div>
+    <div id="stream" tabindex="0" role="log" aria-label="Mesajlar" aria-live="off"></div>
+  </section>
+  <section id="page" hidden></section>
 </main>
-<footer><button data-act="demo" title="Sınaq rejimi haqqında"><i data-icon="shield"></i><span id="demo-mode">HackProp demosu</span> <span>·</span> Real ödəniş edilmir</button></footer>
-<dialog id="drawer" aria-labelledby="drawtitle"><div class="drawhead"><h2 id="drawtitle"></h2><button aria-label="Bağla" data-act="close" class="round"><i data-icon="close"></i></button></div><div id="drawbody"></div></dialog>
+<footer>
+  <button data-act="demo" title="Sınaq rejimi haqqında"><i data-icon="shield"></i><span id="demo-mode">HackProp demosu</span> <span>·</span> Real ödəniş edilmir</button>
+</footer>
+<dialog id="drawer" aria-labelledby="drawtitle">
+  <div class="drawhead"><h2 id="drawtitle"></h2><button aria-label="Bağla" data-act="close" class="round"><i data-icon="close"></i></button></div>
+  <div id="drawbody"></div>
+</dialog>
 <div id="announcement" role="status" aria-atomic="true"></div>
 <div id="snack" role="status" aria-live="polite"></div>
 <noscript>Bu demo üçün brauzerinizdə JavaScript-i aktiv edin.</noscript>

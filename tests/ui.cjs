@@ -48,6 +48,7 @@ function makeDom() {
     if (!nodes.has(id)) nodes.set(id, {
       id, dataset:{}, style:{}, value:'', innerHTML:'', handlers:{}, attributes:{},
       classList:{add(){}, remove(){}}, focus(){}, blur(){}, showModal(){this.open=true}, close(){this.open=false},
+      append(child){child.parentNode = this},
       getAttribute(key){return key === 'src' ? '/static/ayla.webp' : this.attributes[key]},
       setAttribute(key, value){this.attributes[key] = value}, removeAttribute(key){delete this.attributes[key]},
       addEventListener(event, fn){this.handlers[event] = fn},

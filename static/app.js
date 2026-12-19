@@ -2,6 +2,11 @@
 (()=>{
 const $=s=>document.querySelector(s);
 const paths={
+ right:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ next:'<path d="m9 6 6 6-6 6"/>',
+ upRight:'<path d="M5 19 19 5M6 5h13v13"/>',
+ spark:'<path fill="currentColor" stroke="none" d="M10 3C11.5 10 12 10.5 19 12C12 13.5 11.5 14 10 21C8.5 14 8 13.5 1 12C8 10.5 8.5 10 10 3ZM19 0C19.8 4 20 4.2 24 5C20 5.8 19.8 6 19 10C18.2 6 18 5.8 14 5C18 4.2 18.2 4 19 0ZM19 15Q19.7 18.3 23 19Q19.7 19.7 19 23Q18.3 19.7 15 19Q18.3 18.3 19 15Z"/>',
+ battery:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><path fill="currentColor" d="M5 10h12v4H5Z"/>',
  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
  chat:'<path d="M20.8 11.4a8.7 8.7 0 0 1-9 8.6 10 10 0 0 1-4-.8l-4.7 1.5 1.3-4.4a8.3 8.3 0 0 1-1.5-4.9 8.8 8.8 0 0 1 9-8.3 8.7 8.7 0 0 1 8.9 8.3Z"/><path d="M8.5 10h7m-7 3.5h4"/>',
  layers:'<path d="m2 7.2 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -34,12 +39,13 @@ const shortcuts=['İnternet paketlərini müqayisə et','Balansımı göstər','
 const refreshBalance=shortcuts[1];
 const refreshHint='Paket seçməzdən əvvəl balansı yenidən yoxlayın.';
 const services=[
- ['layers','İnternet paketləri',shortcuts[0]],['wallet','Balans və pulqabı',shortcuts[1]],['sim','Cari tarif',shortcuts[2]],['globe','Rominq',shortcuts[3]],['phone','Aktiv paketlər','Aktiv paketlərim'],['cycle','Yenilənməni dayandırmaq','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['support','Operatorla əlaqə','Operatorla danışmaq istəyirəm']
+ ['layers','İnternet paketləri',shortcuts[0]],['wallet','Balans və pulqabı',shortcuts[1]],['sim','Cari tarif',shortcuts[2]],['globe','Rouminq',shortcuts[3]],['phone','Aktiv paketlər','Aktiv paketlərim'],['cycle','Yenilənməni dayandırmaq','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['support','Operatorla əlaqə','Operatorla danışmaq istəyirəm']
 ];
 const button=(cmd,title,ico='',cls='subtle')=>`<button data-act="${cmd}" class="${cls}">${ico?icon(ico):''}${esc(title)}</button>`;
 const askButton=(msg,title,cls='chip',ico='')=>`<button data-q="${esc(msg)}" class="${cls}">${ico?icon(ico):''}${esc(title)}</button>`;
 const chips=(arr=[])=>arr.length?`<div class="chips">${arr.map(x=>askButton(x,x)).join('')}</div>`:'';
 const links=(items)=>'<div class="services">'+items.map(([i,label,msg])=>askButton(msg,label,'service',i)).join('')+'</div>';
+$('#service-menu').innerHTML=links(services);
 const refs=ids=>ids?.length?`<div class="refs">${icon('book')}${ids.map(s=>`<button data-source="${esc(s)}" title="${esc(HP.sources[s]?.title||s)}">${esc(s)}</button>`).join('')}</div>`:'';
 let HP,seq=0,history=[],current,noticeTimer,recognition=null,busy=false;
 const gateway=$('#gateway');
@@ -74,7 +80,7 @@ async function api(path,payload){
 }
 function lock(active){
  busy=active;
- for(const el of document.querySelectorAll('header,footer,#home,#page,.threadtop'))el.inert=active;
+ for(const el of document.querySelectorAll('header,footer,.quick,.suggest,.feature,#page,.threadtop'))el.inert=active;
  // Inert on the form ancestor can leave Chromium's textarea shadow tree uneditable.
  // Keep the next draft editable while the server responds. send() rejects repeats.
  for(const btn of document.querySelectorAll('#composer button'))btn.disabled=active;
@@ -124,7 +130,11 @@ function view(mode){
    if(el.dataset.act===((mode==='home'||mode==='thread')?'chat':mode))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
  });
  $('#home').hidden=mode!=='home';$('#thread').hidden=mode!=='thread';page.hidden=!['packs','support'].includes(mode);
- $('#dock').hidden=!page.hidden;
+ // Move the one composer only when switching between the landing page and chat.
+ // The same node keeps its draft, speech controls and submit listener.
+ const dock=$('#dock'),host=mode==='home'?$('#ask'):$('main');
+ if(dock.parentNode!==host)host.append(dock);
+ dock.hidden=!page.hidden;
  if(mode==='packs')showPacks();
  if(mode==='support')showSupport();
  const latest=current.messages.at(-1),last=latest?.result,alert=$('#awaitingOffer');
@@ -154,7 +164,7 @@ function account(){
  }
  const a=current.account;
  draw('Hesabım',`<div class="identity"><span>${icon('profile')}</span><div><h3>Sınaq hesabı</h3><p>Fakturasız xətt</p></div></div>${accountPanel(a)}
- ${line('Tarif',esc(HP.tariffs[a.tariff]))}${line('Xətt',a.line_status==='active'?'Aktiv':'Birtərəfli bağlı')}${line('Rominq',a.roaming_active?'Aktiv':'Deaktiv')}
+ ${line('Tarif',esc(HP.tariffs[a.tariff]))}${line('Xətt',a.line_status==='active'?'Aktiv':'Birtərəfli bağlı')}${line('Rouminq',a.roaming_active?'Aktiv':'Deaktiv')}
  <h3 class="group">Əlavə paketlər</h3>${a.packs.length?a.packs.map(p=>{
  const pack=HP.packs.find(x=>x.id===p.pack_id);
  if(!pack||!Number.isFinite(p.used_pct))return '<p>Paketin məlumatı əlçatan deyil.</p>';
@@ -447,7 +457,10 @@ document.addEventListener('click',async e=>{
   return;
  }
  const actions={
-  home:()=>view('home'),chat:()=>view(current.messages.length||current.outbox?'thread':'home'),new:()=>newSession(),
+  home:()=>view('home'),chat:()=>{
+   view(current.messages.length||current.outbox?'thread':'home');
+   if(!$('#dock').hidden)input.focus({preventScroll:true});
+  },new:()=>newSession(),
   packs:()=>view('packs'),support:()=>view('support'),mic,listen,account,history:archive,demo,scenarios,close,
   services:()=>draw('Digər xidmətlər',links(services)),
   retry:()=>send('',true),
