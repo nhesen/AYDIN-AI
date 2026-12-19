@@ -1,4 +1,4 @@
-"""Offline checks against the release NumPy release and CPU FAISS index."""
+"""Offline checks against the NumPy release and CPU FAISS index."""
 
 import json
 import os

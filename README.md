@@ -40,19 +40,19 @@ Təşkilatçıya tətbiqin **HTTPS POST /chat** ünvanı verilir. Sorğuda `sess
 | `AYDIN_STATE_DIR` | Redis istifadə olunmadıqda bir hostda sessiyalar üçün yazıla bilən qovluqdur. |
 | `AYDIN_OPENAI_PROFILE` | Modeli və düşünmə səviyyəsini seçir. Standart seçim `gpt-6-luna:low` olur. |
 | `AYDIN_VECTOR_MODE` | OpenAI ilə `run.py` və `ayla.event` standart olaraq `hybrid` seçir. Vektorları söndürmək üçün `off` seç. |
-| `AYDIN_VECTOR_BACKEND` | `auto` standart seçimdir. `REDIS_URL` təyin olunubsa Redis, əks halda fayl işləyir. `redis` server tələb edir. `file` oflayn sınaq üçündür. |
+| `AYDIN_VECTOR_BACKEND` | Standart `file` rejimində vektorlar tətbiq paketindən oxunur. `redis` üçün `REDIS_URL` tələb olunur. `auto` seçilərsə, `REDIS_URL` olduqda Redis, digər halda fayl işləyir. |
 | `AYDIN_VECTOR_PATH` | Standart yol `data/knowledge.npz`. Eyniadlı `.sha256` faylı da tələb olunur. |
 
 [.env.example](.env.example) nümunədir. Proqram bu faylı avtomatik oxumur. Lokal sınaq üçün `/practice/*` marşrutları yalnız iştirakçı paketindəki hesab xidmətində mövcuddur.
 
 ## Bilik bazası
 
-Hibrid rejimdə 153 açıq bölmənin 512 ölçülü `text-embedding-3-large` vektoru istifadə olunur. Səkkiz daxili qayda, istifadəçi mesajları, sessiyalar və ödənişlər bu indeksə daxil edilmir. Redis vektorların ortaq nüsxəsini saxlayır. Hər proses FAISS ilə öz yaddaşında dəqiq axtarış aparır. Sənədlər üçün sorğu zamanı yenidən vektor yaradılmır.
+Hibrid rejimdə 153 açıq bölmənin 512 ölçülü `text-embedding-3-large` vektoru istifadə olunur. Səkkiz daxili qayda, istifadəçi mesajları, sessiyalar və ödənişlər bu indeksə daxil edilmir. Vektorlar təxminən 306 KiB tutur. Hər proses öz yaddaşında FAISS ilə dəqiq axtarış aparır. Sorğu zamanı sənədlərin vektorları yenidən hesablanmır.
 
-1. Başlanğıcda server `data/knowledge.sha256` faylından gözlənilən buraxılışı oxuyur. Redis açarı `aydin:rag:v1:<sha256>` formatındadır.
-2. Açar yoxdursa, server `data/knowledge.npz` faylını yoxlayıb tək atomik `SET NX EX` əmri ilə 7 günlük nüsxə yazır. Paralel başlayan proseslər mövcud məlumatı əvəz etmir. Müddət bitəndə işləyən proseslərin indeksi qalır. Növbəti başlanğıcda nüsxə yenidən yaradılır.
-3. Server arxivi açmazdan əvvəl onun SHA-256 dəyərini, sonra mətnlərə, modelə və ölçüyə uyğunluğunu, mənbə sırasını və vektorların normallaşdırılmasını yoxlayır. Redis seçilibsə, nasazlıq və ya uyğunsuzluq zamanı yeni proses işə düşmür. Vektor axtarışı başladıqdan sonra Redis sorğusu tələb etmir. Sessiyalar üçün Redis bağlantısı ayrıca lazımdır.
-4. Geri qayıtmaq üçün əvvəlki tətbiq versiyasını öz indeks faylları ilə birlikdə yerləşdir. Köhnə və yeni versiyaların açarları ayrıdır. Redis-i təmizləməyə ehtiyac yoxdur.
+1. Standart rejimdə hər proses `data/knowledge.npz` faylını bir dəfə oxuyur. Arxivi açmazdan əvvəl onun SHA-256 dəyərini `data/knowledge.sha256` ilə tutuşdurur. Sonra mətnləri, modeli, ölçünü, mənbə sırasını və vektorların normallaşdırılmasını yoxlayır. Uyğunsuzluq varsa, proses işə düşmür.
+2. Sessiyalar üçün `REDIS_URL` təyin edilməsi standart indeksə təsir etmir. Redis əlçatmaz olduqda indeks ayrıca yüklənə bilir, amma sessiya xidməti yeni lokal yaddaşa keçmir və tətbiq hazır hesab edilmir.
+3. Vektorlar üçün ayrıca Redis rejimi seçilərsə, proses əvvəlcə `aydin:rag:v1:<sha256>` açarını yoxlayır. Açar yoxdursa, təsdiqlənmiş faylı atomik `SET NX EX` əmri ilə 7 gün saxlayır. Açarın vaxtı bitdikdə işləyən indeks qalır. Növbəti başlanğıcda nüsxə bərpa edilir. Redis əlçatmazdırsa və ya məlumat zədələnibsə, yeni proses başlamır.
+4. Geri qayıtmaq üçün tətbiqin əvvəlki versiyasını öz indeks faylları ilə birlikdə yerləşdir. Redis-i təmizləməyə ehtiyac yoxdur.
 
 Mətn axtarışı və FAISS nəticələri birləşdirilir. Vektor sorğusu alınmadıqda mətn axtarışı işləyir. Paketdəki indeksi `python -m ayla.vector_store verify` əmri ilə ödənişsiz yoxlamaq olar.
 

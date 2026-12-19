@@ -52,6 +52,45 @@ class RedisVectors(unittest.TestCase):
         self.seed = vs.DEFAULT.read_bytes()
         self.key = b"aydin:rag:v1:" + hashlib.sha256(self.seed).hexdigest().encode()
 
+    def test_default_index_is_independent_of_session_redis_even_after_restart(self):
+        import redis
+        from ayla.state import Store
+
+        self.start_private_redis()
+        del os.environ["AYDIN_VECTOR_BACKEND"]
+        sessions = Store()
+        self.addCleanup(sessions.redis.close)
+        session = b"aydin:chat:example"
+        self.client.set(session, b"untouched")
+        self.client.set(self.key, b"invalid")
+        with (
+            patch.object(redis.Redis, "from_url", side_effect=AssertionError("Unexpected Redis")),
+            self.assertLogs("uvicorn.error", level="INFO") as logs,
+        ):
+            index = Knowledge().vectors
+        self.assertIn("source=file vectors=153 dim=512", logs.output[0])
+        self.assertNotIn(os.environ["REDIS_URL"], str(logs.output))
+        self.assertTrue(sessions.ready())
+        self.assertEqual(set(self.client.scan_iter()), {session, self.key})
+        self.assertEqual(self.client.get(session), b"untouched")
+        self.assertEqual(self.client.get(self.key), b"invalid")
+
+        self.stop_server()
+        query = index._index.reconstruct(0)
+        self.assertEqual(Knowledge().vectors.nearest(query), index.nearest(query))
+        self.assertFalse(sessions.ready())
+        with self.assertRaisesRegex(RuntimeError, "Redis session store unavailable"):
+            Store()
+
+    def test_opt_in_redis_recreates_missing_copy_from_verified_release(self):
+        self.start_private_redis()
+        os.environ["AYDIN_VECTOR_BACKEND"] = "redis"
+        index = Knowledge().vectors
+        self.assertEqual(self.client.delete(self.key), 1)
+        self.assertEqual(Knowledge().vectors.ids, index.ids)
+        self.assertTrue(self.client.get(self.key) == self.seed)
+        self.assertGreater(self.client.ttl(self.key), 0)
+
     def test_concurrent_boot_publishes_one_snapshot_and_warm_boot_needs_only_pin(self):
         self.start_private_redis()
         session = b"aydin:chat:test"

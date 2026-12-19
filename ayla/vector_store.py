@@ -10,6 +10,7 @@ import hashlib
 import http.client
 import io
 import json
+import logging
 import os
 import re
 import tempfile
@@ -192,14 +193,22 @@ class VectorStore:
     def for_runtime(cls, corpus):
         path = Path(os.environ.get("AYDIN_VECTOR_PATH") or DEFAULT)
         pin = _release_pin(path)
-        backend = os.environ.get("AYDIN_VECTOR_BACKEND", "auto").strip().lower()
+        # A Redis session store must not implicitly become an index dependency.
+        backend = os.environ.get("AYDIN_VECTOR_BACKEND", "file").strip().lower()
         if backend not in ("auto", "redis", "file"):
             raise ValueError("AYDIN_VECTOR_BACKEND must be auto, redis or file")
-        if backend == "redis" or (backend == "auto" and "REDIS_URL" in os.environ):
+        if backend == "auto":
+            backend = "redis" if "REDIS_URL" in os.environ else "file"
+        if backend == "redis":
             matrix = _redis_matrix(corpus, path, pin, os.getenv("REDIS_URL"))
         else:
             matrix = _verified(corpus, _read_release(path), pin)
-        return cls(corpus, _verified_matrix=matrix)
+        store = cls(corpus, _verified_matrix=matrix)
+        logging.getLogger("uvicorn.error").info(
+            "Ayla FAISS ready source=%s vectors=%d dim=%d release=%s",
+            backend, len(store.ids), DIM, pin[:12],
+        )
+        return store
 
     def __init__(self, corpus, path=DEFAULT, *, _verified_matrix=None):
         import faiss
