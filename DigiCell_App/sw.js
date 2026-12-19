@@ -1,12 +1,13 @@
 'use strict';
-const cacheName = 'digicell-app-v15';
-const files=['index.html','integration.css','theme.js','theme.css','optimizer.js','voice.js','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
-const urls = new Set(files.map(file => new URL(file, self.registration.scope).href));
+const cacheName = 'digicell-app-v16';
+const files=['index.html','integration.css','theme.js','theme.css','optimizer.js','voice.js','sign-core.js','sign-avatar.js','signs.js','signs.css','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
+const onDemand=['assets/signs/azsl.json','assets/signs/ATTRIBUTION.txt'];
+const urls = new Set([...files,...onDemand].map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll([...urls].map(url => new Request(url, {cache:'reload'})));
+    await cache.addAll(files.map(file => new Request(new URL(file,self.registration.scope).href, {cache:'reload'})));
     await self.skipWaiting();
   })());
 });
