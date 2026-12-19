@@ -99,6 +99,14 @@ _ONE_OFF = re.compile(
     r"sondur(?:un|ulsun)?|dayandir(?:in|ilsin)?|"
     r"razi deyil\w*|imtina\w*|qosulma\w*))\b"
 )
+# Bind the denial to renewal or a recurring debit, not to an unrelated
+# permission elsewhere in the same message (for example, wallet access).
+_DENIES_RENEWAL = re.compile(
+    r"\b(?:(?:yenilenme|tezelenme|uzadilma)\w*|"
+    r"(?:tekrar(?:lanan)?|dovri|avtomatik) (?:odenis|tutulma|pul(?:un)? (?:tutulma|cixilma))\w*) "
+    r"(?:(?:ucun|de|da|hec bir) )?(?:razili[qg](?:im|imiz)?|icaze(?:m|miz)?) "
+    r"(?:vermir(?:em|ik)|verme(?:dim|dik|misem|misik)|yox(?:dur)?)\b"
+)
 _DEFERRED = re.compile(
     r"\b(?:sabah(?:a|dan|ki)?|"
     r"biri ?gun\w*|o biri gun|(?:gelen|novbeti) (?:hefte|ay|il)\w*|"
@@ -144,6 +152,8 @@ def delayed_activation(s: str) -> bool:
 
 def order_condition(s: str, *, pending: bool = False) -> str | None:
     """Return the unsupported condition in a normalized order, if any."""
+    if _DENIES_RENEWAL.search(s):
+        return "renewal"
     if not _ORDER_REQUEST.search(s) and (not pending or _INQUIRY.search(s)):
         return None
     if _RECIPIENT.search(s):

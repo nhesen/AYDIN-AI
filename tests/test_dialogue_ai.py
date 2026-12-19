@@ -170,6 +170,29 @@ class DialoguePlannerTests(unittest.TestCase):
         self.ask("Bəli.")
         self.confirm.assert_not_called()
 
+    def test_renewal_permission_overrides_an_openai_offer(self):
+        self.answer("offer", ["NET-01"])
+        for messages in (
+            ("3 GB al, avtomatik yenilənməyə razılıq vermirəm.",),
+            ("3 GB al, təkrar tutulmaya razılığım yoxdur.",),
+            ("3 GB al.", "Bəli, amma təkrar ödənişə icazə vermirəm."),
+            ("3 GB al.", "Qiyməti nə qədərdir? Yenilənməsinə razılıq vermirəm."),
+        ):
+            with self.subTest(messages=messages):
+                self.state.clear()
+                for message in messages:
+                    reply = self.ask(message)
+                self.assertNotIn("offer", reply)
+                self.assertNotIn("pending", self.state)
+                self.assertIn("avtomatik yenilənir", reply["reply"])
+                self.ask("Bəli.")
+                self.confirm.assert_not_called()
+
+        self.assertIn("offer", self.ask("3 GB al, avtomatik yenilənməyə razılıq verirəm."))
+        self.confirm.assert_not_called()
+        self.ask("Bəli.")
+        self.confirm.assert_called_once()
+
     def test_malformed_or_privileged_decisions_cannot_create_an_offer(self):
         for intent, refs, fields in [
             ("faq", ["NO-01"], {}),
