@@ -422,7 +422,11 @@ def stop_renewal(a, s, sizes, days):
         return say(DOC[code]["text"] + " Hesabda dəyişiklik etmədim.", code, "HP-01")
     if re.search("yenilen|tezelen|uzadil|uzan|tekrarlan", s):
         code = "NET-10" if weekly else "NET-07"
-        return say(DOC[code]["text"] + " Hesabda dəyişiklik etmədim.", code, "HP-01")
+        text = DOC[code]["text"] + " Hesabda dəyişiklik etmədim."
+        if re.search("qalan|qaliq|itirmek|saxla", s):
+            text += " Paketi tam ləğv etmək qalıq trafiki silər; qalığı saxlamaq üçün bunu etməyin."
+            return say(text, code, "NET-11" if weekly else "NET-29", "HP-01")
+        return say(text, code, "HP-01")
     if weekly:
         return say(
             "Qalığı saxlamaq üçün *100*00# yığın və ya 2525-ə “2000-” göndərin. "
@@ -796,6 +800,12 @@ def _respond(turn, a, state, decision):
                 has(r"\bgunluk\b") and not has(r"\d+ gunluk")
             ):
                 codes = ["NET-14"]
+                if renewal_only and has(r"stop ?(?:gun|350|100)"):
+                    return say(
+                        "Hesabda dəyişiklik etmədim. " + DOC["NET-14"]["text"]
+                        + " Paketi tam ləğv etmək qalıq trafiki silər; qalığı saxlamaq üçün bunu etməyin.",
+                        "NET-14", "NET-15", "HP-01",
+                    )
                 if not renewal_only and has(r"stop|derhal|legv|deaktiv|indi sil"):
                     codes.append("NET-15")
                 return say(

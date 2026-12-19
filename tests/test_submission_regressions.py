@@ -39,6 +39,16 @@ class SubmissionRegressions(unittest.TestCase):
             self.assertNotIn('STOP', reply['reply'].upper())
             self.assertNotIn('*100*0#', reply['reply'])
 
+    def test_preserving_data_warns_about_loss_without_cancel_commands(self):
+        self.a['packs'] = [pack(42, 'NET-09')]
+        reply = self.ask('Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.')
+        self.assertTrue({'NET-10', 'NET-11'} <= set(reply['source_ids']))
+        self.assertIn('qalıq trafiki silər', reply['reply'])
+        self.assertIn('bunu etməyin', reply['reply'])
+        self.assertNotIn('STOP', reply['reply'].upper())
+        self.assertNotIn('*100*0#', reply['reply'])
+        self.charge.assert_not_called()
+
     def test_full_cancellation_still_has_its_own_instructions(self):
         reply = self.ask('Bütün internet paketlərini dərhal ləğv et.')
         self.assertIn('NET-29', reply['source_ids'])
