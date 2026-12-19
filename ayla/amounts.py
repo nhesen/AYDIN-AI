@@ -355,3 +355,28 @@ def wallet_refusal(s: str) -> bool:
     return (
         bool(spared) or bool(re.search(rf"\b{_WALLET} (?:oldugu kimi|ne varsa) qalsin", s)) or no_wallet(s)
     )
+
+
+
+def released_limits(s: str):
+    """Recognize explicit standalone releases and preserve unrelated limits."""
+    remove = r"(?:legv et|sil|gotur|aradan qaldir)"
+    rules = (
+        (rf"(?:umumi )?budce(?:m|mi|ni)?(?: limitini)? {remove}",
+         ("budget",), "Büdcə limiti"),
+        (rf"pulqabi(?:min)? (?:limitini|xerc heddini|istifade heddini) {remove}"
+         rf"|pulqabimda pul saxlamaq sertini {remove}",
+         ("wallet_limit", "wallet_floor"), "Pulqabı limiti"),
+        (rf"(?:iki|her iki) hesabda pul saxlamaq sertini {remove}",
+         ("combined_reserve",), "İki hesabda ümumi qalıq şərti"),
+        (rf"(?:mobil )?balans(?:im)?da pul saxlamaq sertini {remove}"
+         r"|(?:mobil )?balans(?:im)?da pul saxlama(?:ga ehtiyac yoxdur)?",
+         ("reserve_mobile", "mobile_cap"), "Mobil balansda qalıq şərti"),
+        (r"artiq pul saxlamaga ehtiyac yoxdur hamisini xercleye bilersen",
+         ("reserve_mobile", "mobile_cap", "combined_reserve"),
+         "Pul saxlamaq şərtləri"),
+    )
+    for pattern, fields, label in rules:
+        if re.fullmatch(pattern, s):
+            return fields, label
+    return None

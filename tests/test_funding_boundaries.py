@@ -28,6 +28,42 @@ class FundingBoundaries(unittest.TestCase):
         request = dict(turn(str(self.index)), message=text)
         return dialogue.respond(request, self.account, self.state)
 
+    def test_releasing_one_limit_preserves_the_others(self):
+        self.state.update(budget=400, wallet_limit=100, wallet_floor=200, wallet=False,
+                          reserve_mobile=200, mobile_cap=400, combined_reserve=300)
+        self.ask("Mobil balansda pul saxlamaq şərtini ləğv et.")
+        self.assertNotIn("reserve_mobile", self.state)
+        self.assertNotIn("mobile_cap", self.state)
+        self.assertEqual(self.state["combined_reserve"], 300)
+        self.assertEqual(self.state["budget"], 400)
+        self.ask("Büdcə limitini ləğv et.")
+        self.assertNotIn("budget", self.state)
+        self.assertEqual(self.state["wallet_limit"], 100)
+        answer = self.ask("Pulqabı limitini ləğv et.")
+        self.assertNotIn("wallet_limit", self.state)
+        self.assertNotIn("wallet_floor", self.state)
+        self.assertIs(self.state["wallet"], False)
+        self.assertIn("Pulqabından istifadə bağlıdır", answer["reply"])
+        self.ask("İki hesabda pul saxlamaq şərtini ləğv et.")
+        self.assertNotIn("combined_reserve", self.state)
+        self.charge.assert_not_called()
+
+    def test_money_sign_does_not_reject_a_package_list(self):
+        answer = self.ask("- 3 GB paket neçə manatdır?")
+        self.assertNotIn("mənfi", answer["reply"])
+        for message in ("Büdcəm -9 AZN", "Pulqabı limiti −3 manat", "Büdcəm -,30", "Limitim -4"):
+            with self.subTest(message=message):
+                answer = self.ask(message)
+                self.assertIn("mənfi", answer["reply"])
+                self.assertNotIn("pending", self.state)
+        self.charge.assert_not_called()
+
+    def test_release_question_does_not_remove_a_limit(self):
+        self.state["wallet_limit"] = 100
+        self.ask("Pulqabı limitini ləğv etsəm nə olar?")
+        self.assertEqual(self.state["wallet_limit"], 100)
+        self.charge.assert_not_called()
+
     def test_limits_follow_the_requested_source(self):
         for text, expected in (
             ("Pulqabımdan iki manat çıxmağa icazə verirəm.", {"wallet_limit": 200}),

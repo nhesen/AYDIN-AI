@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from .account_help import account_help
-from .amounts import has_spending_condition, resolve_amounts
+from .amounts import has_spending_condition, released_limits, resolve_amounts
 from .amounts import wallet_refusal as denies_wallet
 from .cancellation import (
     delayed_activation,
@@ -525,17 +525,18 @@ def _respond(turn, a, state, decision):
 
     # Never infer consent from an earlier turn or a language-model result.
     prior = state.pop("pending", None)
-    if re.search(r"(?<![\w])[-−]\s*(?:\d|[.,]\d)", raw):
-        return say("Məbləğ mənfi ola bilməz. Büdcəni və ya limiti yenidən yazın. Ödəniş edilmədi.", "HP-06")
-    if re.fullmatch(
-        r"(?:(?:mobil )?balansda|iki hesabda) pul saxlamaq sertini legv et"
-        r"|(?:mobil )?balansda pul saxlama(?:ga ehtiyac yoxdur)?"
-        r"|artiq pul saxlamaga ehtiyac yoxdur hamisini xercleye bilersen",
-        s,
+    signed_number = r"(?<!\w)[-−]\s*(?:\d+(?:[.,]\d+)?|[.,]\d+)"
+    if re.search(signed_number + r"\s*(?:₼|azn\b|manat|q[eə]pi[kq])", raw, re.I) or (
+        has(r"budce|limit|xerc")
+        and re.search(signed_number + r"\s*[.!?]?\s*$", raw)
     ):
-        for field in ("reserve_mobile", "combined_reserve", "mobile_cap"):
+        return say("Məbləğ mənfi ola bilməz. Büdcəni və ya limiti yenidən yazın. Ödəniş edilmədi.", "HP-06")
+    if release := released_limits(s):
+        fields, label = release
+        for field in fields:
             state.pop(field, None)
-        return say("Balansda pul saxlamaq şərti ləğv edildi. Yeni paket təklifi istəyə bilərsiniz.", "HP-06")
+        note = " Pulqabından istifadə bağlıdır." if not state.get("wallet", True) else ""
+        return say(label + " ləğv edildi." + note + " Yeni paket təklifi istəyə bilərsiniz.", "HP-06")
     rejected = state.pop("rejected_balances", None)
     comparison_gb = state.pop("comparison_gb", None)
     sizes = pack_sizes(s)
