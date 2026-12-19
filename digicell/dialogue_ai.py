@@ -266,6 +266,14 @@ def respond(turn, account, state, trace):
     if not d.KB.ai.enabled:
         return d.respond(turn, account, state, shield_checked=True)
     raw = turn["message"]
+    # Personal advice has exact local inputs and an authoritative catalogue.
+    # A model cannot improve its arithmetic or grant payment consent.
+    from .knowledge import normalize_order
+    if d.recommendations.requested(
+        normalize_order(raw), None, state.get("advice_active") or state.get("advice_waiting")
+    ):
+        trace.setdefault("status", "local_advice")
+        return d.respond(turn, account, state, shield_checked=True)
     bearer = turn.get("account_token")
     data = None if bearer and bearer in raw else question(d.KB, raw, state)
     decision = plan(d.KB, data, trace, session_id=turn.get("session_id")) if data else None

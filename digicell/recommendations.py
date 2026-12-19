@@ -4,20 +4,52 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 
-from .amounts import currency_values
+from .amounts import currency_values, _NUM, _number
 from .payments import PACKS, money, restriction
 
 
 def requested(s, intent, previous):
     if re.search(r"\b(?:al|alin|alim|alaq|almaq|sifaris|aktiv et|aktivlesdir\w*|qos\w*|legv|imtina|"
-                 r"ode|tesdiq\w*|alimmi|muqayise|yoxsa)\b|rominq|ev internet|tarif|optik|paket istemirem", s):
+                 r"ode|tesdiq\w*|alimmi|muqayise|yoxsa)\b|rominq|ev internet|"
+                 r"\btarif(?:ler|i)?\b|digimax|premium|optik|paket istemirem", s):
         return False
     topic = re.search(r"paket|internet|\bgb\b", s)
-    personal = re.search(r"mene uygun|mene yaray|mene serfeli|istifademe|ehtiyacima|"
+    personal = re.search(r"mene (?:en )?(?:uygun|yaray|serfeli)|istifademe|ehtiyacima|"
+                         r"(?:uygun|serfeli) (?:internet )?paket|menim ucun .*uygun|"
                          r"tovsiy+e|meslehet|teklif et|hansi paket\w* .*uygun", s)
     return bool(topic and (personal or intent == "recommend" and re.search("sec|tap|uygun|teklif|gore", s))
                 or previous and re.search(r"gb|gun|ayliq|ayda|hefte|manat|azn|budce|hotspot|video|youtube|"
                                           r"whatsapp|mesaj|yazis|internet paylas|qalsin|qenaet|en ucuz", s))
+
+
+def usage_values(s):
+    """Read quantities, including an elided common unit, without treating
+    the month count or a rejected old quantity as consumption."""
+    current = re.split(r"\b(?:indi|bu defe|eslinde)\b", s)[-1]
+    if re.search(rf"\b{_NUM} (?:gb|gigabayt|giqabayt)\b", current):
+        s = current
+    s = re.sub(rf"\b{_NUM} gb (?:yox|deyil|evezine|yerine|istemirem|olmasin)\b", "", s)
+    unit = r"(?:gb|gigabayt|giqabayt)"
+    group = rf"\b{_NUM}(?: {unit})?(?: (?:ve )?{_NUM}(?: {unit})?)* {unit}\b"
+    groups = re.findall(group, s)
+    values = [str(_number(m[0])) for group_text in groups
+              for m in re.finditer(rf"\b({_NUM})\b", re.sub(unit, "", group_text))]
+    # Single unit-qualified quantities are not matched by the elision pattern
+    # when their unit was consumed as an optional suffix.
+    if not values:
+        values = [str(_number(v)) for v in re.findall(rf"\b({_NUM}) {unit}\b", s)]
+    return values, bool(re.search(r"son .*ay|orta|serfiyyat|isletmis|istifade etmis", s))
+
+
+def detail(s, state):
+    if not state.get("advice_active") or not re.search(r"tovsiy\w*|bu paket|hemin paket", s):
+        return None
+    if re.search(r"yenilen|qiymet|muddet|nece gun", s) and not re.search(r"legv|dayandir|istemirem|olmasin|deyis", s):
+        from .dialogue import BY_ID, evidence
+        selected = state.get("choice")
+        if selected in BY_ID:
+            return dict(evidence(selected), _care=True, _advice=True)
+    return None
 
 
 def advise(s, state, account, decision, previous, days, cap, *, read_only_request=False):
@@ -33,7 +65,7 @@ def advise(s, state, account, decision, previous, days, cap, *, read_only_reques
         state.pop("advice_preferences", None)
     periods = set(int(n) * (7 if unit == "hefte" else 1)
                   for n, unit in re.findall(r"\b(\d{1,3}) (gun|hefte)", s))
-    if len(periods) > 1 and not re.search(r"evezine|yerine|sehv dedim|yox ", s):
+    if len(periods) > 1 and not re.search(r"evezine|yerine|sehv dedim|yox |deyil|eslinde|indi", s):
         return say("Fərqli müddətlər qeyd etdiniz. Hansı müddəti əsas götürüm?", suggestions=[COMPARE])
     if re.search(r"yenilenmeyen|yenilenmesin|yenilenmesiz|bir defelik|1 defelik|yenilenme\w* istemirem", s):
         state["requires_no_renewal"] = True
@@ -59,15 +91,13 @@ def advise(s, state, account, decision, previous, days, cap, *, read_only_reques
         cap = state.get("budget")
     prefs = state.setdefault("advice_preferences", {})
     # The latest explicitly requested need takes precedence over earlier history.
-    current = re.split(r"\b(?:indi|bu defe)\b", s)[-1]
-    quantities = current if re.search(r"\d+(?:\.\d+)? gb.*(?:isteyirem|lazim|olsun)", current) else s
-    volumes = re.findall(r"(?<![\d.])(\d{1,4}(?:\.\d{1,3})?)\s*gb\b", quantities)
-    if len(volumes) > 1 and not re.search(r"son .*ay|orta|serf|isletmis|istifade etmis", quantities):
+    volumes, history = usage_values(s)
+    if len(volumes) > 1 and not history:
         return say("Hər dövr üçün təxminən neçə GB lazımdır?", suggestions=[COMPARE])
     if volumes:
         prefs["need"] = float(sum(map(Decimal, volumes)) / len(volumes))
         prefs["average"] = len(volumes) > 1
-        prefs["rate_days"] = 1 if re.search(r"gunde|her gun", quantities) else 7 if re.search(r"heftede|her hefte", quantities) else None
+        prefs["rate_days"] = 1 if re.search(r"gunde|her gun", s) else 7 if re.search(r"heftede|her hefte", s) else None
     if days is None and re.search(r"\bayda\b|\bson (?:\w+ )?ay", s):
         days = 28
     if days is not None:
@@ -132,5 +162,6 @@ def advise(s, state, account, decision, previous, days, cap, *, read_only_reques
         text += f" Pulqabından {money(p['price'] - account['mobile_q'])} üçün razılığınız lazım olacaq."
     if last and last["used_pct"] < 95:
         text += " Alışdan əvvəl hazırkı qalığı və müddəti yoxlayın."
-    return say(text + " Paket avtomatik yenilənir. Əsas tarifiniz dəyişmir. Ödəniş edilmədi.", p["id"], "GEN-01", "HP-05", "HP-06",
+    funding = ("HP-05",) if p["price"] > account["mobile_q"] or state.get("reserve_mobile") else ()
+    return say(text + " Paket avtomatik yenilənir. Əsas tarifiniz dəyişmir. Ödəniş edilmədi.", p["id"], "GEN-01", *funding, "HP-06",
                suggestions=[purchase_prompt(p), COMPARE])

@@ -35,6 +35,7 @@ jobs:
           python -m unittest discover -s tests -q
           python -m tests.e2e
           python -m tests.scenarios
+          python -m tests.adversarial_dialogues --output "$RUNNER_TEMP/adversarial-dialogues.json"
           python tools/check_acceptance.py
           node tests/ui.cjs
           node tests/voice.cjs
