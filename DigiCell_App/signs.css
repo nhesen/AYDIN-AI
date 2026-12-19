@@ -1,0 +1,30 @@
+/* Opt-in signing panel: independent of the payment dialog. */
+.digicell-sign-toggle{position:fixed;right:18px;bottom:90px;z-index:30;display:flex;flex-direction:column;align-items:center;width:66px;padding:7px 4px;background:#29153c;color:#f6eaff;border:1px solid #b184dc;border-radius:22px;box-shadow:0 8px 24px #12071c4a;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;line-height:1.4}
+.digicell-sign-toggle img{width:45px;height:45px;object-fit:contain}
+.digicell-header-tools .digicell-sign-toggle{position:static;flex:0 0 36px;width:36px;height:36px;padding:2px;border-radius:12px;font-family:inherit;font-size:11px}
+.digicell-header-tools .digicell-sign-toggle img{width:30px;height:30px}.digicell-header-tools .digicell-sign-toggle span{display:none}
+.digicell-sign-toggle[hidden],.digicell-signs[hidden]{display:none!important}
+.digicell-signs{position:fixed;inset:auto 18px 18px auto;margin:0;padding:0;z-index:500;width:350px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:#f8f3ff;color:#291938;border:1px solid #cbb5e1;border-radius:25px;box-shadow:0 16px 65px #10041d66;font:14px/1.45 Inter,system-ui,sans-serif;isolation:isolate}
+.digicell-signs::backdrop{background:#12071c26}
+.digicell-signs,.digicell-signs *{box-sizing:border-box}
+.digicell-signs header{display:flex;align-items:center;gap:6px;padding:14px 16px 4px}
+.digicell-signs header>div{flex:1}.digicell-signs header strong{display:block;font-size:16px}.digicell-signs header small{color:#725a83;font-size:11px}
+.digicell-signs button,.digicell-signs select{font:inherit;color:inherit;border:1px solid #c5aedc;background:#fff;border-radius:10px;cursor:pointer;min-height:36px}
+.digicell-signs header button{width:36px;font-size:23px}
+.digicell-signs button:disabled{opacity:.4;cursor:default}
+.digicell-signs :focus-visible,.digicell-sign-toggle:focus-visible{outline:3px solid #8043c0;outline-offset:3px}
+.digicell-signs .sign-stage{position:relative;background:radial-gradient(ellipse at 50% 60%,#d5b8ff40,transparent 70%);overflow:hidden}
+.digicell-signs canvas{display:block;width:100%;height:auto;max-height:38dvh;object-fit:contain}
+.digicell-signs [data-sign-status]{margin:0 12px 6px;color:#745f82;text-align:center;font-size:11px}
+.digicell-signs .sign-caption{display:flex;flex-direction:column;align-items:center;min-height:57px;padding:3px 14px;text-align:center;overflow-wrap:anywhere}
+.digicell-signs [data-sign-token]{font-size:21px}.digicell-signs [data-sign-detail]{font-size:11px;color:#745f82}
+.digicell-signs .sign-controls{display:flex;align-items:center;gap:5px;padding:6px 12px}
+.digicell-signs .sign-controls button{padding:5px 9px}.digicell-signs [data-sign-action=play]{flex:1;background:#7937ad;color:white;border-color:#7937ad}
+.digicell-signs .sign-controls label{display:flex;flex-direction:column;gap:1px;font-size:9px;color:#735d84}.digicell-signs .sign-controls select{min-height:28px;width:60px;padding:2px;font-size:12px}
+.digicell-signs .sign-scope{margin:4px 14px 9px;color:#665570;font-size:11px}
+.digicell-signs details{margin:0 14px 10px;border-top:1px solid #ded0eb;padding-top:8px;font-size:12px}.digicell-signs summary{cursor:pointer}.digicell-signs [data-sign-transcript]{white-space:pre-wrap;overflow-wrap:anywhere;max-height:130px;overflow:auto}
+.digicell-signs footer{display:flex;justify-content:space-between;gap:9px;padding:0 14px 12px;font-size:9px;color:#7b658c}.digicell-signs footer a{color:#693391}
+.digicell-signs.is-expanded{width:600px}.digicell-signs.is-expanded canvas{max-height:58dvh}
+.digicell-sign-message{display:inline-flex;align-items:center;gap:5px;border:1px solid #b184dc66!important;border-radius:9px!important;background:transparent!important;color:inherit!important;font:inherit!important;font-size:11px!important;min-height:30px;padding:4px 9px;margin-top:9px;cursor:pointer}
+@media(max-width:600px){.digicell-signs{right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:calc(100vw - 24px)}.digicell-sign-toggle{right:10px;bottom:92px;width:54px;border-radius:18px}.digicell-sign-toggle img{width:34px;height:34px}.digicell-signs.is-expanded canvas{max-height:48dvh}}
+

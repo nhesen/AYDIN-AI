@@ -176,6 +176,7 @@
         r.account.packs.at(-1).pack_id !== o.id)) throw Error('Invalid receipt');
   }
   function showGate(text, controls = '') {
+    window.DigiCellSigns?.available(false);
     detail.close();
     panel.close();
     panel.innerHTML = '';
@@ -209,6 +210,7 @@
     }
   }
   async function start(fixture = 'split') {
+    window.DigiCellSigns?.available(false);
     const data = await api('start', {fixture});
     if (!validHandle(data.session)) throw Error('Invalid session');
     checkAccount(data.account);
@@ -419,7 +421,7 @@
 
     return `<article class="turn">${outgoing(m.user)}
       <div class="digicell-message digicell-message-assistant"><div class="digicell-message-avatar"><span></span><span></span></div>
-      <div class="digicell-message-bubble reply">${content}${sources(m.source_ids)}</div></div>
+      <div class="digicell-message-bubble reply">${content}${sources(m.source_ids)}<button type="button" class="digicell-sign-message" data-sign-message="${i}">İşarə ilə göstər</button></div></div>
       ${live && m.kind !== 'quote' ? shortcuts(m.suggestions || []) : ''}</article>`;
   }
   function shortcuts(items) {
@@ -687,6 +689,8 @@
   }
 
   function open(mode, sending = '') {
+    window.DigiCellSigns?.clear();
+    window.DigiCellSigns?.available(true);
     if (mode === 'security') {
       mode = 'chat';
       draft = 'Bu mesajı dələduzluq baxımından yoxla: ';
@@ -701,6 +705,7 @@
     if (mode === 'home') {
       panel.close();
       panel.replaceChildren();
+      window.DigiCellSigns?.dock(document.body);
       $('.scroll').scrollTop = 0;
       $('#home').focus({preventScroll:true});
       return;
@@ -728,6 +733,7 @@
     </div>`;
     window.syncTheme();
     if (!panel.open) panel.show();
+    window.DigiCellSigns?.dock(panel);
     panel.inert = Boolean(sending);
     if (mode === 'packages') forecast();
     if (mode === 'chat' && !sending && window.setInterval) setTimeout(refreshAlerts, 0);
@@ -764,6 +770,11 @@
     const b = event.target.closest('button');
     if (!b || busy || !b.isConnected) return;
     const {act, ask:question, source, days, select, preview:packId, fixture, copy, jump} = b.dataset;
+    if (b.dataset.signMessage !== undefined) {
+      const message=messages[Number(b.dataset.signMessage)];
+      if(message)window.DigiCellSigns?.open(displayText(message.reply));
+      return;
+    }
     if (act === 'family') {
       state.family = panel.classList.toggle('digicell-simple');
       b.setAttribute('aria-pressed',String(state.family));
@@ -786,6 +797,7 @@
     if (act === 'summary') return supportSummary();
     if (act === 'privacy') {
       privateBalance = !privateBalance;
+      window.DigiCellSigns?.clear();
       $('#announcement').textContent = '';
       homeCards();
       const orders = receipts();
@@ -928,5 +940,6 @@
   window.addEventListener('online', connection);
   window.addEventListener('offline', connection);
   connection();
+  window.DigiCellSigns?.attach({getText:()=>displayText(messages.at(-1)?.reply || '')});
   document.addEventListener('DOMContentLoaded', init);
 })();

@@ -20,6 +20,12 @@ kit/kb/jsonl/optional.jsonl kit/kb/jsonl/policy.jsonl
 DigiCell_App/app.css
 DigiCell_App/app.js
 DigiCell_App/voice.js
+DigiCell_App/sign-core.js
+DigiCell_App/sign-avatar.js
+DigiCell_App/signs.js
+DigiCell_App/signs.css
+DigiCell_App/assets/signs/azsl.json
+DigiCell_App/assets/signs/ATTRIBUTION.txt
 DigiCell_App/assets/Inter-OFL.txt
 DigiCell_App/assets/favicon.svg
 DigiCell_App/assets/font-inter-latin-ext.woff2

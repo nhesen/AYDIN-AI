@@ -1,0 +1,36 @@
+DigiCell Azerbaijani sign support — source and limitations
+
+This is lexical playback and fingerspelling, NOT a validated sentence translator.
+No native-AzSL comprehension or linguistic-accuracy score is claimed.
+MediaPipe confidence/quality values in the source are extraction measurements,
+not translation accuracy. The new mascot rendering has not been signed off by
+a native AzSL reviewer. Preserve the original written reply alongside it.
+
+Dataset: Azerbaijani Sign Language Dataset (AzSLD)
+Authors: Nigar Alishzade and Jamaladdin Hasanov
+Release: https://zenodo.org/records/14222948
+DOI: 10.5281/zenodo.14222948
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Citation: Alishzade, N., Hasanov, J. (2025), AzSLD: Azerbaijani sign language
+dataset for fingerspelling, word, and sentence translation with baseline
+software. Data in Brief 58, 111230. https://doi.org/10.1016/j.dib.2024.111230
+
+Landmark extraction: Chevir team.
+Source: https://github.com/Chevir-App-Development-Team/chevir-web
+Files: tercume/assets/poses.json and the individually attributed AzSLD records
+under tercume/words/. Each included record explicitly identifies AzSLD, the
+Zenodo release and CC BY 4.0. The repository README states that material from
+external sources retains its own terms. No proprietary application code,
+Slovo/JestDili recordings, VRM model, or site bundle is included here.
+
+DigiCell modifications: 43-record telecom/conversation vocabulary subset,
+bundled with the 32-letter recorded fingerspelling data; custom renderer,
+time scaling, exact text tokenizer and local-only UI. The original landmark
+values and per-record source metadata are retained. The pinned upstream Git
+tree is recorded in azsl.json. This does not imply endorsement by the authors,
+Chevir, Azercell or dataset participants.
+
+The procedural purple avatar is DigiCell artwork inspired by the existing
+DigiCell mascot palette; it is not an official Azercell Aicell model.
+
