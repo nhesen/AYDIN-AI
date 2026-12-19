@@ -37,6 +37,19 @@ class CareTests(unittest.TestCase):
     def view(self):
         return {g["code"]: g for g in operations.overview(self.db)["groups"]}
 
+    def test_voice_failures_count_unique_attempts_and_sessions(self):
+        from tests.test_audio import recording
+        encoded = recording()
+        for session, client in [("one","a"),("one","a"),("one","b"),("two","a")]:
+            with self.db.update("ui", session) as ui:
+                ui["sid"] = session
+            status, _ = asyncio.run(post(self.api.app, dict(session=session,client_id=client,audio=encoded),path="/ui/transcribe"))
+            self.assertEqual(status,503)
+        voice = self.view()["voice"]
+        self.assertEqual((voice["reports"],voice["count"],voice["level"]),(3,2,"normal"))
+        with patch("digicell.operations.time.time", return_value=operations.time.time()+901):
+            self.assertEqual(self.view()["voice"]["reports"],0)
+
     def test_diagnostics(self):
         examples = [
             ("dunen 6gb almisdim bu gun bitdi", "Yüksək keyfiyyətli video"),
@@ -94,6 +107,7 @@ class CareTests(unittest.TestCase):
         self.ask("Kartdan pul ata bilmirəm")
         groups = self.view()
         self.assertEqual((groups["transfer"]["count"], groups["transfer"]["level"]), (3, "rising"))
+        self.assertEqual(groups["transfer"]["reports"], 4)
         self.assertEqual(groups["topup"]["count"], 1)
         self.assertEqual(groups["transfer"]["parent"], groups["topup"]["parent"])
         self.ask("kartdan pul ata bilmirəm", "0")

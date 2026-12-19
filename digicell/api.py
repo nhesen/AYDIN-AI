@@ -520,6 +520,14 @@ if transport.PRACTICE:
         try:
             return {"text": dictation(db, body.session, body.client_id, body.audio)}
         except AudioError as exc:
+            if exc.status in (400, 422, 429, 502, 503) and operations.enabled():
+                # Reporting is best effort and must never trigger a provider retry.
+                try:
+                    sid = db.snapshot("ui", body.session).get("sid")
+                    if sid:
+                        operations.incident(db, "voice", sid, {}, body.client_id)
+                except Exception:
+                    pass
             raise HTTPException(exc.status, str(exc)) from None
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")

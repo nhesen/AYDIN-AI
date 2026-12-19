@@ -211,7 +211,7 @@ def _send(body, timeout, parse):
     if timeout <= 0:
         return None, "slow", None
     key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not key or not key.isascii() or not key.isprintable() or " " in key:
+    if not config.openai_key_configured():
         return None, "key", None
     # Fixed HTTPS origin. No redirects, environment-provided hosts or automatic retries.
     conn = None

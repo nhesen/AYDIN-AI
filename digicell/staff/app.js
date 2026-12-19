@@ -24,7 +24,7 @@ function render(force) {
   for (const id of ['exit','refresh','dashboard']) el(id).hidden = false;
   el('stamp').textContent = 'Bakı vaxtı · ' + clock(data.at);
   const groups = data.groups;
-  const stats = [['Müraciətlər',groups.reduce((n,g)=>n+g.count,0)],['Artan mövzular',groups.filter(g=>g.level!=='normal').length],
+  const stats = [['Müraciətlər',groups.reduce((n,g)=>n+(g.reports??g.count),0)],['Artan mövzular',groups.filter(g=>g.level!=='normal').length],
     ['Açıq nasazlıqlar',groups.filter(g=>g.status==='open').length],['Növbədə',data.tickets.length]];
   el('stats').innerHTML = stats.map(([k,v])=>'<div class="stat"><small>'+k+'</small><b>'+v+'</b></div>').join('');
   const labels = {normal:'Adi',rising:'Artım',high:'Yüksək sıxlıq',open:'Təsdiqlənib',resolved:'Həll edilib'};
@@ -33,7 +33,7 @@ function render(force) {
     (c.level==='normal'?'':' <span class="pill '+c.level+'">'+labels[c.level]+'</span>')+'</h3>'+
     groups.filter(g=>g.parent===c.name).map(g=>{
     const status = g.status==='watch'?g.level:g.status;
-    return '<article class="record"><div><b>'+esc(g.name)+'</b><p>'+esc(g.guide)+'</p></div><b>'+g.count+'</b>'+
+    return '<article class="record"><div><b>'+esc(g.name)+'</b><p>'+esc(g.guide)+'</p><small>'+(g.reports??g.count)+' müraciət</small></div><b>'+g.count+' söhbət</b>'+
       '<span class="pill '+status+'">'+labels[status]+'</span><button data-code="'+g.code+'" '+(!g.count&&g.status!=='open'?'disabled':'')+'>'+
       (g.status==='open'?'Həll edildi':'Nasazlığı təsdiqlə')+'</button></article>';
   }).join('')).join('');
