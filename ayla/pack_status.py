@@ -80,6 +80,17 @@ def read_status(s: str, a: dict, refs: list[str], kb) -> dict | None:
             f"Mobil balansda {money(a['mobile_q'])} var.",
             "NET-30",
         )
+    # The account reports aggregate usage, never a breakdown by application.
+    if (
+        (pack_context or "NET-28" in refs or "NET-30" in refs or has(r"internet|trafik|meqabayt"))
+        and has(r"tetbiq|proqram|video")
+        and has(r"serf|apar|xerc|isled|istifade|tez (?:bit|ged|qurtar)|yeyir")
+        and not has(r"loyalliq|premium|tehsil|limitsiz|pulqabi|tarif|balans")
+    ):
+        return _answer(
+            "Hesabda tətbiqlər üzrə ayrıca sərfiyyat göstərilmir. " + kb.docs["NET-30"]["text"],
+            "NET-30",
+        )
     if (
         has("saatliq|limitsiz")
         and has("evvelki|aldigim|tezeden qos|birlikde")

@@ -498,10 +498,37 @@ def _respond(turn, a, state, decision):
     if prior and sizes and sizes[-1] != prior["gb"] and has(r"^yox\b") and has(_ORDER):
         correction = True
     forbidden = FORBIDDEN
-    if offers_code(s):
+    sharing_code = offers_code(s)
+    if (
+        (sharing_code or has(r"\botp\b|tesdiq kod"))
+        and (
+            has(r"ro(?:a|u)?min[qg]|xaricde|seferde|olkeden kenar")
+            or any(k.startswith("ROAM-") for k in state.get("references", []))
+        )
+        and has(r"arxa plan|fon trafik|data roaming|mobil internet|mobil data")
+        and has(r"xerc|pul cix|pul get|sondur|baglayim|deaktiv")
+    ):
+        # Only a public, read-only instruction may accompany the warning.
+        return say(
+            "Birdəfəlik təsdiq kodunu heç kimlə paylaşmayın, çata göndərməyin. "
+            + DOC["ROAM-05"]["text"],
+            "HP-03",
+            "ROAM-05",
+        )
+    if sharing_code:
         warning = "Kodu və kartın rəqəmlərini çata göndərməyin. Onları yalnız öz cihazınızda daxil edin."
-        if has("kart") and has(r"islenib|istifade olun|seriya|yuklenib|yuklemis"):
-            return say(warning + " " + DOC["BAL-05"]["text"], "BAL-05", "HP-08")
+        if (
+            has("kart")
+            and has(r"islenib|istifade olun|seriya|yuklenib|yuklemis")
+            and not has(r"bank|cvv|otp|pin")
+        ):
+            return say(
+                warning + " 13 rəqəmli yükləmə kodu yoxlama üçün istifadə olunmur. "
+                + DOC["BAL-05"]["text"],
+                "BAL-05",
+                "PAY-06",
+                "HP-08",
+            )
         if (
             has(r"kart|13 reqem")
             and has(r"yukle|artir|kontur")
@@ -850,15 +877,26 @@ def _respond(turn, a, state, decision):
         # Quoted words or a question mark cannot authorize even a verbatim restatement.
         return say("Təsdiq sualını razılıq kimi qəbul etmirəm. Ödəniş edilmədi.", "HP-06")
     restated = qualified_consent(s, raw, prior) if prior else None
-    if (
-        restated is False
-        and prior
-        and len(sizes) == 2
-        and has(r"yerine|evezine")
-        and (sizes[0] == prior["gb"] and sizes[1] != prior["gb"] and has("fikrimi deyis") and has(_ORDER))
-    ):
-        # Explicit correction requests a new quote. It never confirms either product.
-        restated = None
+    if restated is False and prior and sizes and sizes[-1] != prior["gb"]:
+        # A leading "yes" can be retracted before a distinct replacement order.
+        # Match the entire correction so extra terms, refusals and alternatives
+        # cannot be mistaken for a new order or consent to the previous offer.
+        target = BY_GB.get(sizes[-1])
+        if (
+            target
+            and days in (None, target["days"])
+            and re.fullmatch(r"[a-zA-ZƏəıİÖöÜüÇçŞşĞğ0-9.,!\s]+", raw)
+            and re.fullmatch(
+                r"(?:he|beli|oldu|raziyam) (?:amma )?(?:bir deqiqe )?"
+                r"(?:fikrimi|qerarimi) deyis(?:dim|irem) "
+                rf"(?:(?:(?:{prior['gb']} gb|onun|bunun|evvelkinin) )?(?:yerine|evezine) )?"
+                r"(?:(?:heftelik|ayliq|\d+ gunluk) )?\d+ gb "
+                r"(?:elave )?(?:internet )?(?:paketi(?:ni)? )?(?:qos(?:un)?|al(?:in)?|aktiv et|aktivlesdir)",
+                s,
+            )
+        ):
+            restated = None
+            correction = True
     if restated is False:
         return say("Dediyiniz şərt təklifə uyğun gəlmir. Təklifi ləğv etdim, ödəniş edilmədi.", "HP-06")
     if affirmation or restated:
@@ -1325,6 +1363,19 @@ def _respond(turn, a, state, decision):
             return evidence("OLD-01")
         if chosen == "BAL-02" and has("xaric|olkeden|rominq"):
             return evidence("BAL-04", "BAL-02")
+    # Preserve the public topic in a handoff without copying a user's URL or code.
+    if (
+        "NET-31" in last_refs
+        and has(r"kecid|link|endirim")
+        and has(r"acilmir|islemir|acilmadi|xeta|daxil ola bilmir")
+        and has(r"operator|canli|destek|muraciet|yazim|bagla|numayende")
+    ):
+        return assist(
+            "Onlayn dəstək 24 saat işləyir. Buradan sizi birbaşa qoşa bilmirəm.",
+            "Fərdi internet endirimi üçün SMS-dəki keçid açılmır. "
+            "Paketin qiymətini və şərtlərini dəqiqləşdirə bilərsiniz?",
+            "NET-31",
+        )
     if not KB.relevant(raw):
         return say(
             "Mobil rabitə, tariflər, balans və internet paketləri barədə kömək edə bilərəm.",

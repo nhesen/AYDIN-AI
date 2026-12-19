@@ -329,12 +329,20 @@ def _validity(s, a, prior, kb):
             "Məbləği yuvarlaqlaşdırmadan müddəti onlayn dəstəkdən dəqiqləşdirin.",
             "source_ids": ["PAY-02"],
         }
-    if min(amounts) < 100 or re.search("evvelki balans|kohne balans|qalan pul", s):
-        return None
-    renew = re.search("yenilen|tezele|tarif.*oden", s) and not re.search(
-        r"yenilenme[zs]|yenilenmir|odenme|odenmir", s
+    # A past failure ("yenilənmədi") and a conditional ("yenilənməsə")
+    # both exclude the plan period. The noun "yenilənmə" alone does not.
+    failed = re.search(
+        r"\b(?:yenilen|tezelen|oden(?:il)?)(?:mir|med|mese|meyecek|meyib|meyen|memis|mesin|mez)"
+        r"|(?:yenilenme|tezelenme) (?:bas tutma|olma)",
+        s,
     )
-    if not renew and len(amounts) == 1 and amounts[0] < 2000:
+    if min(amounts) < 100 or (
+        re.search("evvelki balans|kohne balans|qalan pul", s)
+        and not (failed and len(amounts) == 1)
+    ):
+        return None
+    renew = re.search("yenilen|tezele|tarif.*oden", s)
+    if not failed and not renew and len(amounts) == 1 and amounts[0] < 2000:
         return None
     refs = list(dict.fromkeys("PAY-01" if q < 2000 else "PAY-02" for q in amounts))
     # Published lower bounds. The last range is open-ended and gives 50 days too.
@@ -350,7 +358,19 @@ def _validity(s, a, prior, kb):
     periods = [bands[max(x for x in bands if x <= q)] for q in amounts]
     summary = ", ".join(f"{_azn(q)} üçün {n} gün" for q, n in zip(amounts, periods))
     reply = f"Kartın müddəti {summary}."
-    if renew:
+    if failed:
+        reply = (
+            "Tarif yenilənmədikdə xəttin aktivlik müddəti son yükləmədən hesablanır. "
+            f"{summary}. Əvvəlki balans əlavə gün vermir."
+        )
+        refs.insert(0, "LINE-01")
+        if a.get("line_status") == "outgoing_blocked":
+            reply = (
+                f"Mobil balansınızda {money(a['mobile_q'])} olsa da, xəttiniz birtərəfli bağlıdır. "
+                + reply
+            )
+            refs.insert(0, "LINE-03")
+    elif renew:
         tariff = a.get("tariff", "")
         refs.append("LINE-02")
         doc = kb.docs.get(tariff, {})
