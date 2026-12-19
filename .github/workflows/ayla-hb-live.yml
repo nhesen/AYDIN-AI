@@ -1,4 +1,4 @@
-name: Ayla final live verification
+name: Astra 6.3 Fast direct comparison
 on:
   push:
     branches: ["bench/ayla-hb-3b3a1b9-live"]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '7be0b5e78f2e6adc18e02328df1c53ab10c7baf6' && github.run_attempt == 1
+    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '9ba64359d03aae90c52485c4caad561945c006de' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,19 +46,19 @@ jobs:
               if any(statuses[v] for v in ["limit","key","access"]): raise SystemExit("Account error")
           def series(jobs):
               for job in jobs: run(job)
-          a,b="gpt-6.2-astra:medium","gpt-6-astra:medium"
+          a,b="gpt-6.3-astra:medium","gpt-6.3-astra:low"
           with ThreadPoolExecutor(4) as pool:
               list(pool.map(series,[
-                  [("main",a,"challenge")],
-                  [("main",a,"fresh"),("main",a,"holdout")],
-                  [("speed",b,"challenge")],
-                  [("speed",b,"fresh"),("speed",b,"holdout")]
+                  [("med",a,"challenge")],
+                  [("med",a,"fresh"),("med",a,"holdout")],
+                  [("low",b,"challenge")],
+                  [("low",b,"fresh"),("low",b,"holdout")]
               ]))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ayla-final-dialogues
+          name: ayla-dialogue-results
           path: reports/*.json
           retention-days: 5
           if-no-files-found: error
