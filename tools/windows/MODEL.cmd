@@ -23,7 +23,7 @@ if errorlevel 1 goto fail
 set "AYDIN_EMBED_MODEL=bge-m3"
 
 :start
-call "%~dp0BASLA.cmd" %*
+call "%~dp0..\..\BASLA.cmd" %*
 exit /b %errorlevel%
 
 :needollama

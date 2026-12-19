@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-pushd "%~dp0" || exit /b 1
+pushd "%~dp0..\.." || exit /b 1
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 set "VENV=.venv\Scripts\python.exe"
@@ -8,7 +8,7 @@ setlocal
 set "OPENAI_API_KEY="
 chcp 65001 >nul
 echo AYDIN AI - GPT-6 Luna / Fast / Low
-echo 80 dialoq, 195 mesaj. OpenAI API-yə ən çox 195 ödənişli sorğu göndərilə bilər.
+echo 80 dialoq, 195 mesaj. Model və vektor sorğuları API xərci yarada bilər.
 choice /c 12 /n /m "1. Canlı sınağa başla    2. Çıx   "
 if not errorlevel 1 goto done
 if errorlevel 2 goto done

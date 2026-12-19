@@ -143,7 +143,7 @@ def main():
     try:
         key = run.openai_key()
     except RuntimeError:
-        print("OPENAI_API_KEY təyin edin və ya DIALOQ_TEST.cmd ilə gizli daxil edin.")
+        print("OPENAI_API_KEY təyin edin və ya tools/windows/DIALOQ_TEST.cmd ilə gizli daxil edin.")
         return 1
     try:
         OUTPUT.mkdir(exist_ok=True)

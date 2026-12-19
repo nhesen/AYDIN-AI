@@ -251,29 +251,45 @@ class LauncherTests(unittest.TestCase):
             if "-m pip" in line or "-m ensurepip" in line or "-m venv" in line:
                 self.assertTrue(clear < i < restore)
         self.assertEqual(setup[restore + 1], '"%VENV%" run.py %*')
-        model = script("MODEL.cmd")
+        model = script("tools/windows/MODEL.cmd")
         self.assertIn('set "AYDIN_PROVIDER=qwen"', model)
         self.assertLess(model.index('set "OPENAI_API_KEY="'), model.index("ollama list >nul"))
 
     def test_local_launcher_never_pulls_models(self):
-        script = (run.ROOT / "LOCAL.cmd").read_text(encoding="ascii")
+        script = (run.ROOT / "tools/windows/LOCAL.cmd").read_text(encoding="ascii")
         self.assertIn('set "AYDIN_PROVIDER=qwen"', script)
         self.assertIn('set "OPENAI_API_KEY="', script)
         self.assertNotIn("ollama pull", script.lower())
-        self.assertIn('call "%~dp0BASLA.cmd" %*', script)
-        self.assertIn("LOCAL.cmd", (run.ROOT / "MODEL.cmd").read_text(encoding="utf-8"))
+        self.assertIn(r'call "%~dp0..\..\BASLA.cmd" %*', script)
+        self.assertIn("LOCAL.cmd", (run.ROOT / "tools/windows/MODEL.cmd").read_text(encoding="utf-8"))
+
+    def test_windows_shortcuts_resolve_from_their_own_directory(self):
+        from tools.package_event import FILES
+
+        shortcuts = run.ROOT / "tools" / "windows"
+        for name in ("OPENAI", "ULTRAFAST", "LOCAL", "MODEL", "MODEL_TEST", "DIALOQ_TEST"):
+            with self.subTest(name=name):
+                path = shortcuts / f"{name}.cmd"
+                text = path.read_text("utf-8")
+                bundled = path.relative_to(run.ROOT).as_posix() in FILES
+                self.assertEqual(bundled, not name.endswith("_TEST"))
+                if name.endswith("_TEST"):
+                    self.assertIn(r'pushd "%~dp0..\.."', text)
+                if name != "DIALOQ_TEST":
+                    self.assertIn(r'call "%~dp0..\..\BASLA.cmd"', text)
+                    self.assertTrue((path.parent / "../../BASLA.cmd").is_file())
 
     def test_windows_openai_modes(self):
-        routes = (("OPENAI.cmd", "fast"), ("ULTRAFAST.cmd", "ultrafast"), ("FAST.cmd", "fast"))
+        routes = (("OPENAI.cmd", "fast"), ("ULTRAFAST.cmd", "ultrafast"))
         for name, mode in routes:
             with self.subTest(script=name):
-                script = (run.ROOT / name).read_text(encoding="ascii")
+                script = (run.ROOT / "tools/windows" / name).read_text(encoding="ascii")
                 self.assertNotIn("OPENAI_API_KEY", script)
                 lines = script.splitlines()
                 self.assertTrue(lines[1].startswith("setlocal "))
                 self.assertEqual(lines[2], 'set "AYDIN_PROVIDER=openai"')
                 self.assertEqual(lines[3], f'set "AYDIN_OPENAI_MODE={mode}"')
-                self.assertEqual(lines[4:], ['call "%~dp0BASLA.cmd" --openai %*', "exit /b %errorlevel%"])
+                self.assertEqual(lines[4:], [r'call "%~dp0..\..\BASLA.cmd" --openai %*', "exit /b %errorlevel%"])
 
 
 class SocketTests(unittest.TestCase):

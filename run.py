@@ -91,7 +91,7 @@ def openai_key() -> str:
         except (EOFError, OSError, getpass.GetPassWarning):
             pass
     if not key or any(c in key for c in ("\r", "\n", "\x00")):
-        raise RuntimeError("OPENAI_API_KEY təyin edin və ya OPENAI.cmd faylını terminalda açın.")
+        raise RuntimeError("OPENAI_API_KEY təyin edin və ya BASLA.cmd faylını terminalda açın.")
     return key
 
 

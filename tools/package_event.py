@@ -11,8 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # Explicit release manifest. Never walk the checkout or include test runs.
 _MANIFEST = """
 .dockerignore .env.example Dockerfile README.md railway.json requirements.txt
-requirements-vector.txt run.py BASLA.cmd EVENT.cmd FAST.cmd OPENAI.cmd
-ULTRAFAST.cmd LOCAL.cmd MODEL.cmd data/knowledge.sqlite3
+requirements-vector.txt run.py BASLA.cmd EVENT.cmd
+tools/windows/OPENAI.cmd tools/windows/ULTRAFAST.cmd
+tools/windows/LOCAL.cmd tools/windows/MODEL.cmd
+data/knowledge.sqlite3
 kit/API.md kit/accounts.json kit/check_public.py kit/hp_client.py kit/practice.py
 kit/practice_cases.json kit/public.json kit/service.py kit/kb/jsonl/core.jsonl
 kit/kb/jsonl/optional.jsonl kit/kb/jsonl/policy.jsonl

@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-pushd "%~dp0" || exit /b 1
+pushd "%~dp0..\.." || exit /b 1
 chcp 65001 >nul
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
@@ -31,7 +31,7 @@ goto finish
 ".venv\Scripts\python.exe" tools\compare_openai.py %opts%
 goto finish
 :best
-call "%~dp0BASLA.cmd" --best-measured
+call "%~dp0..\..\BASLA.cmd" --best-measured
 :finish
 set "code=%errorlevel%"
 pause
