@@ -120,6 +120,10 @@ class EvaluationSettings(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 event.main()
             serve.assert_not_called()
+            os.environ["OPENAI_API_KEY"] = "1"
+            with self.assertRaises(SystemExit):
+                event.main()
+            serve.assert_not_called()
             os.environ["OPENAI_API_KEY"] = "test-only-value"
             event.main()
             self.assertEqual(os.environ["HP_URL"], event.EVENT_HP_URL)

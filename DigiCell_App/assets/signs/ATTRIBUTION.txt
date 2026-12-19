@@ -24,7 +24,7 @@ Zenodo release and CC BY 4.0. The repository README states that material from
 external sources retains its own terms. No proprietary application code,
 Slovo/JestDili recordings, VRM model, or site bundle is included here.
 
-DigiCell modifications: 43-record telecom/conversation vocabulary subset,
+DigiCell modifications: 72-record telecom/conversation vocabulary subset,
 bundled with the 32-letter recorded fingerspelling data; custom renderer,
 time scaling, exact text tokenizer and local-only UI. The original landmark
 values and per-record source metadata are retained. The pinned upstream Git

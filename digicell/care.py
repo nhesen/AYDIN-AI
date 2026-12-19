@@ -6,6 +6,7 @@ import re
 from .payments import PACKS
 
 GROUPS = {
+    "voice": ("Səsli giriş", "Səs mətnə çevrilmir", "Səs xidmətinin əlçatanlığını yoxlayın."),
     "connection": ("İnternet", "Mobil internet işləmir", "Şəbəkəni və xəttin internetə çıxışını yoxlayın."),
     "usage": ("İnternet", "Trafik tez bitir", "Trafikin hesablanmasını və paketin müddətini yoxlayın."),
     "wifi": ("İnternet", "Wi-Fi zamanı mobil trafik azalır", "Mobil trafik qeydlərini yoxlayın."),
@@ -172,6 +173,7 @@ def respond(s, state, a, decision):
     intent = (decision or {}).get("intent", "")
     current = state.get("care")
     code = identify(s, intent)
+    reported = code is not None
     if not code and current and current["code"] in {"usage", "wifi"} and re.search(
             r"hotspot|paylasmisam|video izlemisem|arxa plan|isletmirem|istifade etmirem|wifi aciqdir", s):
         code = "usage"
@@ -236,7 +238,7 @@ def respond(s, state, a, decision):
         result = diagnose(code, s, a)
     if not result.get("summary"):
         result["suggestions"] = ["Problem davam edir", HELP]
-    if (new_case and code != "social" and not (code == "connection" and a["line_status"] != "active")
+    if ((new_case or reported) and code != "social" and not (code == "connection" and a["line_status"] != "active")
             and not (code == "usage" and re.search(r"(?:muddeti|vaxti) (?:bit|kec|qurtar)", s))):
         result["_report"] = code
     return dict(result, _care=True)

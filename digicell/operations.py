@@ -17,9 +17,10 @@ from . import care, tariffs
 from .state import key
 
 WINDOW = 900
-CODES = ("connection", "usage", "wifi", "transfer", "topup", "sms")
+CODES = ("connection", "usage", "wifi", "transfer", "topup", "sms", "voice")
 ASSETS = Path(__file__).resolve().parent / "staff"
 GUIDE = {
+    "voice": "Səs xidmətini və serverin giriş icazəsini yoxlayın. Hələlik mesajı mətnlə yazın.",
     "topup": "Pul tutulubsa, təkrar ödəməyin. Kart rekvizitlərini paylaşmayın.",
     "transfer": "Əvvəlki köçürmənin nəticəsini dəqiqləşdirənədək yenidən pul göndərməyin.",
     "connection": "Yenidən paket almağa tələsməyin. Bərpa bildirişindən sonra bağlantını yoxlayın.",
@@ -45,10 +46,18 @@ def count(record, now):
     return sum(t > now - WINDOW for t in record.get("visits", {}).values())
 
 
-def incident(db, code, sid, state):
+def incident(db, code, sid, state, request_id=None):
     now = time.time()
     with db.update("incidents", code) as row:
         visits = {k: t for k, t in row.get("visits", {}).items() if t > now - WINDOW}
+        if request_id:
+            events = {k: t for k, t in row.get("events", {}).items() if t > now - WINDOW}
+            event = key("report-event", sid, request_id)
+            if event not in events:
+                if len(events) >= 4096:
+                    events.pop(next(iter(events)))
+                events[event] = now
+            row["events"] = events
         visitor = key("report", sid)
         visits.pop(visitor, None)
         if len(visits) >= 4096:
@@ -116,7 +125,7 @@ def after_turn(db, state, turn, result, account):
         result["suggestions"] = [care.FORWARD, *result.get("suggestions", [])][:3]
         result["reply"] += f" Yalnız xülasəni DigiCell panelinə ötürmək üçün “{care.FORWARD}” yazın."
     if code in CODES:
-        message = incident(db, code, turn["session_id"], state)
+        message = incident(db, code, turn["session_id"], state, turn["request_id"])
         if message:
             result["reply"] = message + "\n" + result["reply"]
     notices = alerts(db, state, True)
@@ -150,7 +159,8 @@ def overview(db):
             sid for sid, stamp in row.get("visits", {}).items() if stamp > now - WINDOW
         )
         n = count(row, now)
-        groups.append(dict(code=code, parent=parent, name=name, count=n, status=row.get("status", "watch"),
+        events = sum(t > now - WINDOW for t in row.get("events", {}).values())
+        groups.append(dict(reports=max(n, events), code=code, parent=parent, name=name, count=n, status=row.get("status", "watch"),
                            level="high" if n >= 10 else "rising" if n >= 3 else "normal",
                            revision=row.get("revision", 0), guide=GUIDE[code]))
     tickets = [dict(ticket=k, **v) for k, v in db.snapshot("staff", "queue").get("entries", {}).items()

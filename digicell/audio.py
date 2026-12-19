@@ -15,6 +15,7 @@ import threading
 import time
 import wave
 
+from . import config
 from .deadline import available
 from .state import key
 
@@ -96,8 +97,8 @@ def multipart(wav):
 
 def transcribe(wav):
     token = os.environ.get("OPENAI_API_KEY", "").strip()
-    if not token:
-        raise AudioError("Səsli giriş üçün serverdə OpenAI açarı qurulmalıdır. Hələlik mətni yazın.", 503)
+    if not config.openai_key_configured():
+        raise AudioError("Səsli giriş üçün serverdə OpenAI açarı düzgün qurulmayıb. Hələlik mətni yazın.", 503)
     if not _slots.acquire(blocking=False):
         raise AudioError("Səsli giriş məşğuldur. Bir qədər sonra yenidən yoxlayın.", 429)
     conn = None
@@ -114,6 +115,10 @@ def transcribe(wav):
             "Accept": "application/json",
         })
         response = conn.getresponse()
+        if response.status in (401, 403):
+            raise AudioError("Serverin səs xidmətinə girişi təsdiqlənmədi. Administrator açarı və icazələri yoxlamalıdır.", 503)
+        if response.status == 400:
+            raise AudioError("Səs xidməti yazını qəbul etmədi. Yenidən yazın və ya mətni daxil edin.", 502)
         if response.status != 200:
             raise AudioError("Səs hazırda mətnə çevrilmədi. Bir qədər sonra yoxlayın və ya mətni yazın.", 503)
         data = bytearray()
@@ -148,18 +153,17 @@ def dictation(store, session, client_id, encoded):
     if not store.snapshot("ui", session).get("sid"):
         raise AudioError("Yeni söhbət başladın.", 410)
     wav = validate(encoded)
-    if not os.environ.get("OPENAI_API_KEY", "").strip():
-        raise AudioError("Səsli giriş üçün serverdə OpenAI açarı qurulmalıdır. Hələlik mətni yazın.", 503)
+    if not config.openai_key_configured():
+        raise AudioError("Səsli giriş üçün serverdə OpenAI açarı düzgün qurulmayıb. Hələlik mətni yazın.", 503)
     # No transcript/audio in durable storage; reserve before any paid request.
     # One attempt per ID, even after an unknown response or worker restart.
-    with store.update("voice", session) as state:
-        issued = state.setdefault("issued", {})
-        digest = key(client_id)
-        if digest in issued:
+    # A separate expiring receipt keeps duplicate protection independent of
+    # message volume. Respect receipts created by the earlier session ledger.
+    digest = key(client_id)
+    legacy = store.snapshot("voice", session).get("issued", {})
+    with store.update("voice_request", key(session, client_id)) as receipt:
+        if receipt.get("issued") or digest in legacy:
             raise AudioError("Bu səs sorğusu artıq qəbul edilib. Yeni yazı ilə yenidən yoxlayın.", 409)
-        now = time.time()
-        if len(issued) >= 20 or sum(stamp > now - 60 for stamp in issued.values()) >= 3:
-            raise AudioError("Səsli giriş limiti dolub. Bir qədər gözləyin və ya mətni yazın.", 429)
-        issued[digest] = now
+        receipt["issued"] = True
     return transcribe(wav)
 

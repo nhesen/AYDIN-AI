@@ -6,6 +6,13 @@ import os
 LEGACY_ADMIN_TOKEN = "NEBZ_ADMIN_TOKEN"
 
 
+def openai_key_configured():
+    """Reject malformed settings locally. Only the provider can verify credentials."""
+    value = os.getenv("OPENAI_API_KEY", "").strip()
+    return (len(value) >= 12 and value.isascii() and value.isprintable()
+            and " " not in value and len(set(value)) > 1)
+
+
 def legacy_name(name: str) -> str | None:
     if name == "DIGICELL_ADMIN_TOKEN":
         return LEGACY_ADMIN_TOKEN

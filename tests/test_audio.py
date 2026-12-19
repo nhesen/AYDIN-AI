@@ -122,13 +122,21 @@ class AudioTests(unittest.TestCase):
         with patch.object(audio,"transcribe",return_value="Tarifim nədir?"):
             self.assertEqual(audio.dictation(self.store,"two","lost",self.encoded),"Tarifim nədir?")
 
-    def test_session_rate_limit(self):
+    def test_invalid_key_never_reserves_or_transmits_audio(self):
+        with patch.dict(os.environ, OPENAI_API_KEY="1"):
+            with self.assertRaisesRegex(audio.AudioError, "açarı"):
+                audio.dictation(self.store,"one","retry",self.encoded)
+            self.connection.assert_not_called()
+        with patch.object(audio,"transcribe",return_value="Salam"):
+            self.assertEqual(audio.dictation(self.store,"one","retry",self.encoded),"Salam")
+
+    def test_many_distinct_recordings_and_first_receipt_survives(self):
         with patch.object(audio,"transcribe",return_value="Tarifim nədir?") as send:
-            for i in range(3): audio.dictation(self.store,"one",str(i),self.encoded)
+            for i in range(25): audio.dictation(self.store,"one",str(i),self.encoded)
             with self.assertRaises(audio.AudioError) as error:
-                audio.dictation(self.store,"one","four",self.encoded)
-            self.assertEqual(error.exception.status,429)
-            self.assertEqual(send.call_count,3)
+                audio.dictation(self.store,"one","0",self.encoded)
+            self.assertEqual(error.exception.status,409)
+            self.assertEqual(send.call_count,25)
 
     def response(self,status=200,text="Altı GB istəmirəm."):
         self.connection.side_effect=None
@@ -143,6 +151,15 @@ class AudioTests(unittest.TestCase):
         self.assertEqual(self.connection.call_args.args,("api.openai.com",))
         self.assertEqual(conn.request.call_args.args[:2],("POST","/v1/audio/transcriptions"))
         conn.close.assert_called_once()
+
+    def test_provider_rejections_are_distinct_and_do_not_retry(self):
+        for status, expected in [(400,502),(401,503),(403,503)]:
+            conn=self.response(status)
+            with self.assertRaises(audio.AudioError) as raised:
+                audio.transcribe(self.wav)
+            self.assertEqual(raised.exception.status,expected)
+            self.assertEqual(conn.request.call_count,1)
+            self.connection.reset_mock()
 
     def test_expired_budget_never_opens_connection(self):
         with turn_budget(0),self.assertRaises(audio.AudioError):

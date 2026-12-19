@@ -38,7 +38,7 @@ def main():
     provider = config.get("DIGICELL_PROVIDER", "").strip().lower() or "openai"
     if provider != "openai":
         raise SystemExit("Yalnız OpenAI dəstəklənir. DIGICELL_PROVIDER=openai seçin.")
-    if not os.getenv("OPENAI_API_KEY", "").strip():
+    if not config.openai_key_configured():
         raise SystemExit("OpenAI rejimi üçün serverdə OPENAI_API_KEY təyin edin.")
     os.environ["DIGICELL_PROVIDER"] = provider
     os.environ.setdefault("DIGICELL_VECTOR_MODE", config.get("DIGICELL_VECTOR_MODE", "hybrid"))

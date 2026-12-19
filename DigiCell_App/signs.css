@@ -28,3 +28,7 @@
 .digicell-sign-message{display:inline-flex;align-items:center;gap:5px;border:1px solid #b184dc66!important;border-radius:9px!important;background:transparent!important;color:inherit!important;font:inherit!important;font-size:11px!important;min-height:30px;padding:4px 9px;margin-top:9px;cursor:pointer}
 @media(max-width:600px){.digicell-signs{right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:calc(100vw - 24px)}.digicell-sign-toggle{right:10px;bottom:92px;width:54px;border-radius:18px}.digicell-sign-toggle img{width:34px;height:34px}.digicell-signs.is-expanded canvas{max-height:48dvh}}
 
+
+.digicell-signs [data-sign-action=spell]{margin:4px 12px;padding:6px 12px;font-size:13px;max-width:calc(100% - 24px)}
+.digicell-signs [data-sign-action=spell][aria-pressed=true]{background:#54267e;color:white}
+.digicell-signs [data-sign-action=spell][aria-pressed=true]::before{content:"✓ "}

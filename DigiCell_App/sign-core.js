@@ -50,7 +50,18 @@
     }
     return result;
   }
+  // Keep each unknown word intact in captions. Never infer a sign from a stem.
+  function compact(plan) {
+    const steps=[];
+    for(const step of plan.steps) {
+      if(step.kind==='letter' && step.length>1) {
+        if(step.position===1)steps.push({kind:'caption',token:step.token});
+      } else steps.push(step);
+    }
+    return {...plan,steps};
+  }
   function frame(step, position=0) {
+    position=Number.isFinite(position)?Math.max(0,Math.min(1,position)):0;
     if (step?.kind==='word') {
       const f=step.record.frames[Math.min(step.record.frames.length-1,Math.floor(position*step.record.frames.length))];
       return {b:f.b,L:f.L?.w||null,R:f.R?.w||null,face:f.f||null};
@@ -67,7 +78,7 @@
     if (step.kind==='letter') return step.record.type==='dynamic'?1400:850;
     return 900;
   }
-  const api={validate,plan,frame,duration,alphabet};
+  const api={validate,plan,compact,frame,duration,alphabet};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   if (root) root.DigiCellSignCore=api;
 })(typeof window==='undefined'?null:window);
