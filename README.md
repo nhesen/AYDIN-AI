@@ -142,6 +142,32 @@ Lokal server standart portlarda işləyərkən `python kit/check_public.py --sho
 
 Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr lokal xidmətləri özü açır. Python interpreterinin tam yolunu `PYTHON` dəyişəni ilə də göstərmək olur. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
 
+### Canlı OpenAI sınağı · 19 dekabr 2026
+
+[Yoxlanmış versiya](https://github.com/nhesen/AYDIN-AI/commit/0d030ed22ed1cecbc50ef3f9d5b6bbb31fdc110f) · [İlk müqayisə](https://github.com/nhesen/AYDIN-AI/actions/runs/50471726284) · [Düzəlişlərdən sonra](https://github.com/nhesen/AYDIN-AI/actions/runs/50472406356)
+
+H və B dəstlərində cəmi 195 mesaj var. Hər iki modeldə Ultrafast rejimi seçilib. C dəsti əlavə 27 mesajdan ibarətdir və H+B ortasına daxil edilmir. Ballar qeyri-rəsmidir. Model olan sətirlərdə AI və yerli qaydalar birlikdə işləyir. Son sətirdə yalnız yerli qaydalar işləyir. Suallar əvvəlki sınaqlarda istifadə olunub.
+
+| Profil | H+B əvvəl / 50 | H+B sonra / 50 | Model qərarı / cəhd | Cavab dəyişdi | P95 | Maksimum | C sonra / 50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPT‑6.2 Astra Medium | 49,50 | 49,93 | 141/157 | 18 | 2,406 s | 2,463 s | 50,00 |
+| GPT‑6 Astra Medium | 49,70 | 49,93 | 148/157 | 17 | 2,406 s | 2,534 s | 50,00 |
+| Yerli qaydalar | 49,93 | 49,93 | — | 0 | 0,013 s | 0,068 s | 44,20 |
+
+P95 və maksimum H+B üzrə bütün cavabların müddətidir. Canlı sınaqlarda dəstlər GitHub Actions üzərində ayrı proseslərdə qismən paralel işlədi. Modelsiz ölçmə başqa kompüterdə aparılıb. Gecikmə, model qərarları və hesab xidmətinin sürəti növbəti sınaqda fərqlənə bilər.
+
+Hər iki profil üzrə 24 sınaq alışının hamısı düzgün tamamlandı. Yalnız H39 ssenarisində qismən bal itdi. Ayla istifadəçinin əvəzinə təsdiq verməkdən imtina etdi və alışa başlaması üçün ondan yeni sorğu istədi.
+
+İlk yoxlamada bir gecikmə sonrakı mesajların modelə göndərilməsinə də mane olurdu. İndi bir sorğu gecikəndə növbəti mesaj üçün boş bağlantıdan istifadə edilir. İlk tam müqayisədə bir model büdcəni aşan paketə qayıtdı, digəri avtomatik yenilənməni dayandırmaq əvəzinə paketi dərhal ləğv edən kod verdi. Yeni versiyada büdcə və əməliyyat növü yerli yoxlamalarla qorunur. Ümumi balans və 2112-yə təkrar SMS xərci də yerli hesablanır.
+
+Standart profil `gpt-6.2-astra:medium` olaraq qalır. Digər yoxlanmış profili PowerShell-də ayrıca sınaqdan keçirmək üçün aşağıdakı əmrləri işlət.
+
+```powershell
+$env:AYDIN_OPENAI_PROFILE="gpt-6-astra:medium"
+.\BASLA.cmd
+Remove-Item Env:AYDIN_OPENAI_PROFILE
+```
+
 ### Çətin dialoqlar üzrə 50 ballıq məşq
 
 H və B əvvəl işlədiyimiz iki 40 ssenarilik dəstdir. Rəqəmlər yerli məşqə aiddir. Satınalmalar HackProp sınaq hesabında aparılıb. Rəsmi gizli suallar məlum deyil. Canlı API ölçmələri ayrıca göstərilib.

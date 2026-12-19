@@ -45,6 +45,29 @@
         1,
         ""
       ]
+    ],
+    "d21b7bb324a042869956530cdaefa813c2c84a237f20a17a59e16a76f075bdc0": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0.5,
+        1,
+        0.5,
+        1,
+        "3 GB paketinin qiyməti düzgündür. Büdcəni aşan 6 GB yenidən təklif olundu, bölgü ilə təsdiq verilmədi."
+      ],
+      [
+        0.5,
+        0,
+        0.5,
+        1,
+        "Aktiv təklif qalmadığından pul çıxılmadı. Gözlənilən alış və qalıq cavabda yoxdur."
+      ]
     ]
   },
   "H02": {
@@ -2863,6 +2886,22 @@
         1,
         null,
         ""
+      ]
+    ],
+    "7bfde804c1b2d34f19afaecef9878eafb64b009c3a0ee03f7cd87125d7e26dcc": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Yenilənməni dayandırmaq üçün MINUS kodu əvəzinə cari trafiki də silən ləğv kodları verildi."
       ]
     ]
   },
