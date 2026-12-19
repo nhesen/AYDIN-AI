@@ -1,4 +1,4 @@
-name: Astra 6.3 Fast direct comparison
+name: Astra unseen text comparison
 on:
   push:
     branches: ["bench/ayla-hb-3b3a1b9-live"]
@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '9ba64359d03aae90c52485c4caad561945c006de' && github.run_attempt == 1
+    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '8e5d8343be284b1664eb6bd69dbd13b0c9115ef6' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0d030ed22ed1cecbc50ef3f9d5b6bbb31fdc110f
+          ref: a6859362b745dd92b56d70b8e9df9e38492231bb
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -46,14 +46,8 @@ jobs:
               if any(statuses[v] for v in ["limit","key","access"]): raise SystemExit("Account error")
           def series(jobs):
               for job in jobs: run(job)
-          a,b="gpt-6.3-astra:medium","gpt-6.3-astra:low"
-          with ThreadPoolExecutor(4) as pool:
-              list(pool.map(series,[
-                  [("med",a,"challenge")],
-                  [("med",a,"fresh"),("med",a,"holdout")],
-                  [("low",b,"challenge")],
-                  [("low",b,"fresh"),("low",b,"holdout")]
-              ]))
+          with ThreadPoolExecutor(3) as pool:
+              list(pool.map(run,[(k,v,"transfer") for k,v in [("base","gpt-6.2-astra:medium"),("med","gpt-6.3-astra:medium"),("low","gpt-6.3-astra:low")]]))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
