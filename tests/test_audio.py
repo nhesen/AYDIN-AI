@@ -122,13 +122,13 @@ class AudioTests(unittest.TestCase):
         with patch.object(audio,"transcribe",return_value="Tarifim nədir?"):
             self.assertEqual(audio.dictation(self.store,"two","lost",self.encoded),"Tarifim nədir?")
 
-    def test_session_rate_limit(self):
+    def test_many_distinct_recordings_and_first_receipt_survives(self):
         with patch.object(audio,"transcribe",return_value="Tarifim nədir?") as send:
-            for i in range(3): audio.dictation(self.store,"one",str(i),self.encoded)
+            for i in range(25): audio.dictation(self.store,"one",str(i),self.encoded)
             with self.assertRaises(audio.AudioError) as error:
-                audio.dictation(self.store,"one","four",self.encoded)
-            self.assertEqual(error.exception.status,429)
-            self.assertEqual(send.call_count,3)
+                audio.dictation(self.store,"one","0",self.encoded)
+            self.assertEqual(error.exception.status,409)
+            self.assertEqual(send.call_count,25)
 
     def response(self,status=200,text="Altı GB istəmirəm."):
         self.connection.side_effect=None

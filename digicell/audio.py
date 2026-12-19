@@ -152,14 +152,13 @@ def dictation(store, session, client_id, encoded):
         raise AudioError("Səsli giriş üçün serverdə OpenAI açarı qurulmalıdır. Hələlik mətni yazın.", 503)
     # No transcript/audio in durable storage; reserve before any paid request.
     # One attempt per ID, even after an unknown response or worker restart.
-    with store.update("voice", session) as state:
-        issued = state.setdefault("issued", {})
-        digest = key(client_id)
-        if digest in issued:
+    # A separate expiring receipt keeps duplicate protection independent of
+    # message volume. Respect receipts created by the earlier session ledger.
+    digest = key(client_id)
+    legacy = store.snapshot("voice", session).get("issued", {})
+    with store.update("voice_request", key(session, client_id)) as receipt:
+        if receipt.get("issued") or digest in legacy:
             raise AudioError("Bu səs sorğusu artıq qəbul edilib. Yeni yazı ilə yenidən yoxlayın.", 409)
-        now = time.time()
-        if len(issued) >= 20 or sum(stamp > now - 60 for stamp in issued.values()) >= 3:
-            raise AudioError("Səsli giriş limiti dolub. Bir qədər gözləyin və ya mətni yazın.", 429)
-        issued[digest] = now
+        receipt["issued"] = True
     return transcribe(wav)
 
