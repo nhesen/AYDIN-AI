@@ -185,6 +185,98 @@ localApp(async url => {
   assert.doesNotMatch(stream(), /data-q="\d GB/, 'Stale cards must no longer offer purchases');
   await ask(stream(), /^Pulqabımdan istifadə etmə/);
   assert.doesNotMatch(stream(), /data-q="Bəli/);
+  await act('packs');
+  assert.doesNotMatch($('#page').innerHTML, /id="wallet"[^>]*checked/);
+  assert.match($('#forecast').innerHTML, /2 GB · 4 ₼/);
+  await act('chat');
+  await submit('3 GB al');
+  assert.doesNotMatch(stream(), /data-q="Bəli/);
+
+  await act('new');
+  await submit('Büdcəm 8,99 manatdır');
+  await act('packs');
+  assert.match($('#page').innerHTML, /id="budget"[^>]*value="8,99"/);
+  assert.match($('#forecast').innerHTML, /2 GB · 4 ₼/);
+  await ask($('#forecast').innerHTML, /^2 GB/);
+  assert.doesNotMatch(calls.at(-1).message, /Büdcəm/);
+  await submit('İmtina edirəm');
+  await submit('3 GB al');
+  assert.match(stream(), /8,99 AZN büdcənizi/);
+  assert.doesNotMatch(stream(), /class="payactions"/);
+  await submit('Büdcəm 9 manatdır, pulqabımdan ən çox 2,99 manat götür.');
+  await submit('İnternet paketlərini müqayisə et');
+  assert.doesNotMatch(stream(), /data-q="3 GB/);
+  await act('packs');
+  assert.match($('#page').innerHTML, /id="budget"[^>]*value="9"/);
+  assert.match($('#choices').innerHTML, /Pulqabı limiti 2,99 ₼/);
+  assert.match($('#forecast').innerHTML, /2 GB · 4 ₼/);
+  budget('10');
+  await click({filter:'28'});
+  $('#wallet').checked = false;
+  $('#wallet').handlers.change();
+  assert.doesNotMatch($('#forecast').innerHTML, /Pulqabını da seçsəniz/);
+  $('#wallet').checked = true;
+  $('#wallet').handlers.change();
+  assert.doesNotMatch($('#forecast').innerHTML, /data-q=/);
+  await submit('Balansımı göstər');
+  await act('packs');
+  assert.match($('#page').innerHTML, /id="budget"[^>]*value="10"/);
+  assert.doesNotMatch($('#forecast').innerHTML, /data-q=/);
+  await submit('Pulqabımdan ən çox 3 manat götür.');
+  await act('packs');
+  await ask($('#forecast').innerHTML, /^3 GB/);
+  assert.match(stream(), /class="payactions"/);
+
+  // A planner edit retires the card immediately and cancels it on the server
+  // before the next message, even after leaving the conversation or a retry.
+  for (const edit of ['wallet','budget','days','pack']) {
+    await act('new');
+    await submit('3 GB al');
+    assert.match(stream(), /data-q="Bəli/);
+    await act('packs');
+    const count = calls.length;
+    if (edit === 'wallet') {
+      $('#wallet').checked = false;
+      $('#wallet').handlers.change();
+    } else if (edit === 'budget') budget('4');
+    else if (edit === 'days') await click({filter:'7'});
+    else await click({select:'NET-09'});
+    await act('home');
+    assert.equal($('#awaitingOffer').hidden, true);
+    await act('new');
+    await act('history');
+    await click({load:$('#drawbody').innerHTML.match(/data-load="(\d+)"/)[1]});
+    assert.equal(calls.length, count, 'Edits must not send messages');
+    assert.doesNotMatch(stream(), /data-q="Bəli|class="payactions"/);
+    assert.match(stream(), /təklif qüvvədən düşdü/);
+    if (edit === 'wallet') {
+      interrupt = 400;
+      await submit('Bəli');
+      assert.doesNotMatch(stream(), /class="payactions"/);
+      interrupt = 'lost';
+    }
+    await submit('Bəli');
+    if (edit === 'wallet') {
+      await act('retry');
+      assert.deepEqual(calls.at(-2), calls.at(-1));
+      assert.equal(calls.at(-1).planner.wallet, false);
+      const collision = await fetch(url + '/ui/message', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...calls.at(-1), planner:{wallet:true}}),
+      });
+      assert.equal(collision.status, 409);
+    }
+    assert.match(stream(), /Təsdiq gözləyən qüvvədə olan təklif yoxdur/, edit);
+    assert.doesNotMatch(stream(), /Paket aktivləşdi|class="payactions"/, edit);
+    await act('account');
+    assert.match($('#drawbody').innerHTML, /6,00 ₼/);
+    assert.match($('#drawbody').innerHTML, /5,00 ₼/);
+    await act('close');
+    if (edit === 'wallet' || edit === 'budget') {
+      await submit('3 GB al');
+      assert.doesNotMatch(stream(), /data-q="Bəli/, edit);
+    }
+  }
 
   await act('new');
   interrupt = data => {data.offer.mobile--; data.offer.wallet++};

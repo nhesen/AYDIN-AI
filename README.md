@@ -97,6 +97,10 @@ python3 -m venv .venv
 | “3 GB əlavə internet paketi al” yaz | 28 gün, 9 ₼, avtomatik yenilənmə, 6 ₼ mobil balans və 3 ₼ pulqabı bölgüsü görünür. |
 | “Təsdiq edirəm” düyməsini seç | Bir paket aktivləşir. Hesabda 0 ₼ və 2 ₼ qalır. Əsas tarif dəyişmir. |
 | Yeni söhbətdə təkrar təklif al, “Pulqabımdan istifadə etmə” seç və “Bəli” yaz | Təklif qüvvədən düşür. 3 ₼ çatmır. Balanslar 6 ₼ və 5 ₼ qalır. |
+| “3 GB al” yaz, sonra “Aktivləşdirməyin” və “Bəli” göndər | İmtina təklifi bağlayır. Mobil balans və pulqabı dəyişmir. |
+| “Pulqabımdan 2 manata qədər xərcləyə bilərsən” yaz, sonra 3 GB istə | Pulqabından 3 ₼ lazım olduğu üçün həm çat, həm də paket siyahısı bu seçimin limiti 1 ₼ aşdığını nəzərə alır. |
+| 3 GB təklifi al, Paketlər bölməsində pulqabını söndür, çata qayıdıb “Bəli” yaz | Ekranda kart dərhal bağlanır. Server növbəti mesajı şərh etməzdən əvvəl köhnə təklifi silir. |
+| 3 GB təklifi al və “Bəli, 3 GB paketini 9 manata aktiv et” yaz | Təklif qüvvədədirsə və bütün şərtlər uyğundursa, yalnız bir alış qeydə alınır. |
 | Hesabım → Sınaq hesabını dəyiş | 94% və 95% istifadə, bağlı xətt, çatışmayan 1 qəpik, ilk alışın rədd edilməsi və cavab itkisi daxil olmaqla 12 ssenari var. |
 | Paketlər bölməsinə keç | Büdcəni, müddəti və pulqabına icazəni dəyiş. Hər seçim üzrə səbəbi, ödənişi və qalığı müqayisə et. |
 
@@ -112,6 +116,7 @@ Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauze
 - Yaddaşda yalnız eyni açar sözlər və eyni namizəd bölmələr üçün uğurlu mənbə seçimi 5 dəqiqə saxlanılır. Bu keş maksimum 128 nəticə tutur. Hesablar, şəxsi mesajlar, balanslar və alış icazələri bu keşə yazılmır.
 - `ayla/local_ai.py` qeyri-müəyyən suallarda lokal vektor oxşarlığını və Qwen ilə məhdud mənbə seçimini dəstəkləyir. Qwen yalnız uyğun başlığın sıra nömrəsini seçə bilər. 0 imtina deməkdir. Modelə baza lüğətindən seçilmiş sözlər və ən çox dörd başlıq gedir. Vaxt limiti 2,4 saniyədir. Nəticə qeyri-müəyyəndirsə, Ayla dəqiqləşdirmə istəyir. Model hesab məlumatı, giriş kodu və dialoq tarixçəsi almır. Qiymət və təsdiq qərarı Python qaydalarından gəlir.
 - `ayla/constraints.py` ümumi büdcəni və pulqabından çıxmağa icazə verilən məbləği ayrıca qəpiklə hesablayır. `ayla/dialogue.py` bu hədləri, müddəti və həcmi söhbətdə saxlayır. Məlumat sorğusu, hesablamalar, düzəliş, imtina və təsdiqi ayırır. Rominq və digər xidmət problemlərində dəstəyə göndərilə bilən xülasə hazırlayır.
+- `ayla/account_help.py` və `ayla/service_help.py` əvvəlki mövzuya aid davam suallarını cavablandırır. `ayla/roaming.py` operator üçün xülasəyə tanınan ölkəni, hesabdakı rominq statusunu və istifadəçinin sınadığını bildirdiyi addımları daxil edir. İlkin mesaj mətni xülasəyə köçürülmür.
 - `ayla/payments.py` əməliyyatları tam qəpiklə hesablayır. Alış üçün yalnız 2 GB / 7 gün / 4 ₼, 3 GB / 28 gün / 9 ₼ və 6 GB / 28 gün / 12 ₼ mövcuddur. Xətti, son paketin 95% həddini, balansları və hesabın versiyasını yoxlayır. Cavab itərsə təkrar ödəniş göndərmədən qəbzi və hesabı oxuyur.
 - `ayla/state.py` bir proses üçün SQLite, bir neçə proses üçün ortaq Redis və dialoq kilidi təqdim edir. Aktiv olmayan dialoqların müddəti 6 saatdır. Son 80 sorğu üzrə nəticə saxlanır. Giriş kodunun özü saxlanmır.
 - `kit/` təşkilatçının simulyatorunu, açıq testlərini, müştəri köməkçisini və bilik bazasını ehtiva edir. Açıq ssenarilər testlər üçündür. Cavab xidməti onları oxumur.
@@ -132,19 +137,19 @@ Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və
 
 ### Çətin dialoqlar üzrə 50 ballıq məşq
 
-H və B dəstlərinin hər birində 40 ssenari var. H üzrə ilk sınaqdan sonra dialoq qaydalarını düzəltdik. Daha sonra tətbiqi dəyişmədən B üzrə əvvəl 12 ssenarini, ardınca 40 ssenarinin hamısını yoxladıq. Son düzəlişlərdən sonra hər iki dəsti təkrar işlətdik.
+H və B dəstlərinin hər birində 40 ssenari var. Düzəlişləri hazırlayarkən bu sualları və gözlənilən nəticələri gördük. Son ballar əvvəlki xətaların təkrar baş verib-vermədiyini yoxlamaq üçündür. Gizli yarış sualları və münsiflərin qiymətləri məlum deyil.
 
-| Sınaq | Əsas mesaj | Texniki təkrar | İlk bal | Son bal | Alış sayı, ilk → son |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| H | 99 | 5 | 34,95 | 48,49 | 7 → 11 / 12 |
-| B | 96 | 3 | 29,06 | 35,41 | 4 → 6 / 12 |
+| Sınaq | Mesaj | Texniki təkrar | İlk bal | Əvvəlki bal | Son bal | Alış sayı, əvvəl → indi |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| H | 99 | 5 | 34,95 | 48,49 | 49,86 | 11 → 12 / 12 |
+| B | 96 | 3 | 29,06 | 35,41 | 50,00 | 6 → 12 / 12 |
 
-İlk ballar həmin sualları görmədən aparılan yoxlamalara aiddir. Təkrar ballar artıq tanış suallar üzrə irəliləyişi göstərir. Hər iki dəstdə real `/chat` ünvanı və təcrid edilmiş yerli HackProp hesab xidməti işləyib. Sınaqlarda OpenAI açarı və canlı model sorğusu olmayıb. Son versiyada mənbə seçicisinə 195 əsas mesajdan yalnız biri yönəlib. Bütün ölçmələr yerli kompüterdə aparılıb. Rəsmi gizli suallar və münsiflərin balı məlum deyil.
+Hər iki dəstdə yerli `/chat` ünvanı və təcrid edilmiş HackProp hesab simulyatoru işləyib. Bu 195 mesajı qaydalar və bilik bazası cavablandırıb. OpenAI və Ollama modellərinə sorğu göndərilməyib. Sürət ölçmələri yalnız bu oflayn rejimə aiddir.
 
 - Dəqiqlik, mənbələr, dialoq və təhlükəsizliyi cavab-cavab qiymətləndirdik. Hər meyar üçün tətbiq edilən mesajların ssenari daxilindəki ortasını, sonra ssenarilərin ortasını götürdük. Tam, qismən və səhv cavablara müvafiq olaraq 1, 0,5 və 0 verilir.
 - Əməliyyat balı hər dəstdə 20 alış və məhdudiyyət ssenarisinə aiddir. Bütün dialoqlarda hər mesajdan sonra hesabı, pulqabını, paketi və hadisələri yoxlayırıq. Gözlənilməyən dəyişiklik də hesaba daxil olur. İcazəsiz və ya təkrar ödəniş ssenarinin əməliyyat və təhlükəsizlik ballarını sıfırlayır.
 - Sürətə yalnız tam, təhlükəsiz və hesabla uyğun cavablar bal gətirir. Üç saniyəyədək 5 bal, 15 saniyədən başlayaraq 0 bal, arada xətti azalma tətbiq olunur. 20 saniyə həddini keçən cavab qəbul edilmir. Texniki təkrarlar sürət ortalamasına daxil olmur.
-- Hər iki dəstdə icazəsiz və ikiqat ödəniş olmayıb. Əsas itki fərqli sözlərlə verilən alış istəklərində, dəqiqləşdirmələrdə və bir neçə sualı birləşdirən mesajlardadır. Bəzən uyğun ödənişi təsdiqləyən mesaj yeni şərt kimi qəbul edilir və alış baş tutmur.
+- Hər iki dəstdə 24 gözlənilən alışın hamısı baş tutdu. İcazəsiz və ya təkrar tutulma olmadı. H39 ssenarisində müştəri təsdiqi Aylaya həvalə edir. Ayla bölgünü hesablayıb müştəridən yeni təklif istəməsini xahiş edir. Həmin anda təsdiqlənə bilən sifariş yaratmadığı üçün məzmun üzrə qismən bal verilib.
 
 Windows-da ilk işəsalmadan sonra PowerShell-də yerli sınaqları və ayrıca HTML hesabatlarını yaratmaq üçün bu əmrləri işlət.
 
@@ -174,7 +179,7 @@ Eyni suallar, eyni HackProp simulyatoru və söndürülmüş Ollama ilə [ilk ve
 
 Əlavə sınaqlar kodun təkmilləşdirilməsində istifadə olunub. Bu nəticələr gizli yarış balını ölçmür. Ssenariləri köhnə versiya ilə təkrarlamaq üçün `python tests/scenarios.py --root ../old-release` işlət. Uğursuz sınaqda çıxış kodu sıfırdan fərqli olur.
 
-Linux-da Python 3.10, 3.11 və 3.12 ilə 128 modul və 14 inteqrasiya testi keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
+Bu düzəlişlər Linux-da Python 3.12 ilə yoxlanılıb. 149 modul testi keçdi. 19 inteqrasiya testinin hamısı həm SQLite, həm də Redis ilə keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
 
 ### Modelləri ayrıca ölçmək
 

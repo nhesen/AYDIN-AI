@@ -178,6 +178,64 @@ class Integration(unittest.TestCase):
         self.ask(sid, YES)
         self.assertEqual(self.report(sid, 1, 0, 200), ["activated"])
 
+    def test_refusal_and_unavailable_terms_never_reopen_an_order(self):
+        for phrase in (
+            "Aktivləşdirməyin.",
+            "3 GB paketimi aktivləşdirmə.",
+            "Xahiş edirəm 3 GB qoşmayın.",
+            "Bəli, amma 3 GB-ı aktiv etməyin.",
+            "Hələ sifariş etməyin.",
+            "Gözlə, 3 GB al deməmişəm.",
+            "3 GB al, avtomatik yenilənmə olmasın.",
+            "3 GB al, amma yalnız bir dəfəlik.",
+            "Hə, aktiv et, amma sabah.",
+            "Bəli, 3 GB paketini 10 manata aktiv et.",
+            "Bəli, 3 GB paketini 9 manata aktiv et?",
+            "Hə, 7 günlük 3 GB paketini təsdiqləyirəm.",
+            "Pulqabımdan 2 manata qədər xərcləyə bilərsən.",
+        ):
+            with self.subTest(phrase=phrase):
+                sid, _ = self.ask("split", BUY)
+                self.ask(sid, phrase)
+                self.ask(sid, YES)
+                self.assertEqual(self.report(sid, 0, 600, 500), [])
+
+    def test_limit_set_before_order_cannot_be_overridden_by_a_price(self):
+        for rule in ("Pulqabımdan 2 manata qədər xərcləyə bilərsən.", "Ümumi büdcəm 8 manatdır."):
+            with self.subTest(rule=rule):
+                sid, _ = self.ask("split", rule)
+                _, reply = self.ask(sid, "3 GB paketini 9 manata al.")
+                self.assertIn("1,00 AZN", reply["reply"])
+                self.ask(sid, YES)
+                self.assertEqual(self.report(sid, 0, 600, 500), [])
+
+    def test_exact_terms_and_replay(self):
+        sid, quote = self.ask("split", "28 gün üçün ən ucuz 3 GB paketi al.")
+        self.assertIn("HP-06", quote["source_ids"])
+        self.assertEqual(self.report(sid, 0, 600, 500), [])
+        turn = self.turn(sid, "Bəli, 3 GB paketini 9 manata aktiv et.")
+        answer = self.chat(turn)
+        self.assertEqual(self.chat(turn), answer)
+        self.ask(sid, YES)
+        self.assertEqual(self.report(sid, 1, 0, 200), ["activated"])
+
+    def test_correction_requires_its_own_consent(self):
+        sid, _ = self.ask("split", BUY)
+        _, revised = self.ask(sid, "Yox, 3 GB yox, 2 GB al.")
+        self.assertIn("NET-09", revised["source_ids"])
+        self.assertEqual(self.report(sid, 0, 600, 500), [])
+        self.ask(sid, YES)
+        self.assertEqual(self.report(sid, 1, 200, 500), ["activated"])
+
+    def test_roaming_summary_remembers_only_reported_steps(self):
+        sid, _ = self.ask("split", "Türkiyədəyəm, şəbəkəyə qoşula bilmirəm.")
+        self.ask(sid, "Əl ilə seçim də kömək etmədi.")
+        _, message = self.ask(sid, "Operatorla əlaqə")
+        for part in ("Türkiyədə", "rominq aktivdir", "əl ilə"):
+            self.assertIn(part, message["reply"])
+        self.assertNotIn("başqa telefonda", message["reply"].lower())
+        self.assertEqual(self.report(sid, 0, 600, 500), [])
+
     def test_concurrent_replay(self):
         sid, _ = self.ask("split", BUY)
         self.assertEqual(self.report(sid, 0, 600, 500), [])

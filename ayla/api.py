@@ -62,10 +62,16 @@ class Start(Payload):
     fixture: str
 
 
+class PlannerEdit(Payload):
+    wallet: bool | None = None
+    budget: int | None = Field(default=None, ge=0, le=999999)
+
+
 class Message(Payload):
     session: str = Field(max_length=128)
     client_id: str = Field(max_length=128)
     message: str
+    planner: PlannerEdit | None = None
 
 
 @app.exception_handler(RequestValidationError)
@@ -96,9 +102,11 @@ async def headers(request: Request, call_next):
     return res
 
 
-def process(turn):
+def process(turn, *, planner=None):
     rid = turn["request_id"]
     fp = key(turn["account_token"], turn["message"])
+    if planner is not None:
+        fp = key(fp, planner.model_dump())
     with db.update("chat", turn["session_id"]) as state:
         cached = state.get("cache", {}).get(rid)
         if cached:
@@ -116,8 +124,21 @@ def process(turn):
         account_key = key(account["account_id"])
         if state.setdefault("account_key", account_key) != account_key:
             return say("Hesab bu dialoqa aid deyil. Əməliyyat edilmədi.", "HP-03")
+        # Previews are local. Consume any edits under the same lock as the next
+        # turn, before even a typed confirmation can reach the consent handler.
+        if planner is not None:
+            for field in ("pending", "choice", "gb", "days", "minimum"):
+                state.pop(field, None)
+            if planner.wallet is not None:
+                state["wallet"] = planner.wallet
+            if planner.budget is not None:
+                state["budget"] = planner.budget
         with observe_selection() as trace:
             result = respond(turn, account, state)
+        if transport.PRACTICE:
+            result["wallet_allowed"] = state.get("wallet", True)
+            result["wallet_limit"] = state.get("wallet_limit")
+            result["budget"] = state.get("budget")
         if trace and transport.PRACTICE:
             result["ai_status"] = trace["status"]
             if "elapsed_ms" in trace:
@@ -202,13 +223,15 @@ if transport.PRACTICE:
             if not data.get("sid"):
                 raise HTTPException(410, "Yeni söhbət başladın.")
             fp = key(body.message)
+            if body.planner is not None:
+                fp = key(fp, body.planner.model_dump())
             cached = data.get("cache", {}).get(body.client_id)
             if cached:
                 if cached[0] != fp:
                     raise HTTPException(409, "Təkrar sorğu uyğun gəlmir.")
                 return cached[1]
             turn = practice_turn({"session_id": data["sid"], "message": body.message})
-            result = process(turn)
+            result = process(turn, planner=body.planner)
             if not result.get("account"):
                 raise HTTPException(503, "Hesab əlçatan deyil.")
             remember(data, body.client_id, fp, result)

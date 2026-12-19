@@ -193,6 +193,16 @@ def _facet(s: str) -> list[str]:
     price = has(r"qiymet|ne[cs][ei]y|ne qeder|nece (manat|qepik)|odenis|haqqi|pulsuz|pullu|bahadi|xerci")
     stop = has(r"dayan|legv|sondur|silmek|silsem|deaktiv|imtina|bagla[mt]|stop|yenilenmesin")
     join = has(r"qos|aktivles|almaq|nece ac|abune ol|kod|sms|emr|acar soz|yazil")
+    # An SMS command is more specific than "nömrə" (destination) or
+    # "bağlanır" (cancellation), which also occur in line-status questions.
+    if has(r"\bstop (?:350|100|gun)\b"):
+        return ["NET-15", "NET-14"] if has(r"\bminus\b") else pick("NET-15")
+    if has(r"\bminus\b") and has("2525|gunluk|350 mb|1[.]5 gb|yenile|sms"):
+        return pick("NET-14")
+    if has(r"\b8008\b") and has("oyun|sms|cavab|abune|stop"):
+        return pick("VAS-08")
+    if has("sertifikat") and has("mobil xidmet") and stop:
+        return ["OFF-01", "OFF-02"]
     if has(r"asan ?imza"):
         if has(r"esim"):
             return pick("ESIM-10" if has(r"blok|pin|puk") else "ESIM-09")
@@ -230,6 +240,8 @@ def _facet(s: str) -> list[str]:
     if has(r"\bsim\b|dublikat") and has(
         "deyis|dublikat|itir|itib|berpa|numayende|xarici|evez|sinib|xarab|yenisi"
     ):
+        if has("tbilisi prospekt|inzibati ofis|bas ofis"):
+            return ["SIM-01", "SUP-06"]
         return pick(
             "SIM-02"
             if has("xarici|pasport")
@@ -399,7 +411,7 @@ def _facet(s: str) -> list[str]:
     if has("tarif|digimax|premium"):
         if has("ferq") and has("internet|paket") and not has("digimax|premium"):
             return pick("GEN-01")
-        if has("premium") and has("loyal"):
+        if has("premium") and has("loyal") and not has(r"\d+ gb"):
             return pick("PP-03")
         if stop and has("yenile"):
             return pick("GEN-02")
@@ -418,12 +430,16 @@ def _facet(s: str) -> list[str]:
                 return pick("TAR-03")
             if has("kecid|bonus|qiymet|silin|odenis|qalan|deqiqe|it[eim]|yanacaq"):
                 return pick("TAR-02")
-        if has("tarif") and has("oyren|baxim|hara|yoxlay|hansi tarifde|nece gor"):
+        if (
+            has("tarif")
+            and has("oyren|baxim|hara|yoxlay|hansi tarifde|nece gor")
+            and not has(r"digimax|premium")
+        ):
             return pick("TAR-09")
         if has("digimax|premium"):
-            if has("gunluk"):
+            if has("digimax") and has(r"(?<!nece )\bgunluk"):
                 return pick("DM-01")
-            if has("heftelik"):
+            if has("digimax") and has(r"(?<!nece )\bheftelik"):
                 return pick("DM-02")
             size = re.search(r"\b(\d+) gb", s)
             if size:
@@ -432,7 +448,11 @@ def _facet(s: str) -> list[str]:
                     if has("premium")
                     else {"3": "DM-03", "5": "DM-04", "10": "DM-05", "25": "DM-06"}
                 )
-                return [ids[size[1]]] if size[1] in ids else []
+                if size[1] not in ids:
+                    return []
+                if has(r"loyal|7575|sms (?:le|ile|haqq|qiymet|nece)|hara (?:yaz|gonder)"):
+                    return [ids[size[1]], "PP-03" if has("premium") else "DM-07"]
+                return pick(ids[size[1]])
             if join:
                 return pick("PP-03" if has("premium") else "DM-07")
     if has(r"internet|paket|trafik|\b[mg]b|\bstop (hefte|gun|350|100)"):
@@ -447,8 +467,11 @@ def _facet(s: str) -> list[str]:
             return pick("NET-25")
         if has("tesdiq|aktivlesme.*sms|sms.*gelm"):
             return pick("NET-27")
-        if has("novbeti|kecir|90 gun|vesait|pul catm|gelen ay") and has(
-            "qal|yenile|muddet|it|kecir|catm"
+        stop = stop or has(r"yenile\w* (?:nece )?saxla|saxla\w* (?:avtomatik )?yenile")
+        if (
+            not stop
+            and has("novbeti|kecir|90 gun|vesait|pul catm|gelen ay")
+            and has("qal|yenile|muddet|it|kecir|catm")
         ):
             return pick("NET-26")
         if has("muddetden evvel|vaxtindan tez|vaxtindan qabaq|dolmamis|paketsiz|bitse|qurtarsa"):
@@ -460,6 +483,8 @@ def _facet(s: str) -> list[str]:
             if has(r"\b1[.]5 gb") and has("ayliq|28 gun"):
                 return pick("NET-06")
             if has(r"gunluk|gundelik|350 mb|\b1[.]5 gb|\b1 ?500 mb") and not has("28 gun"):
+                if preserve and not has("derhal|indi legv|stop"):
+                    return pick("NET-14")
                 return ["NET-14", "NET-15"] if preserve else ["NET-15", "NET-14"]
             if has(r"\b28 gun|ayliq|\b(3|6|12|30|56) gb"):
                 return ["NET-07", "NET-29"] if preserve else ["NET-29", "NET-07"]
@@ -578,7 +603,7 @@ class Knowledge:
         matches = self._service_pattern.findall(s)
         for term in matches:
             if term in {"sms balans", "hesablama"} and not re.search(
-                r"oyun|abune|viktorina|intellic|bg mobile|dayandir|legv|8008|3000", s
+                r"oyun|abune|viktorina|intellic|bg mobile|dayandir|legv|8008|3000|cavab (yaz|gonder)", s
             ):
                 continue
             if term in {"bg mobile", "intellic"} and len(matches) > 1:
@@ -662,6 +687,10 @@ class Knowledge:
                     return None
                 sid = chosen
             selected = [sid]
+        return self.render(selected)
+
+    def render(self, selected: list[str]) -> dict:
+        """Render already identified release documents without a model call."""
         texts = []
         for sid in selected:
             record = self.docs[sid]

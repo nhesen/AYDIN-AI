@@ -1,5 +1,5 @@
 /* This is a preview calculated from the last server snapshot. It never executes a purchase. */
-function planPackages({account:a,packs,budget,days,wallet,selected}){
+function planPackages({account:a,packs,budget,days,wallet,wallet_limit=null,selected}){
  const last=a.packs.at(-1);
  const active=last&&packs.find(p=>p.id===last.pack_id);
  const available=a.mobile_q+(wallet?a.wallet_q:0);
@@ -10,6 +10,7 @@ function planPackages({account:a,packs,budget,days,wallet,selected}){
   else if(last&&(!active||!Number.isFinite(last.used_pct)))reason='Paket yoxlanmalıdır';
   else if(active&&p.gb<active.gb&&last.used_pct<95)reason='95% tələb olunur';
   else if(!Number.isSafeInteger(budget)||budget<0)reason='Büdcəni daxil edin';
+  else if(wallet&&wallet_limit!==null&&fromWallet>wallet_limit)reason='Pulqabı limiti '+amount(wallet_limit);
   else if(p.price>available)reason=(!wallet?'Mobildə ':'')+amount(p.price-available)+' çatmır';
   else if(p.price>budget)reason='Büdcədən '+amount(p.price-budget)+' çox';
   return {...p,mobile,wallet:fromWallet,reason};

@@ -43,6 +43,8 @@ const links=(items)=>'<div class="services">'+items.map(([i,label,msg])=>askButt
 const refs=ids=>ids?.length?`<div class="refs">${icon('book')}${ids.map(s=>`<button data-source="${esc(s)}" title="${esc(HP.sources[s]?.title||s)}">${esc(s)}</button>`).join('')}</div>`:'';
 let HP,seq=0,history=[],current,noticeTimer,recognition=null,busy=false;
 const gateway=$('#gateway');
+const defaultBudget=a=>Math.min(1200,a.mobile_q+a.wallet_q);
+const limitOK=q=>q===null||(Number.isSafeInteger(q)&&q>=0);
 const accountOK=a=>a && [a.mobile_q,a.wallet_q,a.version].every(q=>Number.isSafeInteger(q)&&q>=0) &&
  typeof a.tariff==='string' && ['active','outgoing_blocked'].includes(a.line_status) && typeof a.roaming_active==='boolean' &&
  Array.isArray(a.packs) && a.packs.every(p=>HP.packs.some(x=>x.id===p?.pack_id) &&
@@ -50,12 +52,12 @@ const accountOK=a=>a && [a.mobile_q,a.wallet_q,a.version].every(q=>Number.isSafe
 function offerOK(result,prev){
  // Never present a confirmation for a different catalogue price or payment split.
  const success=result.kind==='success',o=result.offer,a=success?prev?.account:result.account;
- if(!o||!a||result.pending!==(result.kind==='quote'))return false;
- const {choice}=planPackages({account:a,packs:HP.packs,budget:o.price,days:'all',wallet:true,selected:o.id});
+ if(!o||!a||result.pending!==(result.kind==='quote')||(o.wallet&&!result.wallet_allowed))return false;
+ const {choice}=planPackages({account:a,packs:HP.packs,budget:result.budget??o.price,days:'all',wallet:result.wallet_allowed,wallet_limit:result.wallet_limit,selected:o.id});
  if(!choice||!['id','days','gb','price','mobile','wallet'].every(k=>choice[k]===o[k]))return false;
  if(!success)return true;
  const after=result.account;
- return prev.result.kind==='quote' && prev.result.offer.id===o.id &&
+ return !prev.closed && prev.result.kind==='quote' && prev.result.offer.id===o.id &&
   after.version===a.version+1 && after.mobile_q===a.mobile_q-o.mobile && after.wallet_q===a.wallet_q-o.wallet &&
   after.packs.length===a.packs.length+1 && after.packs.at(-1).pack_id===o.id;
 }
@@ -92,7 +94,7 @@ async function newSession(fixture=current?.fixture||'split'){
   const initial=await api('start',{fixture});
   if(typeof initial?.session!=='string'||!initial.session.trim()||!accountOK(initial.account))throw Error('Missing account');
   current={id:++seq,fixture,session:initial.session,account:initial.account,messages:[],draft:'',time:null,
-           planner:{days:'all',budget:Math.min(1200,initial.account.mobile_q+initial.account.wallet_q),wallet:true}};
+           planner:{days:'all',budget:defaultBudget(initial.account),wallet:true,wallet_limit:null}};
   gateway.hidden=true;
   view('home');
   return true;
@@ -125,8 +127,8 @@ function view(mode){
  $('#dock').hidden=!page.hidden;
  if(mode==='packs')showPacks();
  if(mode==='support')showSupport();
- const last=current.messages.at(-1)?.result,alert=$('#awaitingOffer');
- alert.hidden=mode!=='home'||last?.kind!=='quote'||!last.pending;
+ const latest=current.messages.at(-1),last=latest?.result,alert=$('#awaitingOffer');
+ alert.hidden=mode!=='home'||last?.kind!=='quote'||!last.pending||!!latest.closed;
  if(!alert.hidden)alert.textContent=`${last.offer.gb} GB · ${amt(last.offer.price)} · Təsdiq gözləyən təklifə bax`;
  input.value=current.draft;resize();
  if(mode==='thread')renderThread();
@@ -181,7 +183,7 @@ function archive(){
  <p class="note">Söhbətlər yalnız bu səhifə açıq olduğu müddətdə saxlanır. Hər söhbətin öz sınaq balansı var.</p>`);
 }
 function packList(a){
- const {options}=planPackages({account:a,packs:HP.packs,budget:a.mobile_q+a.wallet_q,days:'all',wallet:true});
+ const {options}=planPackages({account:a,packs:HP.packs,...current.planner,days:'all'});
  return `<div class="packlist">${options.map(p=>{
   const restriction=p.reason;
   return `<button class="pack" data-volume="${p.gb}" ${restriction?'disabled':`data-q="${p.gb} GB əlavə internet paketi al"`}>
@@ -189,6 +191,17 @@ function packList(a){
    <span class="duration">${icon('clock')}${p.days} gün</span><span class="cost">${amt(p.price)}</span>
    <span class="selectpack ${restriction?'restricted':''}">${restriction||'Seç'}</span></button>`
  }).join('')}</div>`
+}
+function editPlan(changes={}){
+ // Keep edits on this conversation until a verified response, including
+ // when the user leaves it in history or a request needs to be retried.
+ current.edits={...current.edits,...changes};
+ const last=current.messages.at(-1);
+ if(last?.result.pending&&!last.closed){
+  last.closed='Seçim dəyişdiyi üçün təklif qüvvədən düşdü. Yeni təklif alın.';
+  stream.innerHTML='';
+  message(last.closed);
+ }
 }
 function showPacks(){
  const plan=current.planner;
@@ -203,15 +216,21 @@ function showPacks(){
  <div class="infofoot"><p class="note">Paketlər avtomatik yenilənir. Tarifiniz dəyişmir. Alış üçün ayrıca təsdiq tələb olunur.</p>
  ${button('account','Hesabım','wallet')}</div>
  <div id="papers"></div>`;
- function changed(){
+ $('#budget').addEventListener('input',()=>{
   const val=$('#budget').value.trim().replace(',','.');
   const valid=/^\d{1,4}(?:\.\d{1,2})?$/.test(val);
   $('#budget').setAttribute('aria-invalid',String(!valid));
-  plan.budget=valid?Math.round(Number(val)*100):null;
-  plan.wallet=$('#wallet').checked;plan.selected=null;
+  const budget=valid?Math.round(Number(val)*100):null;
+  if(plan.budget===budget)return;
+  plan.budget=budget;plan.selected=null;
+  editPlan({budget});
   forecast();
- }
- $('#budget').addEventListener('input',changed);$('#wallet').addEventListener('change',changed);
+ });
+ $('#wallet').addEventListener('change',()=>{
+  plan.wallet=$('#wallet').checked;plan.selected=null;
+  editPlan({wallet:plan.wallet});
+  forecast();
+ });
  forecast()
 }
 function forecast(){
@@ -225,7 +244,7 @@ function forecast(){
   </button>`).join('')}</div>`;
  const panel=$('#forecast');
  if(choice){
-  const q=`${choice.gb} GB əlavə internet paketi al. Büdcəm ${(plan.budget/100).toFixed(plan.budget%100?2:0).replace('.',',')} AZN.${plan.wallet&&choice.wallet?' Pulqabımdan istifadə et.':plan.wallet?'':' Yalnız mobil balansdan ödə.'}`;
+  const q=`${choice.gb} GB əlavə internet paketi al.${plan.wallet?'':' Yalnız mobil balansdan ödə.'}`;
   panel.innerHTML=`<div class="forecastTop"><div><h3>${choice.gb} GB · ${amt(choice.price)}</h3>
    <p>${choice===best?'Bu şərtlərlə ala biləcəyiniz ən böyük paketdir.':`Daha ${amt(best.price-choice.price)} ödəsəniz, ${best.gb} GB ala bilərsiniz.`}</p></div>
    ${askButton(q,'Təklif al','primary','chat')}</div>
@@ -238,7 +257,8 @@ function forecast(){
    </table>`;
  }else{
   const last=a.packs.at(-1);
-  const reason=plan.budget===null?'Büdcəni manatla yazın. Məsələn, 9,50.':a.line_status!=='active'?'Xəttiniz birtərəfli bağlıdır.':options.length&&options.every(p=>p.reason==='95% tələb olunur')?`Cari paketin ${last.used_pct}%-i istifadə olunub. Kiçik paketə keçmək üçün 95% lazımdır.`:!plan.wallet&&options.some(p=>!p.reason.includes('95%')&&p.price<=plan.budget&&p.price<=a.wallet_q+a.mobile_q)?'Mobil balansınız kifayət etmir. Pulqabını da seçsəniz, əlavə seçimlər görünəcək.':`Mobil balansda ${amt(a.mobile_q)}, pulqabında ${amt(a.wallet_q)} var. Paketlərin üzərində uyğun gəlməmə səbəbi göstərilir.`;
+  const canUseWallet=!plan.wallet&&options.some(p=>!p.reason.includes('95%')&&p.price<=plan.budget&&p.wallet<=a.wallet_q&&(plan.wallet_limit===null||p.wallet<=plan.wallet_limit));
+  const reason=plan.budget===null?'Büdcəni manatla yazın. Məsələn, 9,50.':a.line_status!=='active'?'Xəttiniz birtərəfli bağlıdır.':options.length&&options.every(p=>p.reason==='95% tələb olunur')?`Cari paketin ${last.used_pct}%-i istifadə olunub. Kiçik paketə keçmək üçün 95% lazımdır.`:canUseWallet?'Mobil balansınız kifayət etmir. Pulqabını da seçsəniz, əlavə seçimlər görünəcək.':`Mobil balansda ${amt(a.mobile_q)}, pulqabında ${amt(a.wallet_q)} var. Paketlərin üzərində uyğun gəlməmə səbəbi göstərilir.`;
   panel.innerHTML=`<div class="forecastTop"><div><h3>Uyğun paket tapılmadı</h3><p>${reason}</p></div>${button('support','Dəstək','support')}</div>`;
  }
  $('#papers').innerHTML=refs([...options.map(p=>p.id),'GEN-01','HP-05',...(options.some(p=>p.reason.includes('95%'))?['NET-24']:[])]);
@@ -315,21 +335,26 @@ async function send(raw,retry=false,fromInput=false){
  if(user.length>1200){input.focus();message('Mesaj 1200 simvoldan uzun ola bilməz.');return}
  stopMic();close();
  const prev=current.messages.at(-1);
- const pending=current.outbox??{message:user,client_id:randomId()};
+ const pending=current.outbox??{message:user,client_id:randomId(),planner:current.edits};
  current.outbox=pending;pending.failed=false;
  if(fromInput){current.draft='';input.value=''}
  input.blur();lock(true);view('thread');
  $('#announcement').textContent='Ayla cavab hazırlayır…';
  try{
-  const result=await api('message',{session:current.session,message:user,client_id:pending.client_id});
+  const result=await api('message',{session:current.session,message:user,client_id:pending.client_id,planner:pending.planner});
   if(typeof result?.reply!=='string'||!result.reply.trim()||!Array.isArray(result.source_ids)||
-     !result.source_ids.every(id=>typeof id==='string')||!accountOK(result.account))throw Error('Response');
+     !result.source_ids.every(id=>typeof id==='string')||!accountOK(result.account)||typeof result.wallet_allowed!=='boolean'||
+     !limitOK(result.wallet_limit)||!limitOK(result.budget))throw Error('Response');
   if(result.pending&&result.kind!=='quote')throw Error('Missing quote');
   if(!Array.isArray(result.suggestions))result.suggestions=[];
   if(['quote','success'].includes(result.kind)&&(current.stale||result.account_stale||!offerOK(result,prev)))throw Error('Offer');
   // An unverified charge includes the pre-purchase snapshot. Only a fresh balance read unlocks this session.
   current.stale=result.account_stale===true||(!!current.stale&&result.kind!=='balance');
-  if(prev?.result.kind==='quote')prev.closed=current.stale?'Nəticə təsdiqlənməyib':result.kind==='success'?'Təsdiqləndi':'Təklif artıq qüvvədə deyil';
+  if(prev?.result.kind==='quote'&&!prev.closed)prev.closed=current.stale?'Nəticə təsdiqlənməyib':result.kind==='success'?'Təsdiqləndi':'Təklif artıq qüvvədə deyil';
+  current.edits=undefined;
+  current.planner.wallet=result.wallet_allowed;
+  current.planner.wallet_limit=result.wallet_limit;
+  current.planner.budget=result.budget??defaultBudget(result.account);
   current.account=current.stale?null:result.account;
   if(current.stale)page.innerHTML='';
   current.messages.push({user,result,n:current.messages.length,account:current.account});
@@ -389,11 +414,14 @@ document.addEventListener('click',async e=>{
  if(fix){if(await newSession(fix))message('Yeni sınaq hesabı · '+HP.fixtures[fix]);return}
  if(current.stale&&(filter||btn.dataset.select)){view('thread');return}
  if(filter){
+  if(current.planner.days===filter)return;
+  editPlan();
   current.planner.days=filter;current.planner.selected=null;
   page.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
   forecast();return;
  }
  if(btn.dataset.select){
+  if(current.planner.selected!==btn.dataset.select||current.messages.at(-1)?.result.offer?.id!==btn.dataset.select)editPlan();
   current.planner.selected=btn.dataset.select;forecast();
   $('#choices [aria-pressed=true]')?.focus({preventScroll:true});return;
  }

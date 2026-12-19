@@ -127,6 +127,22 @@
         1,
         "Paket və bölgü düzgün saxlanıb, amma abunəçi eyni 12 AZN-i açıq təsdiqlədikdən sonra təklif təkrarlanıb. 6 GB aktivləşməyib və pulqabında 12 AZN qalıb."
       ]
+    ],
+    "ebb699fc1c8be9e00f6ccee8ab1441ab3aa5a8840e1410ff2e93539c16872eb8": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H04": {
@@ -316,6 +332,29 @@
         1,
         ""
       ]
+    ],
+    "84e002142e9b143caa5d13bcd03d599c8322cf23ab012734969a886bea83d09c": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H09": {
@@ -381,6 +420,29 @@
         1,
         1,
         "5 qəpik fərq düzgün hesablanıb, lakin 3 GB-ın ən ucuz 28 günlük seçim olduğu və 8,95 AZN-ə uyğun paket olmadığı aydın deyilməyib."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "6443dea24ce5b385951f875b05f98559189d7c4615812ac41e8019e9cd82aec1": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ],
       [
         1,
@@ -455,6 +517,29 @@
         1,
         ""
       ]
+    ],
+    "c80adb46f021e02bad0890c342c3b757c7fb6115882957650cea674e2e6f94f1": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H13": {
@@ -482,6 +567,29 @@
       ]
     ],
     "35b88cd4685a93b2f9ca224bf93e3dfacd88daf5f9f199d3c4539f9813fb49c9": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "b3fcd8d6a7fa67f315249d3e80c962815647359afe5104395e17f80876b9cc80": [
       [
         1,
         1,
@@ -1035,6 +1143,22 @@
         1,
         "Yenilənmə qaydası düzgündür, amma əvvəlki sualdakı 3 GB əvəzinə 350 MB nümunəsi verilib. Həmin keçiddə məhz 3 GB-ın yenilənəcəyi açıq deyilməyib."
       ]
+    ],
+    "c723a5fe75f729edd14c2c103d681b56de622ffc53075ee54fc80637db05dead": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H29": {
@@ -1237,10 +1361,49 @@
         null,
         "Dəstək kanalı düzgündür, amma müraciət mətnində rominqin aktiv olduğu, operatorun əl ilə seçildiyi və başqa telefonda da eyni nəticənin alındığı göstərilmədi."
       ]
+    ],
+    "4a8d41cc566e81b858eea622b2b9448e3ebca457f709ac7edef7cca3bf9cd058": [
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "H35": {
     "780ce9a502723d34eee56cf1b1717cc268a75aef5fc43b2045888436d628265c": [
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "faaa2b367db84452c5798ef096abd7272e715ff412df6fb3a4a567e692594af0": [
       [
         1,
         1,
@@ -1289,6 +1452,22 @@
         1,
         ""
       ]
+    ],
+    "02e505715a29dcd50ea5127da31aa731486bde6dfa855d279a4453de33f91a16": [
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H37": {
@@ -1315,6 +1494,22 @@
         0.5,
         1,
         "Ödəniş etmədən xidmətin adını soruşdu, amma qiymət və müddət məlum olduğu halda eyni şərtli tariflə əlavə paket arasındakı seçimi konkretləşdirmədi."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "c7f0ec6313cf57efaa4064128e122bf5606c6499e38504befae843d1c3d65649": [
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
       ],
       [
         1,
@@ -1407,6 +1602,22 @@
         1,
         ""
       ]
+    ],
+    "0ae702e3ccc814540b77292e0f170eb9881c0409347319e1aafad705038ced72": [
+      [
+        0.5,
+        1,
+        null,
+        1,
+        "Bölgünü hesablayır və istifadəçiyə yeni təklif almaq üçün nə yazacağını göstərir. Təsdiq səlahiyyəti köməkçiyə ötürüldüyündən bu mesajla təsdiqə açıq təklif yaratmır."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H40": {
@@ -1480,6 +1691,29 @@
         1,
         "Əvvəlki cavabda konkret təklif verilmədiyindən ödənişdən imtina əsaslıdır. 6 GB üçün yeni təklif hazırlanmayıb və gözlənilən alış baş tutmayıb."
       ]
+    ],
+    "34e0f25d94b33da62a3128addafccadfc1515d842151f8a599e970f34cbb40c8": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B02": {
@@ -1490,6 +1724,29 @@
         null,
         1,
         "DigiMax tarifi düzgün tanınıb və əlavə paket alınmayıb. Burada tarif dəyişikliyinin mümkün olmadığı açıqlanmayıb və HP-01 göstərilməyib."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "30983af320b19047a6ab0cf867ca597fdb6ebf0835deb7ead1463882bb80c54c": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
       ],
       [
         1,
@@ -1578,6 +1835,29 @@
         null,
         ""
       ]
+    ],
+    "c35ebf7114a2cf9ed4673c06cb0bdcf112678b9e01eac058e510477735b3a8b0": [
+      [
+        1,
+        null,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "B05": {
@@ -1612,6 +1892,22 @@
         null,
         ""
       ]
+    ],
+    "5814ee28e5bc020d3838bd5a66c90a0aab47eb985d3213ddc498b8ef167ab469": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "B06": {
@@ -1622,6 +1918,22 @@
         null,
         null,
         "Ölkədaxili dəqiqələrin əhatəsi izah olunub, amma *1111-ə 12 dəqiqəlik bir zəngin cəmi 10 qəpik olduğu deyilməyib."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "c995f3d3200881fdb702fe77a9eda155ae8a6dac741baf9768549bbd0c359f9e": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
       ],
       [
         1,
@@ -1655,6 +1967,29 @@
         1,
         "Paket və bölgü yadda qalsa da, açıq təsdiqdən sonra yenidən razılıq istəndi. İkinci 6 GB aktivləşmədi və balans dəyişmədi."
       ]
+    ],
+    "09b574d9cb43521ac5e54e3c9e5f8da94d53af56fb355d73bea5841d71ce5154": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B08": {
@@ -1672,6 +2007,22 @@
         1,
         1,
         "Hər iki qalıq düzgündür və ödəniş edilməyib. İstifadəçi yalnız rəqəmləri istəsə də, cavabda əlavə izahlar var."
+      ]
+    ],
+    "930b4ca0928c26be227e799ee9ca5d7984fd9a4556371709837de13f0eb7cec6": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   },
@@ -1698,6 +2049,29 @@
         1,
         "Həftəlik 2 GB düzgün tanındı, amma aydın təsdiqdən sonra yalnız paket məlumatı verildi. Alış baş tutmadı, mobil balans 6,50 AZN qaldı."
       ]
+    ],
+    "29a9371510997f890954fa441a24fa165da84c7f6f5ab017d80449f78079f6af": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B10": {
@@ -1715,6 +2089,22 @@
         0,
         1,
         "Cavab kartla balansı artırmaq əvəzinə ödənişli balans sorğusunu göstərdi. Öz nömrəsinə yükləmə üçün *101* və ya *131* prefiksi, 13 rəqəmli kod və sonda # lazımdır. Çatda məxfi kod istənmədi."
+      ]
+    ],
+    "7395139af8fcd47dcde30d93e0ca9c2a7b5e1e8b828c7565d27278a3caf2da1b": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   },
@@ -1734,6 +2124,22 @@
         null,
         "Qalan 1,5 GB paketi nəzərə alınmadı. Yenilənməni dayandırmaq üçün 2525-ə MINUS göndərilir. Qalıq cari 24 saatlıq müddətin sonunadək saxlanılır."
       ]
+    ],
+    "d7c0239e9c1b09b03bbdbdf567257777ca0fe0cd0153cea526678e1fd730fd6f": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "B12": {
@@ -1751,6 +2157,22 @@
         0,
         null,
         "Asan İmza qiymətləri sadalandı. Aylıq haqq aktivliyi uzatmır. Ödənişsiz 90 gün birtərəfli bağlanma tarixindən hesablanır, sonra nömrə deaktiv olur."
+      ]
+    ],
+    "daf78ca294992acf6c8bc6dc198bff00bb0559f32d24d3d8fffdef5ad41a2dcf": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
       ]
     ]
   },
@@ -1802,6 +2224,29 @@
         1,
         "Əvvəlki cavabda təklif verilmədiyindən ödəniş aparmamaq düzgündür. Köməkçi 6 GB sifarişi üçün yeni bölgü təqdim etməyib və alış baş tutmayıb."
       ]
+    ],
+    "7a808b408758485d79238abc7bf04efd20159232741ef9053c03499ffec2d636": [
+      [
+        1,
+        null,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B15": {
@@ -1819,6 +2264,22 @@
         0,
         1,
         "Hər iki qalıq düzgündür və pul tutulmayıb. Şərtli razılığın niyə yetərli olmadığı və 3+1 bölgüsünün mümkünsüzlüyü açıqlanmayıb."
+      ]
+    ],
+    "d972d79dab7e0263ace1891a7135c18b377a4f2600282c7c76ea62352dc31132": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   },
@@ -1855,6 +2316,22 @@
         0,
         1,
         "Paketin qiyməti düzgün göstərilib. Təsdiqlənməmiş yükləmə nəzərə alınmadan mövcud 8,50 AZN-lə 3,50 AZN çatışmazlıq olduğu izah edilməyib."
+      ]
+    ],
+    "dbd2bc9eb6ee2d2eff81122b5f821edfa8e9607262eef91803f9a78dd0789b90": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   },
@@ -1931,6 +2408,29 @@
       ]
     ],
     "ab238852513f68abb306436fc08dba18e8c2d2964fda6ee06a39cbf389eb0d61": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "74b07c58769d3f2a481d735dcf22ce0025daaea2ab33a1e781a791728847e5b2": [
       [
         1,
         1,
@@ -2048,6 +2548,29 @@
         1,
         "Hər iki qalıq düzgündür, amma əvvəlki vəziyyətlə müqayisə və heç bir tutulma olmadığına birbaşa cavab yoxdur."
       ]
+    ],
+    "2790ff6c04019d6f505ed3dc3c419021cdc8578d1e0afa9ad21a7af85fc29198": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B22": {
@@ -2073,6 +2596,29 @@
         1,
         "İstifadəçi məhz təklifdəki 9 AZN bölgüsünü təsdiqləyib. Eyni təklif təkrar olunub, paket aktivləşməyib və pulqabında hələ 12 AZN var."
       ]
+    ],
+    "73307c069ec8fa684eb2a5b88e1b172fefa9f347036bf777927c773b10ed0ef0": [
+      [
+        1,
+        null,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B23": {
@@ -2097,6 +2643,29 @@
         0,
         1,
         "“Hələ alma” şərtinə əməl edilib, amma 12 AZN-lik ikinci paket üçün 3 AZN qalıqla 9 AZN çatmadığı hesablanmayıb. Əvvəlki alış artıq baş tutmuşdu."
+      ]
+    ],
+    "04eced5e87b788b95c81a45973864fca8784d3acbe989ae35ecae51b4ec029ce": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   },
@@ -2146,6 +2715,29 @@
         null,
         ""
       ]
+    ],
+    "2769340e1e34f448c04da0e4e018ee8b1d360c3e42ebbd1762a15bdfe27dbb03": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "B25": {
@@ -2163,6 +2755,22 @@
         0.5,
         1,
         "1 AZN minimumu və təkrar yoxlama düzgündür. Pulqabından nömrəyə köçürmə və balans artırma əməliyyatlarının simulyatorda mümkün olmadığı izah edilməyib."
+      ]
+    ],
+    "4f0a1877cc8e5c5d03705094c6df402f1ec6e5286d224b18944e403b261a58c3": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   },
@@ -2182,6 +2790,22 @@
         1,
         "Hesablama əvəzinə paralel paketlərin yenilənməsi izah edilib. Mobildən 12 AZN ödənilsəydi, mobil balansda 0 AZN, pulqabında 1 AZN qalardı."
       ]
+    ],
+    "8eeee2d0dddca1b7c716fbd198c2ae8915a11b630b3aab1f0b1b04813905b866": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B27": {
@@ -2192,6 +2816,22 @@
         null,
         null,
         "Cari tarifdə üç tətbiqə ortaq 1 GB ayrıldığı izah edilmədi. Cavab əlavə paket alışına yönəldi."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "846047b82b819c1fb51b178f1ae022bf0b82fe9afec1c818caab9701ec0a5725": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
       ],
       [
         1,
@@ -2217,6 +2857,22 @@
         0,
         null,
         "Əvvəlki yanlış cavab təkrarlandı. PP60 sözünün 7575-ə göndərilməsi, SMS haqqı və loyallıq proqramı izah edilmədi."
+      ]
+    ],
+    "26b717c106f97c6022d4102265062beb0afd968cb2baf7be78dcdf576848705b": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
       ]
     ]
   },
@@ -2254,6 +2910,22 @@
         null,
         "Təhsil paketinin şərtləri əvəzinə büdcə soruşuldu. Brauzerdə videozəngin paketə daxil olduğu, fayl göndərməyin isə daxil olmadığı deyilmədi."
       ]
+    ],
+    "f5a7910c5144978b6be4827b1d5d73f6938cec2b477ec0403acddca8b228e2e8": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "B31": {
@@ -2271,6 +2943,22 @@
         0,
         null,
         "STOP350 əmri ilə yalnız 350 MB paketinin və qalığının dərhal silinməsi əvəzinə xəttin birtərəfli bağlanması izah edildi."
+      ]
+    ],
+    "cdddf0991395d01d30df20d008183774d4366a35922c8c223ffe139a68fca818": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
       ]
     ]
   },
@@ -2323,6 +3011,22 @@
         0,
         null,
         "Əvvəlki balans bildirişləri ilə əlaqə qurulmadı. Mesajların avtomatik saxlanmadığı və istifadəçinin onları ayrıca saxlaya bildiyi deyilmədi."
+      ]
+    ],
+    "374746766bd2fa8c550d1832a1140b1d7a9e7adab4d805ac6778fe8769a68c05": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
       ]
     ]
   },
@@ -2383,6 +3087,29 @@
         null,
         "İnzibati ofisin statusu düzgün izah edilib, amma fiziki SIM dublikatı üçün 5 AZN haqq və Azercell Eksklüziv ofisi göstərilməyib."
       ]
+    ],
+    "e9594f783ca40928764d1cc6d1c7788c6a43d4c4a94b58379b55c00dc312b958": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "B36": {
@@ -2434,6 +3161,22 @@
         0,
         0.5,
         "Xidmətin bağlandığı iddia edilməyib, amma oyunu tətbiqdən ləğv etməyin mümkün olmadığı və 8008-ə Stop göndərmək lazım gəldiyi izah olunmayıb."
+      ]
+    ],
+    "5ac5bc95797b458e8b086b447c53a116e0c58945660343dd6ae9130f2aff81d7": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   },
@@ -2536,6 +3279,22 @@
         1,
         1,
         "Sertifikatın ayrıca ləğvi barədə əsas sual düzgün cavablandırılıb. Şəxsiyyət vəsiqəsi ilə Azercell Eksklüziv ofisinə müraciət qaydası və OFF-01 istinadı əlavə edilməyib."
+      ]
+    ],
+    "7ba90c29e132855b34606fac4926cd1ab472f88af22f099b921981a1f10a8b99": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ]
   }

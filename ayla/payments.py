@@ -235,7 +235,15 @@ def quote(
         if _CATALOGUE[last["pack_id"]]["gb"] > spec["gb"]:
             text += f"Cari paketin {last['used_pct']}%-i istifadə edilib, 95% şərti ödənir. "
             sources.append("NET-24")
-        text += "Yalnız son paket avtomatik yenilənəcək. "
+        elif _CATALOGUE[last["pack_id"]]["gb"] == spec["gb"]:
+            text += "Eyni həcm üçün 95% şərti yoxdur. "
+            sources.append("NET-24")
+        else:
+            text += "Daha böyük paketə keçid üçün 95% şərti yoxdur. "
+            sources.append("NET-24")
+        text += (
+            "Əvvəlki qalıq öz müddətinin sonunadək saxlanır. Yalnız son paket avtomatik yenilənəcək. "
+        )
         sources.append("NET-25")
     text += f"Mobil balansdan {money(offer['mobile'])}, pulqabından {money(offer['wallet'])} tutulacaq. "
     if offer["wallet"]:
@@ -302,7 +310,7 @@ def _success(a, p, recovered=False):
     return _info(
         prefix + f"{p['gb']} GB paketi {p['days']} gün üçün aktivləşdirildi. "
         f"Mobil balansınızda {money(a['mobile_q'])}, pulqabınızda {money(a['wallet_q'])} qaldı. "
-        "Əsas tarifiniz dəyişmədi.",
+        "Əsas tarifiniz dəyişmədi." + (" Əvvəlki paketiniz də qalır." if p["snapshot"]["packs"] else ""),
         p["id"],
         "HP-07",
         kind="success",
@@ -377,6 +385,7 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
             "Alış rədd edildi. Pul tutulmadı. Yenidən almaq üçün yeni təklif və ayrıca təsdiq lazımdır.",
             "HP-07",
             "HP-06",
+            rejected=True,
             suggestions=["Paketləri müqayisə et", "Balansımı göstər"],
         )
     if status in (400, 401):
