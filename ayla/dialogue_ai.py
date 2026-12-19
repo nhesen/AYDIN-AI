@@ -344,6 +344,18 @@ def apply_plan(decision, raw, account, state, previous, result):
             # Multiple quantities and conditional alternatives are resolved in Python.
             proposed = None
         if intent in {"offer", "estimate"} and proposed and proposed != offer["id"]:
+            # A reference to the running plan can rank ahead of a new add-on.
+            # Keep the already checked quotation only if both fields explicitly
+            # select one product. Never use the model to pick or activate it.
+            if (
+                account.get("packs")
+                and has(r"\b(?:ustune|yanina|elave olaraq|ustelik)\b")
+                and d.pack_sizes(s) == [offer["gb"]]
+                and d.duration(s) == offer["days"]
+                and re.findall(r"\b(\d+) gun\w*\b", s) == [str(offer["days"])]
+                and not has(r"\b(?:yox|deyil|ya|yaxud|yoxsa|yerine|evezine|biri|ve ya)\b")
+            ):
+                return result
             # Currency amounts are deliberately hidden from the planner. It can
             # mistake an over-budget comparison for the preceding recommendation.
             cap = state.get("budget")

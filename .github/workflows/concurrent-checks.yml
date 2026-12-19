@@ -43,7 +43,7 @@ jobs:
           docker build -t ayla-candidate .
           docker run --rm --network none ayla-candidate python -m ayla.vector_store verify
       - name: One bounded API comparison on the reviewed branch
-        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/api-latency' && github.event.before == '7162a127a9468b6177b8fb478e08fe036079a3a0' && github.run_attempt == 1
+        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/api-latency' && github.event.before == '2322b9e91411a12cd8dcf0d8b8106c0f01e15c30' && github.run_attempt == 1
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
@@ -52,7 +52,7 @@ jobs:
           python -m tests.retrieval_benchmark --live
 
       - name: Rehearse reviewed multi-turn cases with the hybrid index
-        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/api-latency' && github.event.before == '7162a127a9468b6177b8fb478e08fe036079a3a0' && github.run_attempt == 1
+        if: github.repository == 'nhesen/AYDIN-AI' && github.event_name == 'push' && github.ref == 'refs/heads/feature/api-latency' && github.event.before == '2322b9e91411a12cd8dcf0d8b8106c0f01e15c30' && github.run_attempt == 1
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           AYDIN_PROVIDER: openai

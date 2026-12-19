@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from ayla import dialogue, dialogue_ai, openai_api
 from ayla.knowledge import Knowledge
-from tests.test_payments import account
+from tests.test_payments import account, pack
 
 
 class DialoguePlannerTests(unittest.TestCase):
@@ -123,6 +123,31 @@ class DialoguePlannerTests(unittest.TestCase):
         self.ask("Bəli.")
         self.confirm.assert_not_called()
         self.conn.request.assert_called_once()
+
+    def test_existing_pack_reference_does_not_replace_explicit_addon(self):
+        self.user.update(mobile_q=900, wallet_q=0, packs=[pack(42, "NET-09")])
+        for intent, refs in (
+            ("offer", ["NET-09", "NET-01"]),
+            ("estimate", ["NET-24", "NET-09"]),
+            ("offer", ["NET-02"]),
+        ):
+            with self.subTest(intent=intent, refs=refs):
+                self.state.clear()
+                self.answer(intent, refs)
+                result = self.ask("Həftəliyim hələ bitməyib, üstünə 28 günlük 3 GB da al.")
+                self.assertEqual(result["kind"], "quote")
+                self.assertEqual(result["offer"]["id"], "NET-01")
+                self.assertEqual(result["offer"]["mobile"], 900)
+                self.assertIn("HP-06", result["source_ids"])
+                self.confirm.assert_not_called()
+                self.ask("Fikrimi dəyişdim, alışı ləğv et.")
+                self.ask("Bəli.")
+                self.confirm.assert_not_called()
+        self.answer("offer", ["NET-09"])
+        self.ask("Həftəlik paketimin üstünə 28 günlük 3 GB da al.")
+        self.ask("Hə, həmin təklifi təsdiqləyirəm.")
+        self.confirm.assert_called_once()
+        self.assertEqual(self.confirm.call_args.args[1]["id"], "NET-01")
 
     def test_forecast_computed_from_ledger_and_explicit_confirmation_local(self):
         self.answer("offer", ["NET-01"])
