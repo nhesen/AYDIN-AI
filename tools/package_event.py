@@ -40,7 +40,7 @@ ayla/__init__.py ayla/account_help.py ayla/amounts.py ayla/api.py ayla/cancellat
 ayla/catalogue_context.py ayla/comparison.py ayla/constraints.py ayla/deadline.py ayla/dialogue.py
 ayla/dialogue_ai.py ayla/event.py ayla/ingress.py ayla/knowledge.py ayla/openai_api.py ayla/pack_status.py ayla/payments.py
 ayla/reconciliation.py ayla/roaming.py ayla/selection.py ayla/service_context.py ayla/service_help.py
-ayla/shopping.py ayla/state.py ayla/transport.py ayla/vector_store.py
+ayla/shopping.py ayla/shield.py ayla/ocr.py ayla/state.py ayla/transport.py ayla/vector_store.py
 """
 FILES = tuple(sorted(_MANIFEST.split()))
 # Trust the reviewed checkout, never a pin supplied by a candidate --source.

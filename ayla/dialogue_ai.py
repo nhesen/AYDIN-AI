@@ -247,9 +247,14 @@ def plan(kb, data, trace, *, session_id=None):
 
 def respond(turn, account, state, trace):
     from . import dialogue as d
+    from . import shield
+
+    checked = shield.handle(turn, state, d.KB)
+    if checked is not None:
+        return checked
 
     if not d.KB.ai.enabled:
-        return d.respond(turn, account, state)
+        return d.respond(turn, account, state, shield_checked=True)
     raw = turn["message"]
     bearer = turn.get("account_token")
     data = None if bearer and bearer in raw else question(d.KB, raw, state)
@@ -257,7 +262,7 @@ def respond(turn, account, state, trace):
     # Close the legacy reranker even on a local-only turn. No second API call.
     trace.setdefault("status", "fallback")
     previous = state.get("references", [])
-    result = d.respond(turn, account, state, decision)
+    result = d.respond(turn, account, state, decision, shield_checked=True)
     if decision:
         trace["intent"] = decision["intent"]
         answer = apply_plan(decision, raw, account, state, previous, result)

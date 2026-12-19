@@ -56,6 +56,14 @@ Mətn axtarışı və FAISS nəticələri birləşdirilir. Vektor sorğusu alın
 
 ## Yoxlama və təhvil
 
+Dələduzluq yoxlaması NƏBZ-in mövcud söhbətindədir. “Bu mesajı dələduzluq baxımından yoxla: ...” yazın və ya mövcud şəkil düyməsindən istifadə edin. Söhbətdəki təzyiq, kod istəyi, saxta domen və pul tələbi birlikdə qiymətləndirilir. OpenAI-yə yalnız qapalı lüğətdəki ümumi sözlər və risk siqnalları ötürülür; xam mesaj, keçid, şəkil və hesab məlumatı ötürülmür. Nəticə şəxsiyyət və ya təhlükəsizlik zəmanəti deyil. AI cavab vermədikdə lokal yoxlama və onun məhdudiyyəti göstərilir.
+
+Yüksək risk zamanı bu söhbətdə alış dayandırılır və əvvəlki təsdiq ləğv olunur. Balans və aktiv paketlər oxuna bilər. “Şübhəli söhbəti dayandırdım, alışa qayıdaq” yazıldıqdan sonra yeni paket seçimi və ayrıca təsdiq tələb olunur. Bu mexanizm kənar bank hesabını bloklamır.
+
+Şəkil oxuma yalnız lokal sınaq interfeysindədir, `/ui/ocr` real event rejimində bağlıdır. Pillow və sistemdə Tesseract OCR (`eng` dili) tələb olunur: Ubuntu üçün `sudo apt-get install tesseract-ocr`; Windows-da Tesseract `PATH`-da və ya `C:\Program Files\Tesseract-OCR\tesseract.exe` ünvanında olmalıdır. Oxuyucu yoxdursa, mətnin əl ilə köçürülməsi təklif edilir. Maksimum 1 MB / 8 milyon piksel qəbul edilir, şəkil fayla və modelə yazılmır. Azərbaycan hərfləri səhv oxuna bildiyindən istifadəçi mətni yoxlayıb özü göndərir.
+
+Brauzer telefon zəngini və qarşı tərəfin kimliyini avtomatik təsdiqləmir. “Demo zəng yoxlaması” yalnız lokal sınaqda aydın **DEMO** etiketi ilə zəng zamanı alışın dayandırılmasını göstərir. Real zəng identifikasiyası üçün operatorun etibarlı server inteqrasiyası və mobil tətbiq bağlantısı ayrıca tələb olunur.
+
 Aşağıdakı əmrlər tam GitHub nüsxəsində işləyir. Onlar üçün canlı API açarı lazım deyil.
 
 ```sh

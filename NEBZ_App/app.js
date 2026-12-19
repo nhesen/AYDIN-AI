@@ -437,7 +437,7 @@
         ${thread || welcome}</div>
       ${sending ? '' : `<form class="nabz-composer" id="composer" autocomplete="off">
         <button type="button" class="nabz-icon-button" data-act="upload" aria-label="Ekran görüntüsünə bax">${icon('plus')}</button>
-        <textarea id="input" rows="1" aria-label="Mesajın" placeholder="Ağlındakı sualı yaz…" maxlength="1200"
+        <textarea id="input" rows="1" aria-label="Mesajın" placeholder="Ağlındakı sualı yaz…" maxlength="4096"
           autocomplete="off" spellcheck="false" required>${esc(draft)}</textarea>
         <button class="nabz-icon-button nabz-voice" type="button" data-act="voice" aria-label="Səsli giriş">${icon('mic')}</button>
         <button class="nabz-send" type="submit">Göndər</button>
@@ -501,13 +501,10 @@
   }
 
   function inspector() {
-    const cost = view === 'detective';
-    return `${cost ?
-      pageHeading('PUL DETEKTİVİ','Bu ödəniş haradan gəlir?', 'SMS-dəki gündəlik haqqı yaz və 30 günlük ehtimal olunan xərci gör.') :
-      pageHeading('BİR AN DAYAN, YOXLAYAQ','Mesaja başqa gözlə bax.', 'Məlumatını paylaşmazdan əvvəl şübhəli ifadələri yoxla.')}
+    return `${pageHeading('PUL DETEKTİVİ','Bu ödəniş haradan gəlir?', 'SMS-dəki gündəlik haqqı yaz və 30 günlük ehtimal olunan xərci gör.')}
       <div class="nabz-investigation-grid">
         <form id="inspect" autocomplete="off" class="nabz-input-panel">
-          <div class="nabz-panel-heading">${icon(cost?'scan':'shield')}<h2>Mesajı yoxlayaq</h2></div>
+          <div class="nabz-panel-heading">${icon('scan')}<h2>Mesajı yoxlayaq</h2></div>
           <label for="sample">Bildiriş mətni</label>
           <textarea id="sample" rows="4" maxlength="1200" required
             spellcheck="false" autocomplete="off" placeholder="Şəxsi məlumatları silib mətni daxil et…"></textarea>
@@ -517,7 +514,7 @@
           <button type="button" class="nabz-secondary" data-act="upload">${icon('image')} Ekran görüntüsünə bax</button>
         </form>
         <section id="analysis" aria-live="polite"><div class="nabz-result-placeholder">
-          <div class="nabz-scan-illustration">${icon(cost?'scan':'shield')}</div><h3>Kiçik mesaj.<br>Aydın cavab.</h3>
+          <div class="nabz-scan-illustration">${icon('scan')}</div><h3>Kiçik mesaj.<br>Aydın cavab.</h3>
         </div></section></div>`;
   }
   function analyze() {
@@ -529,13 +526,10 @@
     const match = text.match(/(?:gündəlik|günlük|gündə)[^\d]{0,40}(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:₼|azn|manat)/iu);
     $('#sample').value = mask(text);
     const value = match ? Math.round(Number(match[1].replace(',', '.')) * 100) : null;
-    const risk = /https?:|www\.|şifrə|kod|otp|p[iıİ]n\b|kart|pul köçür/iu.test(text);
-    const body = view === 'detective' ? (value === null ?
+    const body = value === null ?
       '<p>Gündəlik haqq tapılmadı. Məbləği və valyutanı yoxla.</p>' :
       row('Gündəlik haqq', price(value)) + row('30 günlük ehtimal',price(value * 30)) +
-      '<p>Hesablama yalnız yazdığın mətnə əsaslanır. Abunənin aktiv olduğunu göstərmir.</p>') :
-      `<p>${risk ? 'Mətn şübhəli ola bilər. Keçidi açma və məlumatlarını paylaşma.' :
-        'Mesajın təhlükəsiz olduğunu təsdiqləmək olmur. Göndərəni rəsmi kanaldan yoxla.'}</p>`;
+      '<p>Hesablama yalnız yazdığın mətnə əsaslanır. Abunənin aktiv olduğunu göstərmir.</p>';
     $('#analysis').innerHTML = `<div class="card">${body}${/videoaz\.online/i.test(text) ?
       sources(['VAS-10','VAS-09']) : ''}${button('support','Dəstək al')}</div>`;
     $('#analysis').scrollIntoView({block:'nearest'});
@@ -562,7 +556,7 @@
       ${ask('Operatorla danışmaq istəyirəm')}${button('security','Şübhəli SMS-i yoxla')}</div>${sources(['SUP-02'])}`;
   }
 
-  // Media stays separate from the API. Dictation can only fill an editable draft.
+  // Local OCR and dictation only fill an editable draft, never an account action.
   let voice, previewReader;
   function stopVoice() {
     const active = voice;
@@ -623,7 +617,7 @@
     }
   }
   function upload() {
-    sheet('Ekran görüntüsü', `<p>Şəkil bu cihazda qalır. Mətni özün köçür, şəxsi məlumatları sil.</p>
+    sheet('Ekran görüntüsü', `<p>Şəkildəki mətn lokal serverdə oxunur; şəkil OpenAI-yə göndərilmir. Oxunan mətni yoxlayıb söhbətə özün göndərəcəksən.</p>
       <label class="solid">Şəkil seç<input type="file" class="sr-only" id="nabz-upload" accept="image/png,image/jpeg,image/webp"></label>
       <div id="preview" role="status"></div>`);
   }
@@ -631,8 +625,8 @@
     if (!file) return;
     releaseImage();
     const box = $('#preview');
-    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5242880) {
-      box.textContent = '5 MB-dək PNG, JPEG və ya WebP seç.';
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 1000000) {
+      box.textContent = '1 MB-dək PNG, JPEG və ya WebP seç.';
       return;
     }
     const image = new Image();
@@ -646,6 +640,30 @@
       if (reader !== previewReader || !box.isConnected || !detail.open) return;
       image.src = reader.result;
       box.replaceChildren(image);
+      const read = document.createElement('button');
+      read.type = 'button';
+      read.className = 'solid';
+      read.textContent = 'Mətni oxu və söhbətə əlavə et';
+      read.onclick = async () => {
+        if (busy || !ticket?.session) return;
+        read.disabled = true;
+        read.textContent = 'Mətn oxunur…';
+        try {
+          const result = await api('ocr', {session:ticket.session, image:String(reader.result).split(',')[1]});
+          if (reader !== previewReader || !detail.open || !box.isConnected) return;
+          if (typeof result.text !== 'string' || !result.text.trim()) throw new Error('Mətn oxunmadı.');
+          draft = 'Bu mesajı dələduzluq baxımından yoxla:\n' + mask(result.text).slice(0,3500);
+          open('chat');
+          $('#input').value = draft;
+          $('#input').dispatchEvent(new Event('input', {bubbles:true}));
+          $('#input').focus();
+        } catch (error) {
+          if (reader !== previewReader || !box.isConnected) return;
+          read.disabled = false;
+          read.textContent = String(error.message || 'Mətni əl ilə köçür.');
+        }
+      };
+      box.append(read);
     };
     reader.onerror = () => { if (reader === previewReader) box.textContent = 'Şəkil oxunmadı.'; };
     reader.readAsDataURL(file);
@@ -658,6 +676,10 @@
   }
 
   function open(mode, sending = '') {
+    if (mode === 'security') {
+      mode = 'chat';
+      draft = 'Bu mesajı dələduzluq baxımından yoxla: ';
+    }
     detail.close();
     stopVoice();
     gate.hidden = true;
@@ -672,7 +694,7 @@
       $('#home').focus({preventScroll:true});
       return;
     }
-    const pages = {account:accountPage, history:historyPage, packages, support, security:inspector, detective:inspector};
+    const pages = {account:accountPage, history:historyPage, packages, support, detective:inspector};
     panel.dataset.page = mode;
     panel.classList.toggle('nabz-simple',state.family);
     panel.innerHTML = `<div class="nabz-app">

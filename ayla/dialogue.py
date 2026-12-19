@@ -505,10 +505,18 @@ def balance_query_cost(s):
     return say(f"2112-yə hər boş SMS 15 qəpikdir. {n} sorğu üçün cəmi {n * 15} qəpik çıxacaq.", "BAL-02")
 
 
-def respond(turn, a, state, decision=None):
+def respond(turn, a, state, decision=None, *, shield_checked=False):
+    from . import shield
+    if not shield_checked:
+        checked = shield.handle(turn, state, KB)
+        if checked is not None:
+            return checked
     refresh_funding_limits(a, state)
     # A follow-up may keep public document IDs and typed quantities, never raw text.
     result = _respond(turn, a, state, decision)
+    if state.get("shield", {}).get("hold") and state.get("pending"):
+        state.pop("pending", None)
+        return shield.held(state["shield"])
     if result["source_ids"] == ["BAL-02"]:
         result = balance_query_cost(normalize(turn["message"])) or result
     memo = catalogue_memory(normalize(turn["message"]), state.get("catalogue"), result["source_ids"])

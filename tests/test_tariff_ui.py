@@ -30,6 +30,26 @@ class PracticeAndTariffTests(unittest.TestCase):
         ))
         self.db = self.api.db
 
+    def test_screenshot_endpoint_is_bound_and_does_not_allocate_a_payment_turn(self):
+        from ayla import ocr
+        payload = {"session":"image-handle", "image":"A" * 80000}
+        with patch.object(ocr, "extract", return_value="OTP kodunu göndər") as read, patch.object(transport, "call") as account_call:
+            status, _ = asyncio.run(post(self.api.app, payload, path="/ui/ocr"))
+            self.assertEqual(status, 410)
+            read.assert_not_called()
+            with self.db.update("ui", "image-handle") as state:
+                state.update(sid="image-session", issued={})
+            status, result = asyncio.run(post(self.api.app, payload, path="/ui/ocr"))
+            self.assertEqual((status, result), (200, {"text":"OTP kodunu göndər"}))
+            read.assert_called_once_with(payload["image"])
+            account_call.assert_not_called()
+            self.assertEqual(self.db.snapshot("chat", "image-session"), {})
+            status, _ = asyncio.run(post(self.api.app, payload))
+            self.assertEqual(status, 413)
+            payload["image"] = "A" * 1_350_001
+            status, _ = asyncio.run(post(self.api.app, payload, path="/ui/ocr"))
+            self.assertEqual(status, 413)
+
     def test_renewal_and_comparison_for_a_legacy_tariff(self):
         for code in ("OLD-02", "OLD-04", "OLD-05", "OLD-07", "unlisted"):
             with self.subTest(code=code), patch.object(transport, "call", return_value=(200, account(tariff=code))):

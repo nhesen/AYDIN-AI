@@ -25,9 +25,9 @@ jobs:
       - name: Install runtime and isolated Redis test binary
         run: |
           python -m pip install --only-binary=:all: -r requirements.txt
-          if ! command -v redis-server; then
+          if ! command -v redis-server || ! command -v tesseract; then
             sudo apt-get update -qq
-            sudo apt-get install -y redis-server
+            sudo apt-get install -y redis-server tesseract-ocr
           fi
       - name: Offline tests, two workers and fresh sessions
         run: |
@@ -38,6 +38,7 @@ jobs:
           python tools/check_acceptance.py
           node tests/ui.cjs
           node tests/ui_privacy.cjs
+          node tests/ui_shield.cjs
           node tests/optimizer.cjs
           python -m tests.load_chat --backend sqlite
           python -m tests.load_chat --backend redis

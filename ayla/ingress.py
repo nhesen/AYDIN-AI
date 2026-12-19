@@ -77,6 +77,7 @@ class IngressMiddleware:
         body_timeout: float = 5.0,
         max_active: int = 128,
         duplicate_timeout: float = 6.0,
+        image_max_bytes: int | None = None,
     ):
         if (
             type(max_active) is not int
@@ -95,8 +96,10 @@ class IngressMiddleware:
         self.duplicate_timeout = duplicate_timeout
         self.max_bytes = max_bytes
         self.body_timeout = body_timeout
+        self.image_max_bytes = image_max_bytes
+        self._image_slots = threading.BoundedSemaphore(2)
 
-    async def _read(self, receive: Receive, declared: int | None) -> bytes | None:
+    async def _read(self, receive: Receive, declared: int | None, limit=None) -> bytes | None:
         data = bytearray()
         while True:
             event = await receive()
@@ -105,7 +108,7 @@ class IngressMiddleware:
             if event["type"] != "http.request":
                 raise _Rejected(400)
             chunk = event.get("body", b"")
-            if len(data) + len(chunk) > self.max_bytes:
+            if len(data) + len(chunk) > (limit or self.max_bytes):
                 raise _Rejected(413)
             if declared is not None and len(data) + len(chunk) > declared:
                 raise _Rejected(400)
@@ -127,18 +130,26 @@ class IngressMiddleware:
         if not self._slots.acquire(blocking=False):
             await self._reject(scope, receive, send, 503)
             return
+        image = self.image_max_bytes is not None and scope.get("path") == "/ui/ocr"
+        image_acquired = image and self._image_slots.acquire(blocking=False)
         try:
+            if image and not image_acquired:
+                await self._reject(scope, receive, send, 503)
+                return
             with turn_budget():
                 await self._post(scope, receive, send)
         finally:
+            if image_acquired:
+                self._image_slots.release()
             self._slots.release()
 
     async def _post(self, scope: Scope, receive: Receive, send: Send) -> None:
         try:
-            declared = _declared_size(scope, self.max_bytes)
+            limit = self.image_max_bytes if scope.get("path") == "/ui/ocr" and self.image_max_bytes else self.max_bytes
+            declared = _declared_size(scope, limit)
             # One deadline for the complete upload. It never wraps a payment.
             with anyio.fail_after(available(self.body_timeout)):
-                body = await self._read(receive, declared)
+                body = await self._read(receive, declared, limit)
         except _Rejected as exc:
             status = exc.status
         except TimeoutError:

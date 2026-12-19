@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import transport
+from . import transport, shield
 from .cancellation import withdraws_order
 from .constraints import asks_for_quote_amount, consent, qualified_consent
 from .dialogue import DOC, KB, TARIFFS, assist, say
@@ -109,7 +109,7 @@ async def headers(request: Request, call_next):
     return res
 
 
-app.add_middleware(IngressMiddleware)
+app.add_middleware(IngressMiddleware, image_max_bytes=1_350_000 if transport.PRACTICE else None)
 
 # Even a loopback account read can finish before the adjacent withdrawal gets
 # CPU time to claim its gate. Count the read itself against this short window.
@@ -146,9 +146,9 @@ def _approval(raw, pending):
     return consent(s, raw) or qualified_consent(s, raw, pending) is True
 
 
-def _interrupts_quote(raw):
+def _interrupts_quote(raw, state=None):
     # An intervening cap or a different quantity also breaks continuity.
-    if asks_for_quote_amount(normalize_order(raw)):
+    if shield.relevant(raw, state) or asks_for_quote_amount(normalize_order(raw)):
         return True
     return withdraws_order(raw) or bool(re.search(
         r"\b(?:pul ?qabi\w*|wallet\w*|budce\w*|limit\w*|yalniz|ancaq|tekce|"
@@ -169,7 +169,7 @@ def _hold_withdrawal(turn, previous):
     if (
         key("turn", turn["account_token"]) in previous.get("accepted_tokens", [])
         or key(turn["request_id"]) in previous.get("payment_ids", {})
-        or not _interrupts_quote(turn["message"])
+        or not _interrupts_quote(turn["message"], previous)
     ):
         return None
     with db.update("hold", key(sid, quote)) as gate:
@@ -212,6 +212,7 @@ def _dispatch_gate(turn, state, admission, pending):
         not admission.quote or admission.quote != pending["quote_request_id"]
         or terms != admission.terms or terms != state.get("quote_binding")
         or "unresolved" in state or not funding_allowed(pending, state)
+        or state.get("shield", {}).get("hold")
     ):
         yield False
         return
@@ -283,7 +284,7 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
                 status == 401
                 and quote
                 and (not check or check[0] != quote)
-                and _interrupts_quote(turn["message"])
+                and _interrupts_quote(turn["message"], state)
                 and not _approval(turn["message"], state["pending"])
             ):
                 with db.update("hold", key(turn["session_id"], quote)) as gate:
@@ -305,7 +306,9 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
             if planner.budget is not None:
                 state["budget"] = planner.budget
         with observe_selection() as trace:
-            result = recover(turn, account, state)
+            result = shield.handle(turn, state, KB)
+            if result is None:
+                result = recover(turn, account, state)
             if transport.PRACTICE and result and result.get("kind") == "success":
                 # A verified earlier receipt is a read, not a new account transition.
                 result["kind"] = "receipt_status"
@@ -331,7 +334,7 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
                     return _dispatch_gate(turn, state, admission, pending)
 
                 result = respond(dict(turn, _payment_gate=authorize), account, state, trace)
-                if not admission.quote:
+                if not admission.quote and not result.get("_shield"):
                     remember_funding_limits(normalize_order(turn["message"]), account, state)
                 if state.get("pending") and not funding_allowed(state["pending"], state):
                     state.pop("pending")
@@ -340,6 +343,7 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
                         "Ödəniş edilmədi. Limitləri yenidən dəqiqləşdirin.",
                         "HP-05", "HP-06",
                     )
+        result.pop("_shield", None)
         if unresolved := result.pop("_unresolved", None):
             state.setdefault("unresolved", unresolved)
         if result.pop("_unsent", False):
@@ -451,6 +455,20 @@ async def receive_chat(body: Turn):
 
 
 if transport.PRACTICE:
+    class Screenshot(Payload):
+        session: str = Field(max_length=128)
+        image: str = Field(max_length=1_333_336, repr=False)
+
+    @app.post("/ui/ocr")
+    def screenshot(body: Screenshot):
+        from .ocr import ImageError, extract
+        if not db.snapshot("ui", body.session).get("sid"):
+            raise HTTPException(410, "Yeni söhbət başladın.")
+        try:
+            return {"text": extract(body.image)}
+        except ImageError as exc:
+            raise HTTPException(400, str(exc)) from None
+
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     @app.get("/")
