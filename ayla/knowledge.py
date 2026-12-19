@@ -10,6 +10,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .amounts import SPOKEN_NUMBERS
 from .local_ai import LocalAI
 from .openai_api import OpenAISelector
 
@@ -17,6 +18,7 @@ from .openai_api import OpenAISelector
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).lower().replace("\u0307", "")
     text = text.replace("₼", " manat ").translate(str.maketrans("əıöüçşğ", "eioucsg"))
+    text = re.sub(r"(?<![\w.,])[.,](?=\d)", "0.", text)
     text = re.sub(r"(?<=\d),(?=\d)", ".", text)
     text = re.sub(r"\be[- ]+sim", "esim", text)
     text = re.sub(r"\bdigi[- ]+max", "digimax", text)
@@ -619,7 +621,10 @@ class Knowledge:
                     if name == "policy":
                         continue
                     for w in re.findall(r"[a-zA-ZəƏğĞşŞüÜçÇöÖıİ]{3,}", text):
-                        key = _stem(normalize(w))
+                        public_word = normalize(w)
+                        if public_word in SPOKEN_NUMBERS:
+                            continue
+                        key = _stem(public_word)
                         if key and len(w) < len(self._vocabulary.get(key, " " * 32)):
                             self._vocabulary[key] = w
         self._avg = sum(self._length.values()) / len(self.docs)

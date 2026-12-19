@@ -14,6 +14,7 @@ from .constraints import no_wallet
 _ONES = ["sifir", "bir", "iki", "uc", "dord", "bes", "alti", "yeddi", "sekkiz", "doqquz"]
 _TENS = ["on", "iyirmi", "otuz", "qirx", "elli", "altmis", "yetmis", "seksen", "doxsan"]
 _VALUE = {**dict(zip(_ONES, range(10))), **dict(zip(_TENS, range(10, 100, 10)))}
+SPOKEN_NUMBERS = frozenset((*_VALUE, "yuz", "min", "milyon", "yarim", "tam"))
 _ONE = "(?:" + "|".join(_ONES) + ")"
 _TEN = "(?:" + "|".join(_TENS) + ")"
 _SMALL = rf"(?:{_TEN}(?: {_ONE})?|{_ONE})"

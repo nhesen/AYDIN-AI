@@ -134,7 +134,9 @@
   function updateAccount(a, result = {}) {
     account = a;
     plan = {days:plan?.days || 'all', wallet:result.wallet_allowed ?? true,
-      wallet_limit:result.wallet_limit ?? null,
+      wallet_limit:result.wallet_limit ?? null, reserve_mobile:result.reserve_mobile ?? 0,
+      combined_reserve:result.combined_reserve ?? 0, mobile_cap:result.mobile_cap ?? null,
+      wallet_floor:result.wallet_floor ?? 0,
       budget:result.budget ?? Math.min(Math.max(...config.packs.map(p => p.price)), a.mobile_q + a.wallet_q)};
     edits = undefined;
   }
@@ -144,11 +146,15 @@
         !Array.isArray(r.source_ids) || !r.source_ids.every(s => typeof s === 'string') ||
         typeof r.wallet_allowed !== 'boolean' || r.pending !== (r.kind === 'quote') ||
         ![r.budget, r.wallet_limit].every(n => n === null || integer(n))) throw Error('Invalid result');
+    if (![r.reserve_mobile,r.combined_reserve,r.mobile_cap,r.wallet_floor].every(n => n == null || integer(n))) {
+      throw Error('Invalid spending limit');
+    }
     if (r.account_stale) throw Error('Unverified account');
     if (r.kind !== 'quote' && r.kind !== 'success') return;
     const success = r.kind === 'success', a = success ? account : r.account, o = r.offer;
     const {choice} = planPackages({account:a, packs:config.packs, days:'all', budget:r.budget ?? o.price,
-      wallet:r.wallet_allowed, wallet_limit:r.wallet_limit, selected:o.id});
+      wallet:r.wallet_allowed, wallet_limit:r.wallet_limit, reserve_mobile:r.reserve_mobile,
+      combined_reserve:r.combined_reserve, mobile_cap:r.mobile_cap, wallet_floor:r.wallet_floor, selected:o.id});
     const fields = ['id','days','gb','price','mobile','wallet'];
     if (!choice || !fields.every(k => choice[k] === o[k])) throw Error('Invalid offer');
     if (success && (!currentQuote() || !fields.every(k => messages.at(-1).offer[k] === o[k]) ||
@@ -812,7 +818,7 @@
     }
     if (target.id === 'sample') $('#analysis').replaceChildren();
     if (target.id === 'budget') {
-      const raw = target.value.trim().replace(',', '.');
+      const raw = target.value.trim().replace(',', '.').replace(/^\./, '0.');
       const ok = /^\d{1,4}(?:\.\d{1,2})?$/.test(raw);
       target.setAttribute('aria-invalid', String(!ok));
       plan.budget = ok ? Math.round(Number(raw)*100) : null;

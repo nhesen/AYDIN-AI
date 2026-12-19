@@ -306,6 +306,9 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
                 state["budget"] = planner.budget
         with observe_selection() as trace:
             result = recover(turn, account, state)
+            if transport.PRACTICE and result and result.get("kind") == "success":
+                # A verified earlier receipt is a read, not a new account transition.
+                result["kind"] = "receipt_status"
             if result is None and (
                 (observed_quote and quote != observed_quote)
                 or (admission.quote and quote != admission.quote)
@@ -345,6 +348,8 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
             result["wallet_allowed"] = state.get("wallet", True)
             result["wallet_limit"] = state.get("wallet_limit")
             result["budget"] = state.get("budget")
+            for field in ("reserve_mobile", "combined_reserve", "mobile_cap", "wallet_floor"):
+                result[field] = state.get(field)
         if trace and transport.PRACTICE:
             result["ai_status"] = trace["status"]
             if "elapsed_ms" in trace:
@@ -476,24 +481,38 @@ if transport.PRACTICE:
         handle = secrets.token_urlsafe(24)
         with db.update("ui", handle) as data:
             data["sid"] = turn["session_id"]
+            data["issued"] = {}
         return {"session": handle, "account": public_account(account)}
 
     @app.post("/ui/message")
     def message(body: Message):
-        with db.update("ui", body.session) as data:
-            if not data.get("sid"):
-                raise HTTPException(410, "Yeni söhbət başladın.")
-            fp = key(body.message)
-            if body.planner is not None:
-                fp = key(fp, body.planner.model_dump())
-            cached = data.get("cache", {}).get(body.client_id)
-            if cached:
-                if cached[0] != fp:
-                    raise HTTPException(409, "Təkrar sorğu uyğun gəlmir.")
-                return cached[1]
-            turn = practice_turn({"session_id": data["sid"], "message": body.message})
+        fp = key(body.message)
+        if body.planner is not None:
+            fp = key(fp, body.planner.model_dump())
+        with db.update("ui-serial", body.session):
+            with db.update("ui", body.session) as data:
+                if not data.get("sid"):
+                    raise HTTPException(410, "Yeni söhbət başladın.")
+                cached = data.get("cache", {}).get(body.client_id)
+                if cached:
+                    if cached[0] != fp:
+                        raise HTTPException(409, "Təkrar sorğu uyğun gəlmir.")
+                    return cached[1]
+                # Legacy sessions have no record of IDs evicted from their
+                # response cache. A new session starts with a complete ledger.
+                if "issued" not in data:
+                    raise HTTPException(410, "Yeni söhbət başladın.")
+                digest = key(body.client_id)
+                if digest in data["issued"]:
+                    raise HTTPException(409, "Bu sorğu artıq qəbul edilib.")
+                data["issued"][digest] = True
+                sid = data["sid"]
+            # Commit the reservation before allocating a signed turn. An
+            # interrupted request must never allocate another payment turn.
+            turn = practice_turn({"session_id": sid, "message": body.message})
             result = process(turn, planner=body.planner)
             if not result.get("account"):
                 raise HTTPException(503, "Hesab əlçatan deyil.")
-            remember(data, body.client_id, fp, result)
+            with db.update("ui", body.session) as data:
+                remember(data, body.client_id, fp, result)
             return result

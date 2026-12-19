@@ -92,6 +92,15 @@ class DialoguePlannerTests(unittest.TestCase):
             self.assertNotIn(secret, sent)
         self.assertIn("3 gb", sent)
 
+    def test_spoken_numbers_removed_from_current_and_stored_model_input(self):
+        self.state["topics"] = ["nomrem sifir alti yeddi", "budce otuz iki manat"]
+        self.ask("Nömrəm sıfır dörd altı. Büdcəm iyirmi üç manatdır. İki GB necədir?")
+        data = json.loads(self.last_payload()["input"])
+        self.assertIn("2 gb", data["now"])
+        self.assertEqual(data["previous"], ["nomrem", "budce manat"])
+        for row in [data["now"], *self.state["topics"]]:
+            self.assertFalse(set(row.split()) & {"sifir", "dord", "alti", "yeddi", "otuz", "iki", "iyirmi", "uc"})
+
     def test_private_turns_never_become_follow_up_context(self):
         for message in (
             "Təsdiq kodum 1111, balansımı göstər",

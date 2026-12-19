@@ -1506,6 +1506,14 @@ def _respond(turn, a, state, decision):
         and has("tezele|yenile")
     ):
         code = a["tariff"]
+        if code not in TARIFFS:
+            if code.startswith("OLD-") and code in DOC:
+                return say(
+                    f"{DOC[code]['title']}. {DOC[code]['text']} "
+                    "Vaxtından əvvəl yenilənmənin bonuslara təsirini dəqiqləşdirmək üçün dəstəyə müraciət edin.",
+                    code, "SUP-01",
+                )
+            return evidence("SUP-01")
         rule = "TAR-07" if code == "DM-01" else "TAR-06"
         return say(f"Cari tarifiniz {TARIFFS[code]} tarifidir. " + DOC[rule]["text"], code, rule)
     if comparison := compare(s, a, DOC):

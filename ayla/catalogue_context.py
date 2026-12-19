@@ -450,6 +450,10 @@ def _periods(s, a, refs, context, kb):
             )
         if len(old) == 1 and len(named) == 1:
             k = named[0]
+            # Archived records cover several variants. Their first fee and
+            # allowance cannot identify the subscriber's current variant.
+            if not k.startswith(("DM-", "PP-")):
+                return _answer(kb, list(dict.fromkeys([k, code])))
             text = normalize(kb.docs[k]["text"])
             minutes = _allowances(text)[0] - old[0][0]
             price = old[0][1] - _fees(kb, k)[0]

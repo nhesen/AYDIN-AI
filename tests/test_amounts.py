@@ -61,6 +61,14 @@ class AmountTests(unittest.TestCase):
             ]
         )
 
+    def test_fraction_without_integer_part(self):
+        self.check([
+            ("Büdcəm ,30 AZN.", {"budget": 30}),
+            ("Pulqabımdan maksimum .30 manat tut.", {"wallet_limit": 30}),
+            ("Balansımda ,30 AZN qalsın.", {"reserve_mobile": 30}),
+            ("Büdcəm 1,30 AZN.", {"budget": 130}),
+        ])
+
     def test_remainders(self):
         self.check(
             [

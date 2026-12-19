@@ -8,6 +8,7 @@ import time
 from functools import lru_cache
 
 from . import openai_api as api
+from .amounts import SPOKEN_NUMBERS
 from .constraints import asks_for_quote_amount, consent, offers_code, qualified_consent
 from .knowledge import normalize
 
@@ -102,6 +103,10 @@ def project(raw, kb):
             ):
                 result.append(t)
             continue
+        # Numeric data stays local. normalize() already maps supported public
+        # package sizes (e.g. "iki GB") to the unit-qualified digit path.
+        if t in SPOKEN_NUMBERS:
+            continue
         if t in words:
             result.append(t)
         else:
@@ -127,7 +132,7 @@ def question(kb, raw, state):
         return None
     # Only earlier projections of the customer's own service terms. No account
     # snapshot, prior generated reply, state fields, or identifiers.
-    prior = state.get("topics", [])[-2:]
+    prior = [safe for topic in state.get("topics", [])[-2:] if (safe := project(topic, kb))]
     state["topics"] = [*prior[-1:], current]
     return {"previous": prior, "now": current}
 

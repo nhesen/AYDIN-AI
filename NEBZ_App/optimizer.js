@@ -1,5 +1,5 @@
 /* This is a preview calculated from the last server snapshot. It never executes a purchase. */
-function planPackages({account:a,packs,budget,days,wallet,wallet_limit=null,selected}){
+function planPackages({account:a,packs,budget,days,wallet,wallet_limit=null,reserve_mobile=0,combined_reserve=0,mobile_cap=null,wallet_floor=0,selected}){
  const last=a.packs.at(-1);
  const active=last&&packs.find(p=>p.id===last.pack_id);
  const available=a.mobile_q+(wallet?a.wallet_q:0);
@@ -12,6 +12,10 @@ function planPackages({account:a,packs,budget,days,wallet,wallet_limit=null,sele
   else if(!Number.isSafeInteger(budget)||budget<0)reason='Büdcəni daxil edin';
   else if(wallet&&wallet_limit!==null&&fromWallet>wallet_limit)reason='Pulqabı limiti '+amount(wallet_limit);
   else if(p.price>available)reason=(!wallet?'Mobildə ':'')+amount(p.price-available)+' çatmır';
+  else if(a.mobile_q-mobile<reserve_mobile)reason='Mobil balansda '+amount(reserve_mobile)+' qalmalıdır';
+  else if(a.mobile_q+a.wallet_q-p.price<combined_reserve)reason='İki hesabda cəmi '+amount(combined_reserve)+' qalmalıdır';
+  else if(mobile_cap!==null&&mobile>mobile_cap)reason='Mobil xərc limiti '+amount(mobile_cap);
+  else if(a.wallet_q-fromWallet<wallet_floor)reason='Pulqabında '+amount(wallet_floor)+' qalmalıdır';
   else if(p.price>budget)reason='Büdcədən '+amount(p.price-budget)+' çox';
   return {...p,mobile,wallet:fromWallet,reason};
  });
