@@ -44,6 +44,27 @@ class SubmissionRegressions(unittest.TestCase):
         self.assertIn('NET-29', reply['source_ids'])
         self.assertIn('*100*0#', reply['reply'])
 
+    def test_negated_renewal_allows_explicit_full_cancellation(self):
+        for question, code in (
+            ('2 GB paketin yenilənməsini deyil, özünü ləğv et', 'NET-11'),
+            ('3 GB paketin yenilənməsini deyil, özünü ləğv et', 'NET-29'),
+            ('3 GB paketin avtomatik yenilənməsi lazım deyil, paketi dərhal ləğv et', 'NET-29'),
+            ('Bütün internet paketlərinin yenilənməsini deyil, özünü ləğv et', 'NET-29'),
+            ('Günlük paketin yenilənməsini deyil, özünü ləğv et', 'NET-15'),
+        ):
+            with self.subTest(question=question):
+                reply = self.ask(question)
+                self.assertIn(code, reply['source_ids'])
+                self.assertNotIn('pending', self.state)
+        self.charge.assert_not_called()
+
+    def test_denied_corporate_profile_clears_previous_claim(self):
+        self.ask('Nömrəm korporativdir.')
+        self.assertTrue(self.state['corporate'])
+        self.ask('Mənim korporativ nömrəm yoxdur.')
+        self.assertFalse(self.state.get('corporate'))
+        self.assertEqual(self.ask('2 GB al')['kind'], 'quote')
+
     def test_daily_renewal_does_not_suggest_deleting_pack(self):
         reply = self.ask('1,5 GB günlük paketin avtomatik yenilənməsini ləğv et.')
         self.assertIn('NET-14', reply['source_ids'])
@@ -53,7 +74,9 @@ class SubmissionRegressions(unittest.TestCase):
     def test_general_corporate_faq_does_not_change_personal_account(self):
         for question in ('Korporativ nömrələrdə həftəlik paket olur?',
                          'Şirkət nömrəsində 2 GB paket almaq olarmı?',
-                         'Əgər nömrəm korporativdirsə, 2 GB ala bilərəm?'):
+                         'Əgər nömrəm korporativdirsə, 2 GB ala bilərəm?',
+                         'Mənim korporativ nömrəm yoxdur.',
+                         'Nömrəm korporativdir?'):
             with self.subTest(question=question):
                 self.state = {}
                 self.ask(question)
@@ -69,9 +92,26 @@ class SubmissionRegressions(unittest.TestCase):
         self.ask('Korporativ deyil, şəxsi nömrədir.')
         self.assertEqual(self.ask('2 GB al')['kind'], 'quote')
 
+    def test_payment_negation_does_not_erase_corporate_profile(self):
+        for message in (
+            'Nömrəm korporativdir, pulqabından yox, mobil balansdan 2 GB al.',
+            'Nömrəm korporativdir, 2 GB yox, 3 GB al.',
+        ):
+            with self.subTest(message=message):
+                self.state = {}
+                self.ask(message)
+                self.assertTrue(self.state.get('corporate'))
+                self.ask('2 GB al')
+                self.assertNotIn('pending', self.state)
+        self.charge.assert_not_called()
+
     def test_both_purchase_counts_are_bound_to_their_packages(self):
         for question in ('4 dəfə 3 GB ilə 2 dəfə 6 GB arasında qiymət fərqi nədir?',
-                         'İki dəfə 6 GB ilə dörd dəfə 3 GB arasında qiymət fərqi nədir?'):
+                         'İki dəfə 6 GB ilə dörd dəfə 3 GB arasında qiymət fərqi nədir?',
+                         '3 GB paketini 4 dəfə və 2 dəfə 6 GB almağın qiymət fərqi nədir?',
+                         '4 dəfə 3 GB və 6 GB paketini 2 dəfə almağın qiymət fərqi nədir?',
+                         '3 GB paketini 4 dəfə və 6 GB paketini 2 dəfə almağın qiymət fərqi nədir?',
+                         '4 dəfə 3 GB 2 dəfə 6 GB qiymət fərqi nədir?'):
             with self.subTest(question=question):
                 reply = self.ask(question)['reply']
                 self.assertIn('36,00 AZN', reply)

@@ -218,6 +218,10 @@ def _send(body, timeout, parse):
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         if available(timeout) <= 0:
             return None, "slow", None
+        conn.connect()
+        conn.auto_open = False
+        if available(timeout) <= 0:
+            return None, "slow", None
         conn.request(
             "POST",
             "/v1/responses",

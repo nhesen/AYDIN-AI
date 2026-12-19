@@ -394,6 +394,16 @@ def _decline_nonrenewing_order(pack):
     )
 
 
+def _rejects_renewal_cancellation(s):
+    renewal = r"(?:yenilen|tezelen|uzadil|uzan|tekrarlan)\w* "
+    if re.search(renewal + r"(?:deyil|yox)\b", s):
+        return True
+    return bool(
+        re.search(renewal + r"(?:lazim|gerek) (?:deyil|yox)\b", s)
+        and re.search(r"\b(?:paketi|ozunu) (?:derhal |tam |butunlukde )?(?:legv et|sil|deaktiv et)", s)
+    )
+
+
 def stop_renewal(a, s, sizes, days):
     weekly = days == 7 or 2 in sizes
     monthly = days == 28 or any(size in (3, 6, 12, 30, 56) for size in sizes)
@@ -407,6 +417,9 @@ def stop_renewal(a, s, sizes, days):
             "GEN-02",
             suggestions=["Həftəlik yenilənməni dayandır", "28 günlük paketi dayandır"],
         )
+    if _rejects_renewal_cancellation(s):
+        code = "NET-11" if weekly else "NET-29"
+        return say(DOC[code]["text"] + " Hesabda dəyişiklik etmədim.", code, "HP-01")
     if re.search("yenilen|tezelen|uzadil|uzan|tekrarlan", s):
         code = "NET-10" if weekly else "NET-07"
         return say(DOC[code]["text"] + " Hesabda dəyişiklik etmədim.", code, "HP-01")
@@ -769,7 +782,7 @@ def _respond(turn, a, state, decision):
         if prior and not service_end and has(_NO_RENEWAL):
             return _decline_nonrenewing_order(prior)
         if service_end:
-            renewal_only = has("yenilen|tezelen|uzadil|uzan|tekrarlan")
+            renewal_only = has("yenilen|tezelen|uzadil|uzan|tekrarlan") and not _rejects_renewal_cancellation(s)
             if renewal_only and has("butun|hamisi") and has("internet paket|paketler"):
                 return say(
                     "Hesabda dəyişiklik etmədim. " + evidence("NET-07", "NET-10", "NET-14")["reply"],
@@ -874,7 +887,7 @@ def _respond(turn, a, state, decision):
             *(p["id"] for p in menu),
         )
     if a and not accepted:
-        if denied := eligibility(s, a, prior, state, sizes, request, KB):
+        if denied := eligibility(s, a, prior, state, sizes, request, KB, question="?" in raw):
             return denied
         if not request and (prices := compare_costs(s, a, state, sizes, days, KB)):
             return prices

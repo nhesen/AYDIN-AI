@@ -262,6 +262,10 @@
     finally { busy = false; }
   }
 
+  function announce(text) {
+    $('#announcement').textContent = displayText(text);
+  }
+
   async function send(raw) {
     const text = redact(raw.trim());
     if (busy || !text || ticket.pending || ticket.check) return;
@@ -288,7 +292,7 @@
       rememberTopic(item);
       updateAccount(r.account, r);
       open('chat');
-      $('#announcement').textContent = item.reply;
+      announce(item.reply);
     } catch (e) {
       // One read-only check after a lost approval. Never send the approval again.
       if (checkingApproval && navigator.onLine && ticket.pending && ![401,403,404,409,410].includes(e.status)) {
@@ -749,6 +753,7 @@
     if (act === 'summary') return supportSummary();
     if (act === 'privacy') {
       privateBalance = !privateBalance;
+      $('#announcement').textContent = '';
       homeCards();
       const orders = receipts();
       panel.querySelectorAll('.nabz-history-row strong').forEach((el,i) => {

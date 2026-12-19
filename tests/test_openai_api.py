@@ -61,7 +61,12 @@ class OpenAIClientTests(unittest.TestCase):
 
     def test_wire_format_and_endpoint(self):
         self.assertEqual(OpenAISelector().choose("balans", self.options), "B")
-        self.https.assert_called_once_with("api.openai.com", timeout=CHAT_LIMIT)
+        self.https.assert_called_once()
+        self.assertEqual(self.https.call_args.args, ("api.openai.com",))
+        self.assertGreater(self.https.call_args.kwargs["timeout"], 0)
+        self.assertLessEqual(self.https.call_args.kwargs["timeout"], CHAT_LIMIT)
+        self.conn.connect.assert_called_once()
+        self.assertFalse(self.conn.auto_open)
         method, path, data, headers = self.conn.request.call_args.args
         self.assertEqual((method, path), ("POST", "/v1/responses"))
         self.assertEqual(headers["Authorization"], "Bearer fake-local-value")

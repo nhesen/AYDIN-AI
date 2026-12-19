@@ -12,6 +12,7 @@ const context = {
   navigator:{onLine:true},
 };
 const injected = source.replace(/\}\)\(\);\s*$/, `
+  globalThis.announce = announce;
   globalThis.renderPrivacy = (hidden, items) => {
     privateBalance = hidden;
     config = {sources:{}};
@@ -39,8 +40,13 @@ for (const html of [hidden.chat, hidden.history]) {
   assert.match(html, /28 gün/);
 }
 // Hide before clipping a long history preview, even if the unit crosses the cutoff.
+context.announce(balance.reply);
+assert.doesNotMatch(stub.textContent, /6,00|5,00/);
+assert.match(stub.textContent, /••••/);
 const long = {...balance, reply:'x'.repeat(103)+'6,00 AZN qalıb'};
 assert.doesNotMatch(context.renderPrivacy(true,[long]).history, /6,00/);
 assert.deepEqual(context.renderPrivacy(false,[balance,quote]), visible);
+context.announce(balance.reply);
+assert.equal(stub.textContent, balance.reply);
 assert.equal(balance.reply,'Mobil balans 6,00 AZN, pulqabı 5,00 AZN.');
 console.log('Privacy renderers: balances, quotes, summaries and history hidden; amounts restored; GB/days preserved.');

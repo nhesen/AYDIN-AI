@@ -1,5 +1,6 @@
 """An expired hybrid lookup cannot launch a subsequent paid model request."""
 import os
+import http.client
 import threading
 import unittest
 from unittest.mock import patch
@@ -46,3 +47,25 @@ class HybridDeadlineTests(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 vector_store.embed(['tarif'], 2)
         self.http.assert_not_called()
+
+    def test_connect_expiry_prevents_chat_and_embedding_dispatch(self):
+        # Retain stdlib request/send: a mocked request would hide implicit connect.
+        now = [0.0]
+        sent = []
+        class Socket:
+            def sendall(self, data):
+                sent.append(data)
+            def close(self):
+                pass
+        class SlowConnect(http.client.HTTPConnection):
+            def connect(self):
+                now[0] += 1.0
+                self.sock = Socket()
+        with patch('ayla.deadline.monotonic', side_effect=lambda: now[0]), \
+             patch('http.client.HTTPSConnection', SlowConnect):
+            with turn_budget(.05):
+                self.assertEqual(openai_api._send({}, 2, lambda value:value)[1], 'slow')
+            self.assertEqual(sent, [])
+            with turn_budget(.05), self.assertRaises(TimeoutError):
+                vector_store.embed(['tarif'], 2)
+            self.assertEqual(sent, [])

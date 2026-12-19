@@ -15,7 +15,7 @@ _COUNT = {"bir": 1, "iki": 2, "uc": 3, "dord": 4, "bes": 5, "alti": 6}
 _QUANTITY = r"(bir|iki|uc|dord|bes|alti|\d{1,2}) (?:defe|dene|ed[eə]d)"
 
 
-def eligibility(s, a, prior, state, sizes, order, kb):
+def eligibility(s, a, prior, state, sizes, order, kb, *, question=False):
     """Conditions that invalidate an old quote or rule out a new one."""
 
     def has(pattern):
@@ -44,9 +44,16 @@ def eligibility(s, a, prior, state, sizes, order, kb):
         r"\b(?:menim )?(?:nomrem|xettim) (?:korporativdir|sirketindir)\b|"
         r"\bmen korporativ (?:abuneciyem|musteriyem)\b"
     )
-    category_question = has(r"\b(?:eger|olsa|olarsa|olduqda|olsaydi|olsam|sayilir|nedir)\b") or s.endswith(" mi")
-    if personal_category and not category_question and not has("deyil|sexsi nomre"):
-        state["corporate"] = True
+    category_question = question or has(r"\b(?:eger|olsa|olarsa|olduqda|olsaydi|olsam|sayilir|nedir)\b") or s.endswith(" mi")
+    category_denied = has(
+        r"\b(?:(?:korporativ|sirket) nomre\w*|"
+        r"(?:nomrem|xettim) (?:korporativ(?:dir)?|sirket(?:indir)?)) (?:deyil|yox|yoxdur)\b"
+    )
+    if not category_question:
+        if category_denied:
+            state.pop("corporate", None)
+        elif personal_category:
+            state["corporate"] = True
     if state.get("corporate") and (
         selected
         and selected.get("days") == 7
@@ -164,15 +171,18 @@ def comparison(s, a, state, sizes, days, kb):
     if not (has("ferq|ucuz|baha|muqayise") and len(set(sizes)) == 2 and all(x in _BY_GB for x in sizes)):
         return None
     counts = {}
-    for match in re.finditer(_QUANTITY + r" (?:\w+ ){0,2}?(\d+) gb", s):
+    used_quantities = set()
+    # Only package modifiers may separate a prefix count from its size;
+    # conjunctions belong to the next comparison operand.
+    for match in re.finditer(_QUANTITY + r" (?:(?:ayri|ayrica|ardicil) )?(\d+) gb", s):
         size = int(match[2])
         if size in _BY_GB:
             counts[size] = count(match[1])
-    if not counts:
-        for match in re.finditer(r"(\d+) gb(?: paket\w*)? (?:paketini )?" + _QUANTITY, s):
-            size = int(match[1])
-            if size in _BY_GB:
-                counts[size] = count(match[2])
+            used_quantities.add(match.span(1))
+    for match in re.finditer(r"(\d+) gb(?: paket\w*)? (?:paketini )?" + _QUANTITY, s):
+        size = int(match[1])
+        if size in _BY_GB and match.span(2) not in used_quantities:
+            counts[size] = count(match[2])
     if not counts or not any(n > 1 for n in counts.values()):
         return None
     pair = [_BY_GB[n] for n in dict.fromkeys(sizes)]

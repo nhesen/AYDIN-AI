@@ -45,6 +45,10 @@ def embed(texts, timeout):
         body = json.dumps({"model": MODEL, "input": texts, "dimensions": DIM, "encoding_format": "float"})
         if available(timeout) <= 0:
             raise TimeoutError("Embedding work budget expired")
+        conn.connect()
+        conn.auto_open = False
+        if available(timeout) <= 0:
+            raise TimeoutError("Embedding work budget expired")
         conn.request(
             "POST",
             "/v1/embeddings",

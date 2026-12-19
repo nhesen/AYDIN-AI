@@ -165,10 +165,11 @@ class WithdrawalTests(unittest.TestCase):
         result = self.reject(
             "1,5 GB günlük internetim yenilənməsin istəyirəm. Trafiki saxlayım, MINUS yoxsa STOP GUN?"
         )
-        self.assertTrue({"NET-14", "NET-15"} <= set(result["source_ids"]))
+        self.assertIn("NET-14", result["source_ids"])
+        self.assertNotIn("NET-15", result["source_ids"])
         self.assertIn("MINUS", result["reply"])
-        self.assertIn("STOP GUN", result["reply"])
-        self.assertIn("silinir", result["reply"])
+        self.assertNotIn("STOP GUN", result["reply"])
+        self.assertIn("Qalıq trafik müddətin sonunadək saxlanılır", result["reply"])
 
     def test_fresh_order_after_withdrawal_still_requires_confirmation(self):
         self.reject("3 GB paketimin avtomatik yenilənməsindən imtina etmək istəyirəm.", "NET-01")
