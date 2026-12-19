@@ -9,4 +9,4 @@ COPY ayla/ ayla/
 COPY kit/kb/jsonl/ kit/kb/jsonl/
 USER 10001:10001
 EXPOSE 8080
-CMD ["sh", "-c", "test -n \"$HP_URL\" || { echo 'HP_URL is required' >&2; exit 1; }; export AYDIN_PRACTICE=0; exec python -m uvicorn ayla.api:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --no-access-log"]
+CMD ["python", "-m", "ayla.event"]

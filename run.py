@@ -1,4 +1,4 @@
-"""One-command loopback launcher. Production deployments use ayla.api:app directly."""
+"""One-command loopback launcher. Evaluation containers use python -m ayla.event."""
 
 from __future__ import annotations
 
@@ -128,12 +128,19 @@ def check_openai() -> int:
 
 
 def start(args):
+    event = getattr(args, "event", False)
+    if event:
+        from ayla.event import account_base
+
+        event_url = account_base(os.environ.get("HP_URL"))
     provider = os.environ.get("AYDIN_PROVIDER", "").strip().lower()
     if getattr(args, "openai", False):
         provider = "openai"
     elif not provider:
         interactive = not args.no_browser and sys.stdin is not None and sys.stdin.isatty()
-        provider = "openai" if interactive or os.environ.get("OPENAI_API_KEY", "").strip() else "qwen"
+        provider = (
+            "openai" if event or interactive or os.environ.get("OPENAI_API_KEY", "").strip() else "qwen"
+        )
     # Do not create a sandbox or start a process if the API cannot bind.
     check_port(args.port)
     key = openai_key() if provider == "openai" else None
@@ -141,7 +148,9 @@ def start(args):
     with temporary_environment(OPENAI_API_KEY=None), ExitStack() as stack:
         env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1", AYDIN_PROVIDER=provider)
         services = []
-        if not env.get("HP_URL", "").strip():
+        if event:
+            env.update(HP_URL=event_url, AYDIN_PRACTICE="0")
+        elif not env.get("HP_URL", "").strip():
             if args.service_port == args.port:
                 raise RuntimeError("İki xidmət üçün fərqli port seçin.")
             check_port(args.service_port, "--service-port")
@@ -210,6 +219,8 @@ def start(args):
         )
         base = f"http://{HOST}:{args.port}"
         print("AYDIN AI", base + ("/" if practice else "/chat"), flush=True)
+        if event:
+            print("Qiymətləndirmə rejimi aktivdir. Təhvil üçün ayrıca açıq HTTPS /chat ünvanı lazımdır.", flush=True)
         print("Dayandırmaq üçün Ctrl+C basın.", flush=True)
         if practice and not args.no_browser:
             try:
@@ -226,6 +237,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=port_number, default=8080)
     parser.add_argument("--service-port", type=port_number, default=8765)
+    parser.add_argument("--event", action="store_true", help="Təşkilatçıların hesab xidməti ilə işə sal")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--openai", action="store_true", help="OpenAI ilə başlat")
     parser.add_argument(

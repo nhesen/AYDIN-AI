@@ -65,6 +65,32 @@ class LauncherTests(unittest.TestCase):
                 self.assertEqual(self.launch.call_args.args[1]["AYDIN_PRACTICE"], expected)
                 self.assertEqual(self.browser.called, expected == "1")
 
+    def test_event_launches_only_the_api_and_is_scoped_to_its_child(self):
+        os.environ.update(OPENAI_API_KEY="test-only-value", AYDIN_PRACTICE="1")
+        self.assertEqual(self.cli("--event"), 0)
+        self.launch.assert_called_once()
+        command, env = self.launch.call_args.args[:2]
+        self.assertIn("ayla.api:app", command)
+        self.assertIn("--no-access-log", command)
+        self.assertEqual(env["HP_URL"], "https://related-chair-salvaging.ngrok-free.dev")
+        self.assertEqual(env["AYDIN_PRACTICE"], "0")
+        self.assertEqual(env["AYDIN_PROVIDER"], "openai")
+        self.assertNotIn("HP_URL", os.environ)
+        self.assertEqual(os.environ["AYDIN_PRACTICE"], "1")
+        self.browser.assert_not_called()
+        self.assertNotIn("test-only-value", str(self.output.call_args_list))
+        script = (run.ROOT / "EVENT.cmd").read_text(encoding="ascii")
+        self.assertIn('call "%~dp0BASLA.cmd" --event --openai %*', script)
+        self.assertNotIn("OPENAI_API_KEY", script)
+
+    def test_event_rejects_practice_url_and_route_before_prompting(self):
+        self.terminal.isatty.return_value = True
+        for url in ("http://127.0.0.1:8765", "https://event.test/chat"):
+            os.environ["HP_URL"] = url
+            self.assertEqual(self.cli("--event"), 1)
+        self.prompt.assert_not_called()
+        self.launch.assert_not_called()
+
     def test_no_browser(self):
         self.args.no_browser = True
         run.start(self.args)

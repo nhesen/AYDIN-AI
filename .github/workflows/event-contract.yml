@@ -1,0 +1,62 @@
+name: HackProp event contract
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/event-contract.yml"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "ayla/event.py"
+      - "tests/test_event_contract.py"
+permissions:
+  contents: read
+jobs:
+  event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build evaluation image
+        run: docker build -t ayla-event .
+      - name: Check event API without internet, credentials or practice data
+        run: |
+          set -eu
+          docker run -d --name ayla --network none -e PORT=9005 -e AYDIN_PROVIDER=qwen -e AYDIN_OLLAMA=off ayla-event
+          trap 'docker logs ayla && docker rm -f ayla' EXIT
+          docker exec -i ayla python - <<'PY'
+          import http.client
+          import json
+          import time
+          from pathlib import Path
+          assert not Path("static").exists()
+          assert not Path("kit/accounts.json").exists()
+          def request(method, path, expected):
+              conn = http.client.HTTPConnection("127.0.0.1", 9005, timeout=2)
+              try:
+                  conn.request(method, path, None if method == "GET" else "{}", {"Content-Type": "application/json"})
+                  response = conn.getresponse()
+                  assert response.status == expected, (path, response.status)
+                  return json.loads(response.read())
+              finally:
+                  conn.close()
+          for _ in range(60):
+              try:
+                  health = request("GET", "/health", 200)
+                  break
+              except ConnectionRefusedError:
+                  time.sleep(0.25)
+          else:
+              raise RuntimeError("No startup response")
+          assert health["practice"] is False and health["sources"] == 161
+          request("GET", "/ui/config", 404)
+          request("POST", "/practice/turn", 404)
+          request("POST", "/practice/report", 404)
+          request("POST", "/chat", 400)
+          print("Event server ready, practice routes disabled")
+          PY
+      - name: Run local event contract with rotating synthetic tokens
+        run: |
+          docker run --rm --network none -v "$PWD:/src:ro" -w /src ayla-event python -m unittest -v tests.test_event_contract tests.test_launcher

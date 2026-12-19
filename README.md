@@ -9,6 +9,8 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 3. OpenAI rejimində `OPENAI_API_KEY` təyin edilməyibsə, terminal açarı istəyəcək. Öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar yalnız həmin sessiyada istifadə olunur və fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
 4. Lokal hesab xidməti və tətbiq birlikdə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) səhifəsinə keç. Serveri dayandırmaq üçün terminalda Ctrl+C bas. Lokal demonu yenidən başladanda sınaq hesabları ilkin vəziyyətə qayıdır.
 
+**İlkin və yekun qiymətləndirmədə** [EVENT.cmd](EVENT.cmd) işə salınır. Bu rejim lokal veb-demo açmır. [Qiymətləndirmə serveri](#qiymətləndirmə-serveri) bölməsində server və təhvil ünvanları izah olunub.
+
 ### OpenAI ilə sınaq
 
 | Windows-da işə sal | Model | Rejim | PowerShell-də bir sorğu ilə yoxla |
@@ -269,7 +271,15 @@ Bu kiçik model sınaqlarında hesab xidməti çağırılmır. Sürət kompüter
 
 ## Qiymətləndirmə serveri
 
-Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi təyin et. Sona `/chat`, `/account` və ya `/activate` əlavə etmə. [API sənədi](kit/API.md) sorğu və cavab sxemlərini izah edir.
+| Məqsəd | Başlanğıc | Hesab xidməti |
+| --- | --- | --- |
+| Lokal məşq | `BASLA.cmd` və ya `LOCAL.cmd` | `HP_URL` boş olanda ayrıca simulyator avtomatik başlayır. Standart ünvan `http://127.0.0.1:8765` olur. |
+| İlkin və yekun yoxlama | `EVENT.cmd` və ya `python run.py --event --openai` | Windows-da API yalnız `127.0.0.1` üzərində işləyir. Brauzer və lokal simulyator açılmır. |
+| Hostinq | Docker və ya `python -m ayla.event` | Server `PORT` dəyişənini oxuyur. Bir proses işləyir, lokal sınaq rejimi bağlıdır. |
+
+Təşkilatçıların hesab xidməti üçün standart dəyər `HP_URL=https://related-chair-salvaging.ngrok-free.dev` olur. Bu dəyər [ayla/event.py](ayla/event.py) faylında yalnız qiymətləndirmə üçün seçilir. Təşkilatçılar ünvanı dəyişsə, serverdə `HP_URL` dəyişənini yeni HTTPS baza ünvanı ilə əvəz et. Sonuna `/chat`, `/account` və ya `/activate` əlavə etmə. Köhnə lokal dəyər qalıbsa PowerShell-də `Remove-Item Env:HP_URL -ErrorAction SilentlyContinue` işlət.
+
+Təhvil üçün komandanın **öz tətbiqinin** tam HTTPS `/chat` ünvanını ver. Təşkilatçılar ora `session_id`, `request_id`, `message` və yeni `account_token` göndərir. Backend həmin tokenlə `GET /account` çağırır. Təsdiqdən sonra uyğun təklif üçün `POST /activate` göndərir. Qiymətləndirmə zamanı `/practice/turn` və `/practice/report` istifadə olunmur. Onların 404 qaytarması gözlənilir. [API müqaviləsi](kit/API.md)
 
 | Dəyişən | Təyinat |
 | --- | --- |
@@ -283,7 +293,6 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `OPENAI_API_KEY` | Serverdə OpenAI sorğuları üçün istifadə olunur. `run.py` açarı interaktiv terminalda gizli qəbul edə bilir. |
 | `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |
 | `AYDIN_WARMUP=1` | Başlanğıcda Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |
-
 | `OLLAMA_MODEL` | Standart seçim `qwen3:4b-instruct` |
 | `AYDIN_EMBED_MODEL` | Boş olduqda vektor axtarışı sönür. Lokal `bge-m3` seçilərsə indeks ilk ehtiyacda arxa planda qurulur. |
 
@@ -291,24 +300,26 @@ Qwen sorğusu yarımçıq qalanda Ayla Python qaydaları ilə cavab verir. Ollam
 
 [.env.example](.env.example) nümunədir. Dəyərləri terminalda və ya hostinqin mühit dəyişənlərində təyin et. Kod avtomatik .env oxumur.
 
+[railway.json](railway.json) Docker quruluşunu və `/health` başlanğıc yoxlamasını seçir. Hostinqdə server üçün `OPENAI_API_KEY` məxfi dəyişənini təyin et. Açarsız yerli qaydaları işə salmaq istəyirsənsə `AYDIN_PROVIDER=qwen` seç. Eyni vaxtda bir nüsxə işlət. Yenidən başlatmalar arasında dialoqları saxlamaq üçün `REDIS_URL` və ya `/var/lib/aydin` üçün yazıla bilən daimi disk lazımdır. Təhvil verilən versiyada avtomatik yeniləməni söndür.
+
 ```sh
-python -m uvicorn ayla.api:app --host 0.0.0.0 --port 8080 --workers 1 --no-access-log
+python -m ayla.event
 ```
 
-Docker üçün hostda `HP_URL` və `OPENAI_API_KEY` təyin et. Aşağıdakı əmr açarın dəyərini komanda sətrinə yazmadan onu konteynerə ötürür.
+Docker ilə lokal yoxlamada açarı host mühitindən ötür. Bu əmr yalnız lokal portu açır.
 
 ```sh
 docker build -t aydin-ai .
-docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL -e OPENAI_API_KEY -e AYDIN_PROVIDER=openai -e AYDIN_OPENAI_MODE=fast aydin-ai
+docker run --rm -p 127.0.0.1:8080:8080 -e OPENAI_API_KEY aydin-ai
 ```
 
-OpenAI olmadan işlətmək üçün yalnız `HP_URL` təyin et və `docker run --rm -p 127.0.0.1:8080:8080 -e HP_URL -e AYDIN_PROVIDER=qwen aydin-ai` əmrini işlət.
+Müstəqil sınaq üçün `python -m unittest tests.test_event_contract -v` işlət. Test rəsmi simulyatoru lokal `--event` rejimində başladır. Tokeni hər mesajda yeniləyir, 6 + 3 AZN bölgüsünü, qəbzi, təkrar sorğunu və bağlı məşq ünvanlarını yoxlayır. Təşkilatçıların uzaq serverinə sorğu göndərmir.
 
 Docker obrazında yalnız qiymətləndirmə API-si və bilik bazası var. Ollama yalnız eyni şəbəkə məkanındakı `127.0.0.1:11434` ünvanına qoşulur. Standart konteynerdə ayrıca Ollama işləmir. Lokal model üçün birbaşa Python ilə başlamaq daha rahatdır.
 
 `GET /health` tətbiq və indeksin vəziyyətini göstərir. Hesab xidməti ilə bağlantını ayrıca yoxla. Xaricə HTTPS vasitəsilə yalnız `POST /chat` çıxar. Sorğu gövdəsinin jurnala yazılmasını söndür. Cavab yalnız `reply` və `source_ids` sahələrindən ibarətdir.
 
-Təhvil üçün təşkilatçının verdiyi komanda kodunu, tam HTTPS ünvanını və həmin kodla adlandırılmış ZIP-i istifadə et. Arxivə məxfi dəyər, hesab tarixçəsi və model çəkiləri daxil etmə. Təhvil vaxtı 19 dekabr 2026, Bakı vaxtı ilə 22:00-dır. Yoxlama bitənədək eyni versiyanı işlək saxla.
+Qapalı təhvil üçün komanda kodu ilə adlandırılmış UTF-8 mətn faylında `team`, `name`, `url` və `build` sahələrini doldur. Öz hostinqində işləyirsənsə eyni kodla adlandırılmış ZIP-i əlavə et. Təşkilatçılar nüsxəni saxlayırsa onların təsdiqlədiyi identifikatoru yaz. Arxivə məxfi dəyər, hesab tarixçəsi və model çəkiləri daxil etmə. Təhvil vaxtı 19 dekabr 2026, Bakı vaxtı ilə 22:00-dır. Yoxlama bitənədək eyni versiyanı işlək saxla.
 
 ## Repolardakı yanaşmaların tətbiqi
 
