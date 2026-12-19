@@ -7,7 +7,9 @@ import re
 import secrets
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
+from typing import NamedTuple
 
 import anyio
 from fastapi import FastAPI, HTTPException, Request
@@ -25,7 +27,9 @@ from .dialogue_ai import respond
 from .ingress import IngressMiddleware
 from .knowledge import normalize, normalize_order
 from .openai_api import observe_selection
-from .payments import PACKS, get_account, public_account, read_account
+from .payments import (
+    PACKS, funding_allowed, get_account, public_account, read_account, remember_funding_limits,
+)
 from .reconciliation import recover
 from .state import Store, key, remember
 
@@ -118,6 +122,24 @@ _BURST_WINDOW = 1.5
 _admission_lock = threading.Lock()
 _approvals = 0
 _last_burst = float("-inf")
+_admission_threads = anyio.lowlevel.RunVar("admission_threads")
+
+
+class _Admission(NamedTuple):
+    # None is a real observation: no visible quote can authorize a debit.
+    quote: str | None = None
+    terms: str | None = None
+    withdrawal: tuple | None = None
+    replay: dict | None = None
+
+
+def _binding(pending, state):
+    """Bind the displayed offer and the subscriber's restrictions together."""
+    return key(
+        pending, state.get("wallet", True), state.get("wallet_limit"),
+        state.get("reserve_mobile", 0), state.get("budget"),
+        state.get("mobile_cap"), state.get("wallet_floor"),
+    )
 
 
 def _approval(raw, pending):
@@ -133,7 +155,7 @@ def _interrupts_quote(raw):
     ))
 
 
-def _hold_withdrawal(turn, token_digest):
+def _hold_withdrawal(turn, previous):
     """Let a refusal reach the payment gate even while a confirmation reads /account.
 
     A new turn invalidates the previous bearer. The service supplies no sequence
@@ -141,16 +163,12 @@ def _hold_withdrawal(turn, token_digest):
     It can only put a hold on the already published quote, never authorize
     anything or overwrite chat state. Never acquire the chat lock inside a hold.
     """
-    if not _interrupts_quote(turn["message"]):
-        return None
     sid = turn["session_id"]
-    previous = db.snapshot("chat", sid)
     quote = previous.get("pending", {}).get("quote_request_id")
     if (
-        not quote
-        or turn["request_id"] in previous.get("cache", {})
-        or token_digest in previous.get("accepted_tokens", [])
-        or _approval(turn["message"], previous["pending"])
+        key("turn", turn["account_token"]) in previous.get("accepted_tokens", [])
+        or key(turn["request_id"]) in previous.get("payment_ids", {})
+        or not _interrupts_quote(turn["message"])
     ):
         return None
     with db.update("hold", key(sid, quote)) as gate:
@@ -160,30 +178,80 @@ def _hold_withdrawal(turn, token_digest):
     return quote, status, account
 
 
-def _held_confirmation(turn, state, started, observed_quote):
-    pending = state.get("pending")
-    if not pending or not _approval(turn["message"], pending):
-        return False
-    remaining = _CONSENT_WINDOW - (time.monotonic() - started)
-    if remaining > 0 and not observed_quote:
-        time.sleep(remaining)
-    # Wait for any overlapping refusal to finish validating, even across workers.
-    with db.update("hold", key(turn["session_id"], pending["quote_request_id"])) as gate:
-        if not gate.get("held"):
-            return False
-    for field in ("pending", "choice", "gb", "days", "minimum"):
+def _admission(turn):
+    """Register reversals independently of the chat pool and session lease."""
+    sid, rid = turn["session_id"], turn["request_id"]
+    previous = db.snapshot("chat", sid)
+    pending = previous.get("pending")
+    cached = previous.get("cache", {}).get(rid)
+    if cached and cached[0] == key(turn["account_token"], turn["message"]):
+        # Read-only replay of immutable results, including completed debits.
+        # A cached price still needs the superseded-quote check under lease.
+        if rid not in previous.get("quoted_ids", ()):
+            return _Admission(replay=cached[1])
+        if pending and rid != pending["quote_request_id"]:
+            with db.update("hold", key(sid, pending["quote_request_id"])) as gate:
+                gate["held"] = True
+    if not pending or cached:
+        return _Admission()
+    if _approval(turn["message"], pending):
+        return _Admission(pending["quote_request_id"], _binding(pending, previous))
+    return _Admission(withdrawal=_hold_withdrawal(turn, previous))
+
+
+@contextmanager
+def _dispatch_gate(turn, state, admission, pending):
+    """The decision point is the POST, after all dialogue and account checks.
+
+    A reversal locks only this quote. It releases the gate before attempting
+    the chat lease, so the opposite acquisition order cannot deadlock.
+    """
+    terms = _binding(pending, state)
+    if (
+        not admission.quote or admission.quote != pending["quote_request_id"]
+        or terms != admission.terms or terms != state.get("quote_binding")
+        or "unresolved" in state or not funding_allowed(pending, state)
+    ):
+        yield False
+        return
+    name = key(turn["session_id"], admission.quote)
+    # Revocation is monotonic. A committed hold can deny immediately without
+    # two more SQLite writes. Only the leased path may grant permission.
+    if not db.snapshot("hold", name).get("held"):
+        with db.update("hold", name) as gate:
+            if not gate.get("held"):
+                yield True
+                return
+    for field in ("choice", "gb", "days", "minimum"):
         state.pop(field, None)
-    return True
+    yield False
 
 
-def process(turn, *, planner=None, observed_quote=None):
+def _no_account():
+    return assist(
+        "Hesabı yoxlaya bilmədim. Alış sorğusu göndərilmədi.",
+        "Hesab məlumatlarımı yoxlamaq mümkün olmur.",
+        "HP-04",
+    )
+
+
+def process(turn, *, planner=None, observed_quote=None, admission=None):
     started = time.monotonic()
     rid = turn["request_id"]
     fp = key(turn["account_token"], turn["message"])
     if planner is not None:
         fp = key(fp, planner.model_dump())
     token_digest = key("turn", turn["account_token"])
-    check = _hold_withdrawal(turn, token_digest)
+    http_admitted = admission is not None
+    if admission is None:
+        admission = _admission(turn)
+    if admission.replay is not None and planner is None:
+        return admission.replay
+    check = admission.withdrawal
+    if check and check[1] in (401, 403):
+        # This token cannot authorize any chat mutation. Its quote-specific
+        # hold (401 only) was already committed before joining the worker pool.
+        return _no_account()
     with db.update("chat", turn["session_id"]) as state:
         cached = state.get("cache", {}).get(rid)
         if cached:
@@ -198,7 +266,10 @@ def process(turn, *, planner=None, observed_quote=None):
             return cached[1]
         # A turn token is single-use across request IDs. Keep only a digest,
         # bounded by the same 80-turn window as response replay.
-        if token_digest in state.get("accepted_tokens", []):
+        if (
+            token_digest in state.get("accepted_tokens", [])
+            or key(rid) in state.get("payment_ids", {})
+        ):
             return say("Sorğunun məlumatları uyğun gəlmir. Yeni mesaj göndərin.", "HP-03")
         quote = state.get("pending", {}).get("quote_request_id")
         if check and check[0] == quote:
@@ -218,11 +289,7 @@ def process(turn, *, planner=None, observed_quote=None):
                     gate["held"] = True
             if status not in (401, 403):
                 state.pop("pending", None)
-            return assist(
-                "Hesabı yoxlaya bilmədim. Alış sorğusu göndərilmədi.",
-                "Hesab məlumatlarımı yoxlamaq mümkün olmur.",
-                "HP-04",
-            )
+            return _no_account()
         account_key = key(account["account_id"])
         if state.setdefault("account_key", account_key) != account_key:
             return say("Hesab bu dialoqa aid deyil. Əməliyyat edilmədi.", "HP-03")
@@ -237,21 +304,37 @@ def process(turn, *, planner=None, observed_quote=None):
                 state["budget"] = planner.budget
         with observe_selection() as trace:
             result = recover(turn, account, state)
-            if result is None and observed_quote and quote != observed_quote:
+            if result is None and (
+                (observed_quote and quote != observed_quote)
+                or (admission.quote and quote != admission.quote)
+                or (state.get("pending") and not admission.quote
+                    and _approval(turn["message"], state["pending"]))
+            ):
                 state.pop("pending", None)
                 result = say(
                     "Təklif dəyişib və ya ləğv olunub. Yeni alış sorğusu göndərilmədi. "
                     "Almaq istəyirsinizsə, paketi yenidən seçin.",
                     "HP-06",
                 )
-            if result is None and _held_confirmation(turn, state, started, observed_quote):
-                result = say(
-                    "Təsdiqdən əvvəlki mesajı dəqiqləşdirə bilmədim. Əvvəlki təklif qüvvədən düşdü. "
-                    "Ödəniş edilmədi. Almaq istəyirsinizsə, paketi yenidən seçin.",
-                    "HP-06",
-                )
             if result is None:
-                result = respond(turn, account, state, trace)
+                if admission.quote and not http_admitted:
+                    remaining = _CONSENT_WINDOW - (time.monotonic() - started)
+                    if remaining > 0:
+                        time.sleep(remaining)
+
+                def authorize(pending):
+                    return _dispatch_gate(turn, state, admission, pending)
+
+                result = respond(dict(turn, _payment_gate=authorize), account, state, trace)
+                if not admission.quote:
+                    remember_funding_limits(normalize_order(turn["message"]), account, state)
+                if state.get("pending") and not funding_allowed(state["pending"], state):
+                    state.pop("pending")
+                    result = say(
+                        "Cari balansla ödəniş bölgüsü qoyduğunuz həddə uyğun gəlmir. "
+                        "Ödəniş edilmədi. Limitləri yenidən dəqiqləşdirin.",
+                        "HP-05", "HP-06",
+                    )
         if unresolved := result.pop("_unresolved", None):
             state.setdefault("unresolved", unresolved)
         if result.pop("_unsent", False):
@@ -278,6 +361,13 @@ def process(turn, *, planner=None, observed_quote=None):
         result.setdefault("kind", "info")
         if result["kind"] == "quote" and result["pending"]:
             state["quoted_ids"] = [*state.get("quoted_ids", [])[-79:], rid]
+            state["quote_binding"] = _binding(state["pending"], state)
+        elif not result["pending"]:
+            state.pop("quote_binding", None)
+        # The response cache evicts at 80 turns. Never let an evicted payment
+        # identifier become a new order or approval in this session.
+        if admission.quote or result["pending"]:
+            state.setdefault("payment_ids", {})[key(rid)] = True
         state["accepted_tokens"] = [*state.get("accepted_tokens", [])[-79:], token_digest]
         # The public event contract has no UI fields. Do not retain a separate
         # balance snapshot and an entire pack list for each replayable turn.
@@ -304,23 +394,9 @@ def readiness():
     return {"status": "ready"}
 
 
-def chat(body: Turn, observed_quote=None):
-    result = process(body.model_dump(), observed_quote=observed_quote)
+def chat(body: Turn, observed_quote=None, admission=None):
+    result = process(body.model_dump(), observed_quote=observed_quote, admission=admission)
     return {k: result[k] for k in ("reply", "source_ids")}
-
-
-def _observed_quote(body):
-    # Admission can only delay or disallow an approval. All authorization still
-    # happens with fresh account data under the session lease inside process().
-    if withdraws_order(body.message):
-        return None
-    state = db.snapshot("chat", body.session_id)
-    if body.request_id in state.get("cache", {}):
-        return None
-    pending = state.get("pending")
-    if pending and _approval(body.message, pending):
-        return pending["quote_request_id"]
-    return None
 
 
 async def _admit_approval():
@@ -344,22 +420,18 @@ async def _admit_approval():
             _approvals -= 1
 
 
-def _route_turn(body):
-    # A reversal must reach its gate in this worker, without rejoining a
-    # potentially saturated worker queue behind the approvals it cancels.
-    observed = _observed_quote(body)
-    if not observed:
-        return chat(body), None
-    return None, observed
-
-
 @app.post("/chat")
 async def receive_chat(body: Turn):
-    response, observed = await run_in_threadpool(_route_turn, body)
-    if response is not None:
-        return response
-    await _admit_approval()
-    return await run_in_threadpool(chat, body, observed)
+    # Never queue a reversal behind chat leases, inference or receipt reads.
+    # The separate limiter is scoped to this event loop, not a global lock.
+    limiter = _admission_threads.get(None)
+    if limiter is None:
+        limiter = anyio.CapacityLimiter(32)
+        _admission_threads.set(limiter)
+    admission = await anyio.to_thread.run_sync(_admission, body.model_dump(), limiter=limiter)
+    if admission.quote:
+        await _admit_approval()
+    return await run_in_threadpool(chat, body, admission=admission)
 
 
 if transport.PRACTICE:

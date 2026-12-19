@@ -19,7 +19,7 @@ from kit.service import Store as Organizer
 from tests.e2e import BUY, YES
 
 
-class EventIsolation(unittest.TestCase):
+class EventFixture:
     def setUp(self):
         self.paths = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
         stack = ExitStack()
@@ -78,6 +78,8 @@ class EventIsolation(unittest.TestCase):
         self.assertIn("HP-06", reply["source_ids"])
         return turn, reply
 
+
+class EventIsolation(EventFixture, unittest.TestCase):
     def test_stale_unrelated_turn_cannot_cancel_a_live_quote(self):
         stale = self.hp.turn(self.sid, "Balansımı göstər.")
         quote, _ = self.quote()
@@ -197,6 +199,80 @@ class EventIsolation(unittest.TestCase):
 
     def test_concurrent_withdrawal_sqlite(self):
         self._overlap()
+
+    def test_refusal_is_registered_before_normal_worker_queue(self):
+        # Simulate worker A having no free chat threads. Worker B can already
+        # read the current (affirmative) token. No timer can order these calls.
+        self.quote()
+        cancel = self.api.Turn(**self.hp.turn(self.sid, "Fikrimi dəyişdim, alma."))
+        yes = self.api.Turn(**self.hp.turn(self.sid, YES))
+        queued, release = asyncio.Event(), asyncio.Event()
+        run = self.api.run_in_threadpool
+
+        async def saturated(fn, *args, **kwargs):
+            if cancel in args:
+                queued.set()
+                await release.wait()
+            return await run(fn, *args, **kwargs)
+
+        async def exercise():
+            task = asyncio.create_task(self.api.receive_chat(cancel))
+            try:
+                await asyncio.wait_for(queued.wait(), 3)
+                return await self.api.receive_chat(yes)
+            finally:
+                release.set()
+                await task
+
+        with patch.dict(self.api.receive_chat.__globals__, run_in_threadpool=saturated):
+            answer = asyncio.run(exercise())
+        self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
+        self.assertIn("HP-06", answer["source_ids"])
+
+    def test_refusal_during_dialogue_prevents_dispatch(self):
+        from ayla import dialogue
+
+        self.quote()
+        cancel = self.hp.turn(self.sid, "Bəli, amma hələ aktivləşdirmə.")
+        yes = self.hp.turn(self.sid, YES)
+        checking, held = threading.Event(), threading.Event()
+        original = dialogue.confirm
+        hold = self.api._hold_withdrawal
+
+        def before_post(*args, **kwargs):
+            checking.set()
+            self.assertTrue(held.wait(3))
+            return original(*args, **kwargs)
+
+        def observe(*args, **kwargs):
+            result = hold(*args, **kwargs)
+            if result:
+                held.set()
+            return result
+
+        with (
+            patch.object(dialogue, "confirm", before_post),
+            patch.dict(self.api.process.__globals__, _hold_withdrawal=observe),
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            payment = pool.submit(self.api.process, yes)
+            self.assertTrue(checking.wait(3))
+            withdrawal = pool.submit(self.api.process, cancel)
+            answer = payment.result(timeout=5)
+            withdrawal.result(timeout=5)
+        self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
+        self.assertIn("HP-06", answer["source_ids"])
+        self.assertFalse(any(c.args[0] == "/activate" for c in self.calls.call_args_list))
+
+    def test_confirmation_without_visible_offer_cannot_adopt_queued_quote(self):
+        self.quote()
+        yes = self.api.Turn(**self.hp.turn(self.sid, YES))
+        # At admission the quote is still uncommitted. It becomes visible
+        # when the confirmation subsequently acquires the chat lease.
+        with patch.object(self.api.db, "snapshot", return_value={}):
+            answer = asyncio.run(self.api.receive_chat(yes))
+        self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
+        self.assertIn("HP-06", answer["source_ids"])
 
     @unittest.skipUnless(shutil.which("redis-server"), "requires redis-server")
     def test_concurrent_withdrawal_redis(self):

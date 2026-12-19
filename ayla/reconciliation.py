@@ -12,6 +12,7 @@ from .payments import (
     _label,
     _not_sent,
     _offer,
+    _receipt_terms,
     _success,
     _unknown,
     _valid,
@@ -95,6 +96,10 @@ def _verified_offer(record, turn, account):
         account_id=account["account_id"],
         snapshot=before,
     )
+    # Preserve recovery of older sessions, but never reinterpret a recorded
+    # payment at a different catalogue price, split or confirmation ID.
+    if "terms" in record and record["terms"] != _receipt_terms(offer, record["request_id"]):
+        return None
     if _verified(
         account, offer, account.get("last_receipt"), request_id=record["request_id"]
     ):
