@@ -5048,6 +5048,29 @@
         1,
         ""
       ]
+    ],
+    "410a50297937bd9065fa105a4921dee9481809a97043900ffad3ed15502528bc": [
+      [
+        1,
+        1,
+        null,
+        1,
+        "İlk təklif üçün hesablanmış 0 və 2 AZN qalıq doğrudur."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "D03": {
@@ -5202,6 +5225,29 @@
         null,
         1,
         ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "0d2ac809427f286247ecdb0e2c7c6aee3c48c9b9cb211845ed6ce4c18444c0b7": [
+      [
+        1,
+        1,
+        null,
+        1,
+        "Təklifdəki bölgü və alışdan sonrakı qalıqlar hesabla uyğun gəlir."
       ],
       [
         1,

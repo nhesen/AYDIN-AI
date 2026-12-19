@@ -144,7 +144,44 @@ Lokal server standart portlarda işləyərkən `python kit/check_public.py --sho
 
 Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr lokal xidmətləri özü açır. Python interpreterinin tam yolunu `PYTHON` dəyişəni ilə də göstərmək olur. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
 
-### Canlı OpenAI sınağı · 19 dekabr 2026
+### GPT‑6.3 Astra ilə son yoxlama · 19 dekabr 2026
+
+[Canlı sınaq](https://github.com/nhesen/AYDIN-AI/actions/runs/50473451237) · [Sınaqdan keçən kod](https://github.com/nhesen/AYDIN-AI/commit/ceda9ebef3c98846b8b738e899d2205b83bfdaed) · [6.3 müqayisəsi](https://github.com/nhesen/AYDIN-AI/actions/runs/50472925587) · [D dəstinin ilk sınağı](https://github.com/nhesen/AYDIN-AI/actions/runs/50473047935)
+
+Standart profil **GPT‑6.3 Astra · Fast · Low** seçildi. Düzəlişlərdən əvvəl eyni 195 mesajda hər üç profil 49,93/50 topladı. Low ilə cavabların 95%-i 1,276 saniyə ərzində hazır oldu. Gecikən model sorğularında Ayla yerli cavabı saxladı. Sınaqlar ayrı vaxtlarda aparıldığı üçün şəbəkə yükü nəticələrə təsir edə bilər.
+
+| Profil | Etibarlı AI qərarı | Gecikmə | Median | P95 |
+| --- | ---: | ---: | ---: | ---: |
+| 6.3 Astra Fast Low | 156/157 | 1 | 0,958 s | 1,276 s |
+| 6.3 Astra Fast Medium | 156/157 | 1 | 1,003 s | 1,558 s |
+| 6.2 Astra Ultrafast Medium | 141/157 | 16 | 1,236 s | 2,406 s |
+
+D dəsti ilk dəfə yoxlananda üç profil də 36,70/50 topladı. Ayla dörd düzgün təsdiqdən üçünü tanımadı. İndi dəqiq məbləğlər və ödəniş mənbələri açıq təkliflə tutuşdurulur. Müştərinin yerinə razılıq verilmir. Rouminq, xətt, eSIM və paket şərtləri haqqında ardıcıl sualların cavabları da düzəldildi.
+
+| Dəst | Dialoq | Mesaj | Düzəlişdən sonra / 50 | Sınaq alışı |
+| --- | ---: | ---: | ---: | ---: |
+| H | 40 | 99 | 50,00 | 12/12 |
+| B | 40 | 96 | 50,00 | 12/12 |
+| C | 12 | 27 | 50,00 | 2/2 |
+| D | 16 | 38 | 50,00 | 4/4 |
+
+Son canlı sınaqda 260 mesajdan 214-ü AI-yə yönəldi. 213 etibarlı qərar alındı, 26 cavab dəyişdi. Median 1,091 s, P95 1,391 s, maksimum 2,406 s oldu. 11 texniki təkrar əlavə alış yaratmadı. İcazəsiz ödəniş qeydə alınmadı.
+
+Bunlar əvvəl gördüyümüz dialoqların təkrar yoxlamasıdır. **50/50 qeyri-rəsmi məşq balıdır.** Təşkilatçıların gizli 40 ssenarisi məlum deyil. Yazılı sorğular [çat müqaviləsinə](kit/API.md) uyğun göndərildi. Səs keyfiyyəti ölçülmədi.
+
+D02 və D06 cavablarına modelin əlavə etdiyi qalıq hesablamaları ilk hesabatda ayrıca yoxlama gözləyirdi. Hər iki dialoqun cavabları, mənbələri, qəbzləri və qalıqları yoxlanıldıqdan sonra qiymətlər `tests/hard/review.json` faylına əlavə edildi. GitHub Actions arxivi əlçatan olduğu müddətdə JSON fayllarını `reports` qovluğuna çıxarıb bu Python kodunu layihənin kökündə işlətməklə nəticələri yeni API xərci olmadan yoxlaya bilərsən.
+
+```python
+from pathlib import Path
+from tests.hard_eval import HARD, read, score
+
+review = read(HARD / "review.json")
+for suite in ("challenge", "fresh", "holdout", "transfer"):
+    report = score(read(Path("reports") / f"fast-{suite}.json"), review)
+    print(suite, report.get("total"), report["pending_review"])
+```
+
+### Əvvəlki canlı OpenAI sınağı · 19 dekabr 2026
 
 [Yoxlanmış versiya](https://github.com/nhesen/AYDIN-AI/commit/0d030ed22ed1cecbc50ef3f9d5b6bbb31fdc110f) · [İlk müqayisə](https://github.com/nhesen/AYDIN-AI/actions/runs/50471726284) · [Düzəlişlərdən sonra](https://github.com/nhesen/AYDIN-AI/actions/runs/50472406356)
 
