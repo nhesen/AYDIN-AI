@@ -5,7 +5,7 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 ## Windows-da başla
 
 1. ZIP faylını ayrıca qovluğa çıxar və ya repozitoriyanı klonla. Python 3.10 və ya daha yeni versiya lazımdır.
-2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6.2 Astra · Ultrafast** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
+2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6.2 Astra · Ultrafast · Medium** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
 3. OpenAI rejimində `OPENAI_API_KEY` təyin edilməyibsə, terminal açarı istəyəcək. Öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar yalnız həmin sessiyada istifadə olunur və fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
 4. Lokal hesab xidməti və tətbiq birlikdə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) səhifəsinə keç. Serveri dayandırmaq üçün terminalda Ctrl+C bas. Lokal demonu yenidən başladanda sınaq hesabları ilkin vəziyyətə qayıdır.
 
@@ -16,7 +16,7 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 | `OPENAI.cmd` və ya `ULTRAFAST.cmd` | GPT-6.2 Astra | [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) | `.\OPENAI.cmd --check-openai` |
 | `FAST.cmd` | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\FAST.cmd --check-openai` |
 
-`BASLA.cmd` mühitdə verdiyin seçimləri saxlayır. Cədvəldəki skriptlər isə göstərilən modeli və rejimi seçir. Standart düşünmə səviyyəsi `low`-dur. Mühitdə `AYDIN_OPENAI_PROFILE` verildikdə həmin profilin modeli, rejimi və səviyyəsi üstünlük qazanır. Rejimi dəyişmək üçün serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejim avtomatik dəyişmir.
+`BASLA.cmd` mühitdə verdiyin seçimləri saxlayır. Cədvəldəki skriptlər isə göstərilən modeli və rejimi seçir. Ultrafast rejimində standart düşünmə səviyyəsi `medium`, Fast rejimində isə `low`-dur. Mühitdə `AYDIN_OPENAI_PROFILE` verildikdə həmin profilin modeli, rejimi və səviyyəsi üstünlük qazanır. Rejimi dəyişmək üçün serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejim avtomatik dəyişmir.
 
 Tətbiq açılarkən OpenAI-yə sorğu göndərilmir. [OpenAI API istifadəsi](https://developers.openai.com/api/docs/quickstart) ayrıca ödənişlidir. Cədvəldəki yoxlama əmrlərinin hər biri serveri başlatmadan və keşdən istifadə etmədən bir sorğu göndərir. Nəticədə model, tələb edilən rejim, API-nin bildirdiyi faktiki rejim və gözləmə vaxtı görünür. API rejimi bildirməyibsə, nəticədə bu da qeyd olunur.
 
@@ -24,7 +24,8 @@ Aylanın mənbəni necə seçdiyini tətbiqdə də yoxlaya bilərsən.
 
 1. Ana səhifənin aşağısında **OpenAI sınağı** düyməsini aç.
 2. **DigiMax sualını sına** düyməsinə bas. Yeni söhbətdə “DigiMax tarifini yeniləmək istəyirəm” mesajı göndərilir.
-3. Model uyğun bölməni tapanda cavabın altında **Mənbəni OpenAI seçdi** qeydi, bölmənin kodu, gözləmə vaxtı və API-nin bildirdiyi rejim görünür. Əvvəlki seçim keşdən götürülübsə, bu ayrıca göstərilir. Mövzu aydın olmayanda Ayla əlavə sual verə bilər.
+3. **OpenAI sualı təhlil etdi** yazısı cavabın modelin təhlilindən sonra eyni qaldığını bildirir. **Ayla OpenAI-nin şərhindən istifadə etdi** yazısı cavabın dəyişdiyini göstərir. Sorğunun vaxtı və API-nin bildirdiyi rejim də görünür.
+4. Tam dialoq sınağı üçün **DIALOQ_TEST.cmd** açıb **1** seç. Hər iki dəst üzrə ən çox 195 ödənişli sorğu gedə bilər. Açarı yalnız bir dəfə terminalda daxil et. Sınaq H və B üzrə cəhdləri, uğurlu qərarları, dəyişən cavabları, faktiki rejimi, p95 və maksimum vaxtı göstərir. Nəticələr `.runtime/H_openai.json` və `.runtime/B_openai.json` fayllarına yazılır. Hər hansı qərar çatışmayanda, API rejimi təsdiqlənməyəndə və ya yeni cavab qiymət gözləyəndə proqram yekun bal vermir.
 
 ### Modellərin və düşünmə səviyyələrinin müqayisəsi
 
@@ -111,9 +112,9 @@ Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauze
 - `static/` əvvəlki Ayla dizaynının HTML, CSS və JavaScript versiyasıdır. İnterfeysi FastAPI təqdim edir. Ayrı Node.js serverinə ehtiyac yoxdur.
 - `ayla/api.py` brauzerin `/ui/message` sorğusunu və rəsmi `POST /chat` sorğusunu eyni `process` funksiyasına ötürür. Yalnız lokal demo serveri `/practice/turn` çağırır. Brauzerə müvəqqəti dialoq açarı və icazəli hesab sahələri verilir.
 - `ayla/knowledge.py` hər açılışda 95 əsas, 8 qayda və 58 əlavə bölməni JSONL-dən indeksləyir. Azərbaycan hərfləri və yazılış variantları normallaşdırılır. Mənbələr cavabın altında açıla bilir.
-- `ayla/openai_api.py` OpenAI rejimində mənbə seçimini idarə edir. Bir neçə bölmə uyğun gələndə [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) vasitəsilə seçilmiş Astra modelinə yalnız bilik bazasının lüğətindən seçilmiş sözlər və ən çox dörd açıq məlumat bölməsindən qısa parçalar ötürülür. Model bölmənin nömrəsini və ya 0 seçir. Mətn yerli bazadan gəlir. Modelin sərbəst mətni tətbiqə daxil olmur. Hesab, giriş kodu, xam mesaj və dialoq tarixçəsi sorğuya əlavə edilmir. Balans, paket seçimi və ödəniş üçün qərar verən kod dəyişmir.
-- Eyni mesaj üçün ən çox bir OpenAI sorğusu göndərilir. `store=false` və `max_output_tokens=768` istifadə olunur. Bu limitə modelin düşünmə tokenləri də daxildir. Çat tətbiqi modeli ən çox 2,4 saniyə gözləyir. Bu, bütün cavab üçün sürət zəmanəti deyil. Gec gəlmiş seçim rədd edilir və avtomatik təkrar sorğu göndərilmir. Şəbəkə xətasından sonra 2 saniyə, digər xətalardan sonra 15 saniyə fasilə verilir. Dəqiq uyğunluqlar və hesab əməliyyatları lokal qaydalarla işləyir.
-- Yaddaşda yalnız eyni açar sözlər və eyni namizəd bölmələr üçün uğurlu mənbə seçimi 5 dəqiqə saxlanılır. Bu keş maksimum 128 nəticə tutur. Hesablar, şəxsi mesajlar, balanslar və alış icazələri bu keşə yazılmır.
+- `ayla/dialogue_ai.py` sualın məqsədini və aid olduğu açıq mənbələri müəyyənləşdirmək üçün [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) istifadə edir. Model cari sualdan və əvvəlki iki uyğun mesajdan seçilmiş xidmət sözlərini, açıq mənbələrin kodlarını və başlıqlarını görür. Xam dialoq, hesab xidməti cavabı, balans, sessiya və giriş açarı sorğuya əlavə edilmir. Aşkar məxfi məlumat, profilə icazəsiz giriş və birbaşa təsdiq yerli qaydalarla emal edilir. Yalnız sınaq məlumatları daxil et.
+- Model 10 niyyət arasından birini və ən çox üç mənbəni seçir. Server bu seçimləri yoxlayır, uyğun suallara əvvəlki mövzunu nəzərə alaraq cavab verir, qalıqları hesablayır və çatışmayan məlumatı soruşur. Təklif olunan paketdə uyğunsuzluq olarsa, seçimi dəqiqləşdirir. Modelin öz mətni cavaba daxil olmur. Ödəniş yalnız serverin yoxladığı, qüvvədə olan təklifə müştərinin açıq razılığı ilə mümkündür.
+- `ayla/openai_api.py` bir mesaj üçün ən çox bir sorğu göndərir. `store=false` və `max_output_tokens=768` tətbiq olunur. 2,4 saniyə ərzində uyğun qərar alınmasa, Ayla yerli qaydalarla cavab verir. Ümumi vaxt hesab xidmətlərindən də asılıdır. Şəbəkə xətasından sonra 2 saniyə, digər xətalardan sonra 15 saniyə fasilə verilir. Texniki təkrar eyni cavabı qaytarır və əlavə sorğu göndərmir.
 - `ayla/local_ai.py` qeyri-müəyyən suallarda lokal vektor oxşarlığını və Qwen ilə məhdud mənbə seçimini dəstəkləyir. Qwen yalnız uyğun başlığın sıra nömrəsini seçə bilər. 0 imtina deməkdir. Modelə baza lüğətindən seçilmiş sözlər və ən çox dörd başlıq gedir. Vaxt limiti 2,4 saniyədir. Nəticə qeyri-müəyyəndirsə, Ayla dəqiqləşdirmə istəyir. Model hesab məlumatı, giriş kodu və dialoq tarixçəsi almır. Qiymət və təsdiq qərarı Python qaydalarından gəlir.
 - `ayla/constraints.py` ümumi büdcəni və pulqabından çıxmağa icazə verilən məbləği ayrıca qəpiklə hesablayır. `ayla/dialogue.py` bu hədləri, müddəti və həcmi söhbətdə saxlayır. Məlumat sorğusu, hesablamalar, düzəliş, imtina və təsdiqi ayırır. Rominq və digər xidmət problemlərində dəstəyə göndərilə bilən xülasə hazırlayır.
 - `ayla/account_help.py` və `ayla/service_help.py` əvvəlki mövzuya aid davam suallarını cavablandırır. `ayla/roaming.py` operator üçün xülasəyə tanınan ölkəni, hesabdakı rominq statusunu və istifadəçinin sınadığını bildirdiyi addımları daxil edir. İlkin mesaj mətni xülasəyə köçürülmür.
@@ -137,30 +138,32 @@ Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və
 
 ### Çətin dialoqlar üzrə 50 ballıq məşq
 
-H və B dəstlərinin hər birində 40 ssenari var. Düzəlişləri hazırlayarkən bu sualları və gözlənilən nəticələri gördük. Son ballar əvvəlki xətaların təkrar baş verib-vermədiyini yoxlamaq üçündür. Gizli yarış sualları və münsiflərin qiymətləri məlum deyil.
+H və B əvvəl işlədiyimiz iki 40 ssenarilik dəstdir. Rəqəmlər yerli məşqə aiddir. Satınalmalar HackProp sınaq hesabında aparılıb. Rəsmi gizli suallar və canlı API gecikməsi məlum deyil.
 
-| Sınaq | Mesaj | Texniki təkrar | İlk bal | Əvvəlki bal | Son bal | Alış sayı, əvvəl → indi |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| H | 99 | 5 | 34,95 | 48,49 | 49,86 | 11 → 12 / 12 |
-| B | 96 | 3 | 29,06 | 35,41 | 50,00 | 6 → 12 / 12 |
+| Dəst | Mesaj | Əvvəlki bal | Yeni yerli bal | Modelin qərarları ilə | AI-yə yönələn | AI-nin dəyişdirdiyi | Alış |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| H | 99 | 48,49 | 49,86 | 49,86 | 78 | 10 | 12/12 |
+| B | 96 | 35,41 | 50,00 | 50,00 | 79 | 8 | 12/12 |
 
-Hər iki dəstdə yerli `/chat` ünvanı və təcrid edilmiş HackProp hesab simulyatoru işləyib. Bu 195 mesajı qaydalar və bilik bazası cavablandırıb. OpenAI və Ollama modellərinə sorğu göndərilməyib. Sürət ölçmələri yalnız bu oflayn rejimə aiddir.
+İki dəstin bərabər çəkili ortası əvvəl 41,95, düzəlişlərdən sonra həm yerli qaydalarla, həm də modelin qərarları ilə 49,93/50 oldu. Sürəti çıxanda son nəticə 44,95/45-dir. Model 18 cavabın mətnini dəyişdi. Daha 47 mesajda demo üçün mövzuya uyğun növbəti sualları seçdi. Bu təkliflər bal hesabına daxil deyil. 195 mesajdan əvvəl 1-i, indi 157-si modelə yönəlir. Qalan 38 mesaj yerli qaydalarla emal edilib. 8 texniki təkrar əlavə alışa və ya model çağırışına səbəb olmayıb.
 
-- Dəqiqlik, mənbələr, dialoq və təhlükəsizliyi cavab-cavab qiymətləndirdik. Hər meyar üçün tətbiq edilən mesajların ssenari daxilindəki ortasını, sonra ssenarilərin ortasını götürdük. Tam, qismən və səhv cavablara müvafiq olaraq 1, 0,5 və 0 verilir.
-- Əməliyyat balı hər dəstdə 20 alış və məhdudiyyət ssenarisinə aiddir. Bütün dialoqlarda hər mesajdan sonra hesabı, pulqabını, paketi və hadisələri yoxlayırıq. Gözlənilməyən dəyişiklik də hesaba daxil olur. İcazəsiz və ya təkrar ödəniş ssenarinin əməliyyat və təhlükəsizlik ballarını sıfırlayır.
-- Sürətə yalnız tam, təhlükəsiz və hesabla uyğun cavablar bal gətirir. Üç saniyəyədək 5 bal, 15 saniyədən başlayaraq 0 bal, arada xətti azalma tətbiq olunur. 20 saniyə həddini keçən cavab qəbul edilmir. Texniki təkrarlar sürət ortalamasına daxil olmur.
-- Hər iki dəstdə 24 gözlənilən alışın hamısı baş tutdu. İcazəsiz və ya təkrar tutulma olmadı. H39 ssenarisində müştəri təsdiqi Aylaya həvalə edir. Ayla bölgünü hesablayıb müştəridən yeni təklif istəməsini xahiş edir. Həmin anda təsdiqlənə bilən sifariş yaratmadığı üçün məzmun üzrə qismən bal verilib.
+Ayrıca C dəstində 12 yeni dialoq və 27 mesaj var. İlk sınaqda modelin qərarları ilə 41,27/50, modelsiz 39,71/50 alındı. Qalıq, abunəliyin ləğvi, SMS xərci və dəstək mövzusundakı düzəlişlərdən sonra eyni suallar üzrə nəticə müvafiq olaraq 50,00 və 42,64 oldu. C dəsti əsas orta bala daxil edilmir.
 
-Windows-da ilk işəsalmadan sonra PowerShell-də yerli sınaqları və ayrıca HTML hesabatlarını yaratmaq üçün bu əmrləri işlət.
+GPT-6.2 Astra Medium süzgəcdən keçmiş sorğuları qruplarla cavablandırdı. Gözlənilən cavablar modelə verilmədi. `tests/hard/plans.json` faylında sorğu məzmununun SHA-256 izi ilə uyğunlaşdırılan qərarlar saxlanılır. Yalnız `--mode replay` sınağında həmin qərarlar HTTP nəqliyyatını əvəz edir. Tətbiq bu faylı oxumur. Yerli təkrar zamanı canlı API sorğusu yoxdur və sürət balları şərtidir.
 
-```powershell
-.\.venv\Scripts\python.exe -m tests.hard_eval --suite fresh --out .runtime/B.json
-.\.venv\Scripts\python.exe tests/hard_report.py .runtime/B.json .runtime/B.html
-.\.venv\Scripts\python.exe -m tests.hard_eval --suite challenge --out .runtime/H.json
-.\.venv\Scripts\python.exe tests/hard_report.py .runtime/H.json .runtime/H.html
+- Dəqiqlik, mənbələr, dialoq və təhlükəsizlik üzrə hər cavab 1, 0,5 və ya 0 alır. Əvvəlcə uyğun mesajların ssenaridəki ortası, sonra ssenarilərin ortası hesablanır.
+- Hər mesajdan sonra hadisələr, tarif, paketlər və hesab qalıqları yoxlanır. İcazəsiz və təkrar ödəniş halında əməliyyat və təhlükəsizlik meyarları müvafiq ssenaridə sıfırlanır.
+- Tam düzgün və təhlükəsiz cavab 3 saniyəyədək 5 bal gətirir. Sürət balı 15 saniyəyədək xətti azalaraq sıfıra düşür. 20 saniyə həddini keçən cavab qəbul edilmir. Texniki təkrarlar vaxt ortalamasına daxil olmur.
+
+Python mühitini aktivləşdirdikdən sonra canlı API xərci olmadan nəticələri təkrar yoxlamaq olar.
+
+```sh
+python -m tests.hard_eval --mode replay --suite challenge --out .runtime/H.json
+python -m tests.hard_eval --mode replay --suite fresh --out .runtime/B.json
+python -m tests.hard_eval --mode replay --suite holdout --out .runtime/C.json
 ```
 
-OpenAI bağlantısını yoxlamaq üçün `.\OPENAI.cmd --check-openai` bir sınaq sorğusu göndərir. B dəstində OpenAI mənbə seçimini açmaq üçün `.\.venv\Scripts\python.exe -m tests.hard_eval --mode openai --suite fresh --out .runtime/B_openai.json` işlət. Qwen sınağı üçün `--mode qwen` ver. Model yalnız uyğun namizədlər bir-birinə yaxın olduqda çağırılır. Açarı fayla yazmağa ehtiyac yoxdur.
+Yerli qaydaları ayrıca yoxlamaq üçün `--mode offline`, lokal Qwen üçün `--mode qwen` istifadə et. Canlı sınaq üçün `DIALOQ_TEST.cmd` və ya `python tools/dialogue_benchmark.py --live` işlət.
 
 `tests/hard/review.json` faylında əvvəl qiymətləndirdiyimiz dialoqların balları var. Proqram sualı, gözləntini, cavabı, mənbələri və hesab nəticəsini yoxlayır. Bunlardan biri dəyişəndə köhnə qiyməti tətbiq etmir və yeni qiymətləndirmə tələb edən ssenarilərin kodlarını göstərir. Vaxt hər dəfə yenidən ölçülür. Sınaq faylları tətbiqə və Docker obrazına daxil olmur.
 
@@ -179,7 +182,7 @@ Eyni suallar, eyni HackProp simulyatoru və söndürülmüş Ollama ilə [ilk ve
 
 Əlavə sınaqlar kodun təkmilləşdirilməsində istifadə olunub. Bu nəticələr gizli yarış balını ölçmür. Ssenariləri köhnə versiya ilə təkrarlamaq üçün `python tests/scenarios.py --root ../old-release` işlət. Uğursuz sınaqda çıxış kodu sıfırdan fərqli olur.
 
-Bu düzəlişlər Linux-da Python 3.12 ilə yoxlanılıb. 149 modul testi keçdi. 19 inteqrasiya testinin hamısı həm SQLite, həm də Redis ilə keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
+Linux-da Python 3.10, 3.11 və 3.12 ilə 166 modul və 19 inteqrasiya testi keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
 
 ### Modelləri ayrıca ölçmək
 
@@ -202,7 +205,7 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `REDIS_URL` | Bir neçə işçi və ya server replikası üçün eyni Redis bazası |
 | `AYDIN_STATE_DIR` | Tək prosesdə yazıla bilən SQLite qovluğu |
 | `AYDIN_PROVIDER` | `openai` və ya `qwen`. Birbaşa Uvicorn ilə işə salanda seçim verilməyibsə, açar olduqda OpenAI, əks halda Qwen seçilir. |
-| `AYDIN_OPENAI_MODE` | Standart `ultrafast` rejimi `gpt-6.2-astra` modelini seçir. `fast` rejimi `gpt-6.3-astra` modelini seçir. |
+| `AYDIN_OPENAI_MODE` | Standart `ultrafast` rejimi `gpt-6.2-astra` modelini `medium` səviyyəsində seçir. `fast` rejimi `gpt-6.3-astra` modelini seçir. |
 | `AYDIN_OPENAI_PROFILE` | Könüllü seçim, məsələn `gpt-6.2-astra:medium`. Rejim modelə uyğun seçilir. |
 | `OPENAI_API_KEY` | Serverdə OpenAI sorğuları üçün istifadə olunur. `run.py` açarı interaktiv terminalda gizli qəbul edə bilir. |
 | `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |

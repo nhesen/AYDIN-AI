@@ -113,8 +113,15 @@ localApp(async url => {
   };
 
   await until(() => $('#gateway').innerHTML.includes('əlçatan deyil'), 'offline notice');
+  // Simulate an OpenAI demo configuration. The real local service stays offline.
+  interrupt = data => Object.assign(data, {
+    provider:'openai', ai_model:'gpt-6.2-astra', ai_mode:'ultrafast', ai_effort:'medium',
+  });
   await act('reconnect');
   assert.equal(document.body.dataset.view, 'home');
+  await act('demo');
+  assert.match($('#drawbody').innerHTML, /gpt-6\.2-astra · Ultrafast · medium/);
+  await act('close');
   await act('packs');
   assert.match($('#forecast').innerHTML, /3 GB · 9 ₼/);
   $('#wallet').checked = true;
@@ -358,5 +365,13 @@ localApp(async url => {
   assert.equal(document.body.dataset.view, 'packs');
   assert.match($('#forecast').innerHTML, /Uyğun paket tapılmadı/);
   assert.equal(fixtures.size, 12);
+  await act('new');
+  // Display actual service tier from the response even when it differs from the requested one.
+  interrupt = data => Object.assign(data, {ai_status:'planned', ai_tier:'default', ai_ms:950});
+  await submit('DigiMax tarifini yeniləmək istəyirəm');
+  assert.match(stream(), /OpenAI sualı təhlil etdi · Standard · 950 ms/);
+  interrupt = data => Object.assign(data, {ai_status:'applied', ai_tier:'ultrafast', ai_ms:430});
+  await submit('Bəs 3 GB?');
+  assert.match(stream(), /Ayla OpenAI-nin şərhindən istifadə etdi · Ultrafast · 430 ms/);
   console.log('UI OK — ' + fixtures.size + ' fixtures, reconnect, planner, sources, lost confirmation, retry, history, validation, stale balance and session recovery.');
 }).catch(err => {console.error(err); process.exitCode = 1});

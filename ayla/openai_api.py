@@ -1,8 +1,4 @@
-"""Opt-in HackProp FAQ selection via the OpenAI Responses API.
-
-Only the server's public vocabulary projection and published FAQ options enter
-the request. Never pass a conversation, a Turn, a raw question or an account.
-"""
+"""Bounded OpenAI transport for public FAQ selection and structured dialogue plans."""
 
 from __future__ import annotations
 
@@ -18,6 +14,7 @@ from contextvars import ContextVar
 
 DEFAULT_TIER = "ultrafast"
 PROFILES = {"fast": "gpt-6.3-astra", "ultrafast": "gpt-6.2-astra"}
+DEFAULT_EFFORTS = {"fast": "low", "ultrafast": "medium"}
 MODEL = PROFILES[DEFAULT_TIER]
 MEASURED_PROFILES = tuple(
     (model, tier, effort)
@@ -53,7 +50,7 @@ def configured_profile():
                 return model, tier, effort
         raise ValueError("AYDIN_OPENAI_PROFILE üçün dəstəklənən model və səviyyə seçin.")
     tier = configured_tier()
-    return PROFILES[tier], tier, "low"
+    return PROFILES[tier], tier, DEFAULT_EFFORTS[tier]
 
 
 def _used_tier(data):
@@ -82,13 +79,13 @@ def observe_selection():
         _attempt.reset(token)
 
 
-def _body(keywords, excerpts, tier, model=None, effort="low"):
+def _body(keywords, excerpts, tier, model=None, effort=None):
     options = [{"number": i, "excerpt": s[:260]} for i, s in enumerate(excerpts, 1)]
     return {
         "model": model or PROFILES[tier],
         "service_tier": tier,
         "store": False,
-        "reasoning": {"effort": effort},
+        "reasoning": {"effort": effort or DEFAULT_EFFORTS[tier]},
         "max_output_tokens": 768,  # Includes reasoning tokens. The visible answer is one number in JSON.
         "instructions": _INSTRUCTIONS,
         "input": json.dumps({"keywords": keywords[:280], "options": options}, ensure_ascii=False),
@@ -108,7 +105,7 @@ def _body(keywords, excerpts, tier, model=None, effort="low"):
     }
 
 
-def _parse(data, count):
+def _output(data):
     if not isinstance(data, dict) or data.get("status") != "completed" or data.get("error"):
         return None
     output = data.get("output")
@@ -130,14 +127,24 @@ def _parse(data, count):
     text = parts[0].get("text")
     if parts[0].get("type") != "output_text" or not isinstance(text, str):
         return None
-    value = json.loads(text)
+    return json.loads(text)
+
+
+def _parse(data, count):
+    value = _output(data)
     if not isinstance(value, dict) or set(value) != {"choice"}:
         return None
     i = value["choice"]
     return i if type(i) is int and 0 <= i <= count else None
 
 
-def _request(keywords, excerpts, tier, timeout, model=None, effort="low"):
+def _request(keywords, excerpts, tier, timeout, model=None, effort=None):
+    return _send(
+        _body(keywords, excerpts, tier, model, effort), timeout, lambda d: _parse(d, len(excerpts))
+    )
+
+
+def _send(body, timeout, parse):
     key = os.getenv("OPENAI_API_KEY", "").strip()
     if not key or not key.isascii() or not key.isprintable() or " " in key:
         return None, "key", None
@@ -145,9 +152,7 @@ def _request(keywords, excerpts, tier, timeout, model=None, effort="low"):
     conn = None
     try:
         conn = http.client.HTTPSConnection("api.openai.com", timeout=timeout)
-        payload = json.dumps(_body(keywords, excerpts, tier, model, effort), ensure_ascii=False).encode(
-            "utf-8"
-        )
+        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         conn.request(
             "POST",
             "/v1/responses",
@@ -164,7 +169,7 @@ def _request(keywords, excerpts, tier, timeout, model=None, effort="low"):
         if len(raw) > 65536:
             return None, "invalid", None
         data = json.loads(raw)
-        choice = _parse(data, len(excerpts))
+        choice = parse(data)
         if choice is None:
             return None, "invalid", None
         return choice, "selected" if choice else "unclear", _used_tier(data)

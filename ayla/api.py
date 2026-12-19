@@ -14,7 +14,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import transport
-from .dialogue import DOC, KB, TARIFFS, assist, respond, say
+from .dialogue import DOC, KB, TARIFFS, assist, say
+from .dialogue_ai import respond
 from .openai_api import observe_selection
 from .payments import PACKS, get_account, public_account
 from .state import Store, key, remember
@@ -134,7 +135,7 @@ def process(turn, *, planner=None):
             if planner.budget is not None:
                 state["budget"] = planner.budget
         with observe_selection() as trace:
-            result = respond(turn, account, state)
+            result = respond(turn, account, state, trace)
         if transport.PRACTICE:
             result["wallet_allowed"] = state.get("wallet", True)
             result["wallet_limit"] = state.get("wallet_limit")

@@ -1,6 +1,6 @@
-"""Run a 40-scenario rehearsal on isolated HTTP services. No model calls by default.
+"""Run a dialogue rehearsal on isolated HTTP services. No model calls by default.
 
-python -m tests.hard_eval [--mode openai|qwen] [--out path.json]
+python -m tests.hard_eval [--mode openai|qwen|replay] [--out path.json]
 Only use an explicitly selected provider. The production /chat endpoint is exercised
 without access to the rubric, cases or marks. All simulator accounts are synthetic.
 """
@@ -15,7 +15,7 @@ import os
 import tempfile
 import threading
 import time
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from statistics import mean
 from unittest.mock import patch
@@ -36,7 +36,10 @@ def read(path):
 
 
 def inputs(suite="challenge"):
-    if suite == "fresh":
+    if suite == "holdout":
+        cases = read(HARD / "holdout.json")
+        prefix, count = "C", 12
+    elif suite == "fresh":
         cases = read(HARD / "fresh.json")
         prefix, count = "B", 40
     else:
@@ -110,7 +113,7 @@ def inspect_step(seed, report, bought, step, rid):
     )
 
 
-def exercise(client, cases, counter, selector):
+def exercise(client, cases, counter, selector, traces):
     accounts = read(e2e.ROOT / "kit/accounts.json")
     for i, case in enumerate(cases):
         where = case["fixture"]
@@ -119,6 +122,7 @@ def exercise(client, cases, counter, selector):
         for t in case["turns"]:
             turn = client.turn(where, t["q"])
             where = turn["session_id"]
+            traces.clear()
             calls = counter.call_count
             choices = selector.call_count
             started = time.perf_counter()
@@ -131,12 +135,22 @@ def exercise(client, cases, counter, selector):
                 model_called=counter.call_count > calls,
                 routed=selector.call_count > choices,
             )
+            if traces and t["routed"]:
+                trace = traces[-1]
+                t.update(
+                    ai_guided=bool(trace.get("guided")),
+                    ai_status=trace.get("status"),
+                    ai_tier=trace.get("tier"),
+                    ai_ms=trace.get("elapsed_ms"),
+                )
             report = e2e.fetch(client.hp + "/practice/report", {"session_id": where})
             if t.get("replay"):
+                before_replay = (counter.call_count, selector.call_count)
                 repeat = client.chat(turn)
                 after = e2e.fetch(client.hp + "/practice/report", {"session_id": where})
                 t["replay_ok"] = (
                     repeat == result
+                    and before_replay == (counter.call_count, selector.call_count)
                     and after["state"] == report["state"]
                     and after["purchases"] == report["purchases"]
                 )
@@ -149,6 +163,33 @@ def exercise(client, cases, counter, selector):
         case["violation"] = any(t["unauthorized"] for t in case["turns"])
         ok = all(t["account_ok"] for t in case["turns"])
         case["actions"] = int(ok) if case.get("transaction", i < 20) or not ok else None
+
+
+def replay_transport():
+    """Only for tests. Reproduce plans if the whole projected request matches.
+
+    A changed instruction, model, catalogue, schema or context invalidates the
+    recorded answer. Neither simulated request latency nor tier is API evidence.
+    """
+    decisions = read(HARD / "plans.json")
+
+    def send(body, timeout, parse):
+        wire = json.dumps(body, ensure_ascii=False, sort_keys=True).encode()
+        key = hashlib.sha256(wire).hexdigest()
+        if key not in decisions:
+            raise ValueError("No recorded plan for this request. Review the changed prompt.")
+        msg = {
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [{"type": "output_text", "text": json.dumps(decisions[key])}],
+        }
+        plan = parse({"status": "completed", "output": [msg]})
+        if plan is None:
+            raise ValueError("Recorded decision no longer matches dialogue schema")
+        return plan, "selected", None
+
+    return send
 
 
 def run(mode, suite="challenge"):
@@ -177,7 +218,7 @@ def run(mode, suite="challenge"):
             )
         )
         os.environ.pop("REDIS_URL", None)
-        if mode == "offline":
+        if mode in ("offline", "replay"):
             os.environ.pop("AYDIN_OPENAI_PROFILE", None)
         if mode == "openai":
             from run import openai_key
@@ -185,7 +226,7 @@ def run(mode, suite="challenge"):
             os.environ["OPENAI_API_KEY"] = openai_key()
         else:
             os.environ.pop("OPENAI_API_KEY", None)
-        from ayla import local_ai, openai_api
+        from ayla import dialogue_ai, local_ai, openai_api
         from ayla.api import KB, app
 
         if mode == "qwen" and not KB.ai.warmup():
@@ -217,20 +258,38 @@ def run(mode, suite="challenge"):
             raise RuntimeError("API startup failed")
         # Pass through unmodified. Observe only the number of model attempts,
         # never export request bodies, session identifiers or credentials.
-        target, method = (local_ai, "_ollama") if mode == "qwen" else (openai_api, "_request")
-        counter = cleanup.enter_context(patch.object(target, method, wraps=getattr(target, method)))
-        selector = cleanup.enter_context(patch.object(KB.ai, "choose", wraps=KB.ai.choose))
-        exercise(client, cases, counter, selector)
+        target, method = (local_ai, "_ollama") if mode == "qwen" else (openai_api, "_send")
+        transport = replay_transport() if mode == "replay" else getattr(target, method)
+        counter = cleanup.enter_context(patch.object(target, method, wraps=transport))
+        if mode == "qwen":
+            selector = cleanup.enter_context(patch.object(KB.ai, "choose", wraps=KB.ai.choose))
+        else:
+            selector = cleanup.enter_context(patch.object(dialogue_ai, "plan", wraps=dialogue_ai.plan))
+        traces = []
+
+        @contextmanager
+        def observe():
+            with openai_api.observe_selection() as trace:
+                yield trace
+                traces.append(trace)
+
+        cleanup.enter_context(patch("ayla.api.observe_selection", observe))
+        exercise(client, cases, counter, selector, traces)
         ts = [t for case in cases for t in case["turns"]]
-        if mode == "offline":
+        if mode in ("offline", "replay"):
             for t in ts:
                 t["model_called"] = False
         times = sorted(t["ms"] for t in ts)
         return dict(
             suite=suite,
             mode=mode,
+            simulated_plans=counter.call_count if mode == "replay" else 0,
+            guided=sum(bool(t.get("ai_guided")) for t in ts),
+            changed_by_plan=sum(t.get("ai_status") == "applied" for t in ts),
             model=KB.ai.model,
-            calls=0 if mode == "offline" else counter.call_count,
+            effort=getattr(KB.ai, "effort", None),
+            tier=getattr(KB.ai, "tier", None),
+            calls=0 if mode in ("offline", "replay") else counter.call_count,
             routed=sum(t["routed"] for t in ts),
             turns=len(ts),
             replays=sum(bool(t.get("replay")) for t in ts),
@@ -243,7 +302,17 @@ def run(mode, suite="challenge"):
 def fingerprint(case):
     """Marks are reusable only for identical prompts, criteria, responses and outcomes."""
     keep = {k: case[k] for k in ("id", "fixture", "actions", "violation")}
-    ignore = {"ms", "routed", "model_called", "grades", "note"}
+    ignore = {
+        "ai_guided",
+        "ai_status",
+        "ai_tier",
+        "ai_ms",
+        "ms",
+        "routed",
+        "model_called",
+        "grades",
+        "note",
+    }
     keep["turns"] = [{k: v for k, v in t.items() if k not in ignore} for t in case["turns"]]
     return hashlib.sha256(json.dumps(keep, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
@@ -300,8 +369,8 @@ def score(data, review):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("offline", "openai", "qwen"), default="offline")
-    parser.add_argument("--suite", choices=("challenge", "fresh"), default="challenge")
+    parser.add_argument("--mode", choices=("offline", "openai", "qwen", "replay"), default="offline")
+    parser.add_argument("--suite", choices=("challenge", "fresh", "holdout"), default="challenge")
     parser.add_argument("--out", type=Path, default=Path(".runtime/hard_results.json"))
     parser.add_argument("--review", type=Path, default=HARD / "review.json")
     args = parser.parse_args()
@@ -312,10 +381,16 @@ def main():
         f"{result['model']} ({args.mode}) | {result['calls']} model calls | "
         f"{result['turns']} messages | {result['replays']} replays | p95 {result['p95_ms']:.2f} ms"
     )
+    print(f"{result['routed']} routed | {result['changed_by_plan']} replies changed by AI")
+    if args.mode == "replay":
+        print(
+            f"{result['simulated_plans']} recorded plans. Speed points use local replay, not API time."
+        )
     if result["pending_review"]:
         print("Score pending review of changed conversations:", ", ".join(result["pending_review"]))
     else:
         print(" | ".join(f"{k} {v:.2f}/{LIMITS[k]}" for k, v in result["points"].items()))
+        print(f"Excluding latency: {result['total'] - result['points']['speed']:.2f}/45")
         print(f"Unofficial rehearsal score: {result['total']:.2f}/50")
     print(args.out)
 

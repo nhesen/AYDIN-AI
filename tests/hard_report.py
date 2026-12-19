@@ -32,10 +32,12 @@ def number(value, precision=2):
 
 
 def group(case_id):
-    match = re.fullmatch(r"[BH](\d+)", case_id)
+    match = re.fullmatch(r"[BHC](\d+)", case_id)
     if not match or not 1 <= int(match[1]) <= 40:
         return -1
     n = int(match[1])
+    if case_id.startswith("C"):
+        return (n - 1) // 4
     if case_id.startswith("B"):
         if n <= 4 or 7 <= n <= 9 or 13 <= n <= 25:
             return 0
@@ -98,7 +100,13 @@ def render_turn(turn, index, offline):
     ]
     called = "Model çağırılıb" if turn.get("model_called") else "Model çağırılmayıb"
     if offline:
-        called = "FAQ · model mənbə seçə bilərdi" if turn.get("routed") else "Yerli cavab"
+        called = "AI-yə yönəldilə bilər" if turn.get("routed") else "Yerli cavab"
+    elif turn.get("ai_status") in ("planned", "applied"):
+        called = (
+            "AI qərarı ilə cavab dəyişdi"
+            if turn["ai_status"] == "applied"
+            else "AI qərarı ilə cavab eyni qaldı"
+        )
     reply = esc(turn.get("reply") or "Cavab yoxdur")
     wrong = "bad" if has_error(turn) else ""
     return f"""
@@ -188,14 +196,19 @@ def render_panel(data, prefix, kind):
     elif kind == "repeat":
         intro = '<div class="intro"><h2>H dəsti · düzəlişlərdən sonra</h2><p>Təkrar sınaq dəyişikliklərin eyni ssenarilərdə nəticəyə necə təsir etdiyini göstərir.</p></div>'
     offline = data["mode"] == "offline"
-    mode = {"offline": "Oflayn", "openai": "OpenAI", "qwen": "Qwen"}.get(data["mode"], esc(data["mode"]))
-    runtime = (
-        "GPT-6.2 Astra Ultrafast seçilib. API açarı olmadığı üçün modelə heç bir sorğu göndərilməyib. "
-        "Cavabları yerli qaydalar və bilik bazası hazırlayıb. FAQ işarəsi mənbə seçimi üçün modelə müraciətin mümkün olduğu sualları göstərir."
-        if offline
-        else "Model yalnız mənbə seçimində iştirak edə bilər. Cavabları Ayla hazırlayır. "
-        "Hər sualın altında modelin çağırılıb-çağırılmadığı göstərilir."
+    if data.get("suite") == "holdout":
+        groups = ("Əməliyyatlar", "Xidmətlər", "Dialoq və dəstək")
+        transaction_ids = "C01–C04"
+    if "simulated_plans" in data and kind == "main":
+        intro = ""
+    mode = {"offline": "Oflayn", "openai": "OpenAI", "qwen": "Qwen", "replay": "Yerli təkrar"}.get(
+        data["mode"], esc(data["mode"])
     )
+    runtime = {
+        "offline": "Model çağırılmayıb. Cavabları yerli qaydalar və bilik bazası hazırlayıb.",
+        "replay": "GPT-6.2 Astra Medium qərarları yerli sistemdə təkrar tətbiq edilib. Vaxta canlı API gecikməsi daxil deyil.",
+        "qwen": "Yerli mənbə seçimi üçün Qwen aktivdir.",
+    }.get(data["mode"], "Model niyyəti və açıq mənbələri seçir. Hesab və ödənişi server yoxlayır.")
     counts = [
         (len(cases), "Ssenari"),
         (data["turns"], "Sual"),

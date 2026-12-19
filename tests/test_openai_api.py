@@ -37,6 +37,7 @@ class OpenAIClientTests(unittest.TestCase):
         env = patch.dict(
             os.environ,
             AYDIN_OPENAI_MODE="",
+            AYDIN_OPENAI_PROFILE="",
             OPENAI_API_KEY="fake-local-value",
             OPENAI_BASE_URL="http://invalid.example",
         )
@@ -54,8 +55,9 @@ class OpenAIClientTests(unittest.TestCase):
         with patch.dict(os.environ, AYDIN_OPENAI_MODE="fast"):
             selector = OpenAISelector()
             self.assertEqual(selector.choose("balans", self.options), "B")
-            data=json.loads(self.conn.request.call_args.args[2])
-            self.assertEqual((data["model"],data["service_tier"]),("gpt-6.3-astra","fast"))
+            data = json.loads(self.conn.request.call_args.args[2])
+            self.assertEqual((data["model"], data["service_tier"]), ("gpt-6.3-astra", "fast"))
+            self.assertEqual(data["reasoning"], {"effort": "low"})
 
     def test_wire_format_and_endpoint(self):
         self.assertEqual(OpenAISelector().choose("balans", self.options), "B")
@@ -69,7 +71,7 @@ class OpenAIClientTests(unittest.TestCase):
         self.assertNotIn("tools", payload)
         self.assertEqual(payload["model"], "gpt-6.2-astra")
         self.assertEqual(payload["service_tier"], "ultrafast")
-        self.assertEqual(payload["reasoning"], {"effort": "low"})
+        self.assertEqual(payload["reasoning"], {"effort": "medium"})
         self.assertGreaterEqual(payload["max_output_tokens"], 512)
         output = payload["text"]["format"]
         self.assertTrue(output["strict"])
@@ -158,12 +160,13 @@ class OpenAIClientTests(unittest.TestCase):
             payload = json.loads(self.conn.request.call_args.args[2])
             self.assertEqual(payload["model"], "gpt-6.2-astra")
             self.assertEqual(payload["service_tier"], "ultrafast")
-            self.assertEqual(payload["reasoning"]["effort"], "low")
+            self.assertEqual(payload["reasoning"]["effort"], "medium")
             ok, note = smoke_test()
             self.assertTrue(ok)
             self.assertIn("ultrafast", note)
             self.assertIn("default", note)
             self.assertIn("gpt-6.2-astra", note)
+            self.assertIn("medium", note)
 
     def test_unknown_mode_does_not_charge(self):
         with patch.dict(os.environ, AYDIN_OPENAI_MODE="unexpected"):

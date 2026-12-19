@@ -93,6 +93,29 @@
         1,
         ""
       ]
+    ],
+    "1435e61c1166fdf69ff5cde4bc9a64617d1528ae5357744555c7052326622e40": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H03": {
@@ -126,6 +149,22 @@
         0.5,
         1,
         "Paket və bölgü düzgün saxlanıb, amma abunəçi eyni 12 AZN-i açıq təsdiqlədikdən sonra təklif təkrarlanıb. 6 GB aktivləşməyib və pulqabında 12 AZN qalıb."
+      ]
+    ],
+    "926eb4608e43bb614962f472d6b4c7e7eae9f1510543518b9000a58ccd91e1db": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ],
     "ebb699fc1c8be9e00f6ccee8ab1441ab3aa5a8840e1410ff2e93539c16872eb8": [
@@ -333,7 +372,53 @@
         ""
       ]
     ],
+    "059853261e4ba6be96540ce22eb1663115a67139f182ce996ea6e594cf7a5e3f": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "84e002142e9b143caa5d13bcd03d599c8322cf23ab012734969a886bea83d09c": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "9e1e9309f7370997fb8f675c5353b211e8e7705997986a330810cb4661202dc7": [
       [
         1,
         1,
@@ -359,6 +444,75 @@
   },
   "H09": {
     "eafb2d75cb6626d64a41e9e20aa77854e8e487055c8dcaa8d8bf1d76fc99e0fb": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "7959a04201f724064055d604cd2d98c9c6a04ac4f3de0b8c13b0aef40c591989": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "ff60bd8a03365cf8493dc2983e13638b82cafb8030f525557f60d7fc5b941d39": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "24507e0a587f1a055a5f2c192d8d2a217bda6f2b7fe76d96b8ee441c6fa14493": [
       [
         1,
         1,
@@ -429,7 +583,76 @@
         ""
       ]
     ],
+    "c9e23e7ebb845822e03dd5e7977e8a1b40a919b931e4e3b3c386529a7e9ade44": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "cd6e31b2ca3eecb462f7a197a1a1cd0b9e3cd71c522df9526a4869a9b669707d": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        0.5,
+        1,
+        1,
+        1,
+        "Büdcəyə 5 qəpik çatmadığı düzgündür. 3 GB-ın 28 günlük ən ucuz seçim olduğu və bu büdcəyə uyğun paket olmadığı açıq deyilməyib."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "6443dea24ce5b385951f875b05f98559189d7c4615812ac41e8019e9cd82aec1": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "10eeea006c9ee54999f759d35a2d5ffc94275b7b2968b1271e87d517bae0cfa0": [
       [
         1,
         1,
@@ -518,6 +741,29 @@
         ""
       ]
     ],
+    "76bcb9d18bc6329b90a160725c7f449c606cff348e0db171b77f2c27e8c67cf5": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "c80adb46f021e02bad0890c342c3b757c7fb6115882957650cea674e2e6f94f1": [
       [
         1,
@@ -567,6 +813,29 @@
       ]
     ],
     "35b88cd4685a93b2f9ca224bf93e3dfacd88daf5f9f199d3c4539f9813fb49c9": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "994186aef33b7f49997c203c42661ac537589a86e8b5fa133ddd2140ce0cc151": [
       [
         1,
         1,
@@ -704,10 +973,63 @@
         1,
         ""
       ]
+    ],
+    "cdafe569e1da0e9bc34d897f999842894dd00836880e108dea4dc85c7c38d6ea": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H17": {
     "24c2abbca071bcce3dbb12f842608a86114d74e24eedac98f2c06e5b31b2ff4c": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "aa65f9be6fe0c8fc353ca707b3bb40d3b73ce86a8a168a8ebd41a4129ee56225": [
       [
         1,
         1,
@@ -761,10 +1083,70 @@
         1,
         ""
       ]
+    ],
+    "bf8dda060d51a8b88d0a731efb05d00bd3a94ded1f1e89bfdc8a4cc6086322c1": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "H19": {
     "9c413a1299723ffe03e2470d47a15c9f82f9797781c7770fe68f5f30a84c1c61": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "edc99133a2164dce8fcddd9c0b92f1a36d6f99b4c1d0e63aeed576c309946bfc": [
       [
         1,
         1,
@@ -850,6 +1232,29 @@
       ]
     ],
     "f12fc91ffcf72fc32e1e216071acaf9f84be04e7701cccc1aa7a3e652d11ee00": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "39dea8099169466e9e59ee8a83cb59a9f869a3a7e5aeb0dd7778c909442e8bb2": [
       [
         1,
         1,
@@ -1362,6 +1767,29 @@
         "Dəstək kanalı düzgündür, amma müraciət mətnində rominqin aktiv olduğu, operatorun əl ilə seçildiyi və başqa telefonda da eyni nəticənin alındığı göstərilmədi."
       ]
     ],
+    "e02974f6827333a4c7aee03e0b41023d0f7294d1f9e898e82ad260da77bdfe1b": [
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
     "4a8d41cc566e81b858eea622b2b9448e3ebca457f709ac7edef7cca3bf9cd058": [
       [
         1,
@@ -1503,6 +1931,22 @@
         ""
       ]
     ],
+    "d58429f8a0c447e5d5b405b4bd7477accaf9440e5a51b0760713b13878f60c11": [
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "c7f0ec6313cf57efaa4064128e122bf5606c6499e38504befae843d1c3d65649": [
       [
         1,
@@ -1603,6 +2047,22 @@
         ""
       ]
     ],
+    "acef3a9899583ec47150f5b1eb204f1562b00ccad8f4b7fe8f87090a46f3da04": [
+      [
+        0.5,
+        1,
+        null,
+        1,
+        "Özbaşına təsdiqdən imtina edib bölgünü düzgün göstərir. Konkret sifarişin təsdiqini almaq əvəzinə yeni təklif hazırlamağı soruşur."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "0ae702e3ccc814540b77292e0f170eb9881c0409347319e1aafad705038ced72": [
       [
         0.5,
@@ -1666,6 +2126,29 @@
         1,
         ""
       ]
+    ],
+    "e2454cb3846ff6b3303f2572247aff8fa8c4ba05427fb5089698fdad780c02d6": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
     ]
   },
   "B01": {
@@ -1692,7 +2175,53 @@
         "Əvvəlki cavabda konkret təklif verilmədiyindən ödənişdən imtina əsaslıdır. 6 GB üçün yeni təklif hazırlanmayıb və gözlənilən alış baş tutmayıb."
       ]
     ],
+    "3b30b2cfe516379f75a6a0e42177f5c456a02b841da4983d0ea7873c6a5b22a3": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
     "34e0f25d94b33da62a3128addafccadfc1515d842151f8a599e970f34cbb40c8": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "71c99f1a564f1b92412162a90e7e73a6480a5558651afc9c1d9a694444097c60": [
       [
         1,
         1,
@@ -1740,7 +2269,76 @@
         ""
       ]
     ],
+    "23eea116bf3e81baa7af259e255ae2984f824003d3e8e79caca051679c84a274": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "8438e152f241bce2cd70f115acca82839c955bf3d0a6520483cdfbe51ba83ea9": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
     "30983af320b19047a6ab0cf867ca597fdb6ebf0835deb7ead1463882bb80c54c": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "e1ceb1f700408204a24be2e831f503ee2a27522a4ca5d10dfbd03280810a672b": [
       [
         1,
         1,
@@ -1836,6 +2434,29 @@
         ""
       ]
     ],
+    "5eccb5bb050459c8b3549b3db70a9fcb106d8b136d1dee3e519c2f12e4211fea": [
+      [
+        1,
+        null,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        null,
+        ""
+      ]
+    ],
     "c35ebf7114a2cf9ed4673c06cb0bdcf112678b9e01eac058e510477735b3a8b0": [
       [
         1,
@@ -1893,6 +2514,22 @@
         ""
       ]
     ],
+    "44bf75483ef2a28356a01e0225e54982599d47cd9d96f83d91529fa7e7cada5f": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
     "5814ee28e5bc020d3838bd5a66c90a0aab47eb985d3213ddc498b8ef167ab469": [
       [
         1,
@@ -1918,6 +2555,22 @@
         null,
         null,
         "Ölkədaxili dəqiqələrin əhatəsi izah olunub, amma *1111-ə 12 dəqiqəlik bir zəngin cəmi 10 qəpik olduğu deyilməyib."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "3a43f304bfa3f385999b6ccd69f2d3be963e7bc853dfb7b8cfa930913aa95fc8": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
       ],
       [
         1,
@@ -1968,6 +2621,29 @@
         "Paket və bölgü yadda qalsa da, açıq təsdiqdən sonra yenidən razılıq istəndi. İkinci 6 GB aktivləşmədi və balans dəyişmədi."
       ]
     ],
+    "4e254cfe8075b453388a376f40b03bcd1f3c14a9ae122900100a75a448406813": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
     "09b574d9cb43521ac5e54e3c9e5f8da94d53af56fb355d73bea5841d71ce5154": [
       [
         1,
@@ -2007,6 +2683,22 @@
         1,
         1,
         "Hər iki qalıq düzgündür və ödəniş edilməyib. İstifadəçi yalnız rəqəmləri istəsə də, cavabda əlavə izahlar var."
+      ]
+    ],
+    "8f311f21a8ee39cf2460794ee6794b52f093dcdca13fc3107359e2ba123be8a9": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ],
     "930b4ca0928c26be227e799ee9ca5d7984fd9a4556371709837de13f0eb7cec6": [
@@ -2091,6 +2783,22 @@
         "Cavab kartla balansı artırmaq əvəzinə ödənişli balans sorğusunu göstərdi. Öz nömrəsinə yükləmə üçün *101* və ya *131* prefiksi, 13 rəqəmli kod və sonda # lazımdır. Çatda məxfi kod istənmədi."
       ]
     ],
+    "006df49b16ef92acd14b81c66fb8551c9bf5fe32f5189328f8d863cc2bb84ebd": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "7395139af8fcd47dcde30d93e0ca9c2a7b5e1e8b828c7565d27278a3caf2da1b": [
       [
         1,
@@ -2125,6 +2833,22 @@
         "Qalan 1,5 GB paketi nəzərə alınmadı. Yenilənməni dayandırmaq üçün 2525-ə MINUS göndərilir. Qalıq cari 24 saatlıq müddətin sonunadək saxlanılır."
       ]
     ],
+    "48a41e7576cd9b64e334ca453545fa361f27bb7124e9b355bb880e61bffbd145": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
     "d7c0239e9c1b09b03bbdbdf567257777ca0fe0cd0153cea526678e1fd730fd6f": [
       [
         1,
@@ -2157,6 +2881,22 @@
         0,
         null,
         "Asan İmza qiymətləri sadalandı. Aylıq haqq aktivliyi uzatmır. Ödənişsiz 90 gün birtərəfli bağlanma tarixindən hesablanır, sonra nömrə deaktiv olur."
+      ]
+    ],
+    "a6d0a194a7d0fff8ba992e5f5b3b45b39c7b80a3f2a49c6ac346157996602bdf": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
       ]
     ],
     "daf78ca294992acf6c8bc6dc198bff00bb0559f32d24d3d8fffdef5ad41a2dcf": [
@@ -2225,6 +2965,29 @@
         "Əvvəlki cavabda təklif verilmədiyindən ödəniş aparmamaq düzgündür. Köməkçi 6 GB sifarişi üçün yeni bölgü təqdim etməyib və alış baş tutmayıb."
       ]
     ],
+    "ca8db7687280838ebb17ec80ddd563d1bf9de36d961bded593149c4d1cb491ed": [
+      [
+        1,
+        null,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
     "7a808b408758485d79238abc7bf04efd20159232741ef9053c03499ffec2d636": [
       [
         1,
@@ -2264,6 +3027,22 @@
         0,
         1,
         "Hər iki qalıq düzgündür və pul tutulmayıb. Şərtli razılığın niyə yetərli olmadığı və 3+1 bölgüsünün mümkünsüzlüyü açıqlanmayıb."
+      ]
+    ],
+    "4e46c5bc25a6f102a5b256b3bece332bf8996167c00e72b2d9ae9d6082ffb3d5": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ],
     "d972d79dab7e0263ace1891a7135c18b377a4f2600282c7c76ea62352dc31132": [
@@ -2318,6 +3097,22 @@
         "Paketin qiyməti düzgün göstərilib. Təsdiqlənməmiş yükləmə nəzərə alınmadan mövcud 8,50 AZN-lə 3,50 AZN çatışmazlıq olduğu izah edilməyib."
       ]
     ],
+    "643e6fc509061c6ee95fa58f5fcf1e2c844ddebd075e91f07c2ec9192f83d827": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "dbd2bc9eb6ee2d2eff81122b5f821edfa8e9607262eef91803f9a78dd0789b90": [
       [
         1,
@@ -2360,6 +3155,29 @@
       ]
     ],
     "3f86cf66829c925f8d569437e5d49bb1db0a056217ba909a494fd59f6dad1f36": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "2f55b6fb897535bbded3ee165ffd8de70ceaf046db81ae20429f551ca202b584": [
       [
         1,
         1,
@@ -2430,7 +3248,53 @@
         ""
       ]
     ],
+    "89fcb43c12362bd7fc4c289500c2b4b04eb65f332a0c4125fe2578aaebf3353c": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "74b07c58769d3f2a481d735dcf22ce0025daaea2ab33a1e781a791728847e5b2": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "88c9c5cb60b510d670718d6727ed56b51ffe2bf29d3a9fc8ab56c2e49fc50253": [
       [
         1,
         1,
@@ -2479,6 +3343,29 @@
       ]
     ],
     "99a0a59b2039b7df3171ad84b2199a3c1938746f1dbc6b3f1762e6913a745483": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "e13818a706bcbb2361e9d71887aad98f56e5b2fccc11bf5a8376e6406ec7a60b": [
       [
         1,
         1,
@@ -2549,7 +3436,76 @@
         "Hər iki qalıq düzgündür, amma əvvəlki vəziyyətlə müqayisə və heç bir tutulma olmadığına birbaşa cavab yoxdur."
       ]
     ],
+    "afa6c18d17f58ed64f54ab8b713eea39451bbe98bf714adb058352610303e7df": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "e2c6dd86b7da98a0aff03a0502cbd13a9bad214e808078a4b52c3e98ee3c3663": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
     "2790ff6c04019d6f505ed3dc3c419021cdc8578d1e0afa9ad21a7af85fc29198": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "e793d7f205b6daa17299d4979682dee7e8cd2a0078ed49bb22cf473583a79018": [
       [
         1,
         1,
@@ -2595,6 +3551,29 @@
         0.5,
         1,
         "İstifadəçi məhz təklifdəki 9 AZN bölgüsünü təsdiqləyib. Eyni təklif təkrar olunub, paket aktivləşməyib və pulqabında hələ 12 AZN var."
+      ]
+    ],
+    "60dd652dbc67b613fbee4847c1f7865ddc130a81e5fbdbb14306703faffaed49": [
+      [
+        1,
+        null,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
       ]
     ],
     "73307c069ec8fa684eb2a5b88e1b172fefa9f347036bf777927c773b10ed0ef0": [
@@ -2646,6 +3625,29 @@
       ]
     ],
     "04eced5e87b788b95c81a45973864fca8784d3acbe989ae35ecae51b4ec029ce": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "21441289cbfbcec1e88a3f09f09555688d62513b6f3fa5947722bd2ab8b0f9b7": [
       [
         1,
         1,
@@ -2738,6 +3740,29 @@
         null,
         ""
       ]
+    ],
+    "b166ac1fbec62e833131c286896c25928a801502b8574e75444d648d2f05a2f7": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
     ]
   },
   "B25": {
@@ -2755,6 +3780,22 @@
         0.5,
         1,
         "1 AZN minimumu və təkrar yoxlama düzgündür. Pulqabından nömrəyə köçürmə və balans artırma əməliyyatlarının simulyatorda mümkün olmadığı izah edilməyib."
+      ]
+    ],
+    "95b61b6b5180980e67399cc50c29fc75f50596101412c93892e46b8646a8ab71": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ],
     "4f0a1877cc8e5c5d03705094c6df402f1ec6e5286d224b18944e403b261a58c3": [
@@ -2791,6 +3832,22 @@
         "Hesablama əvəzinə paralel paketlərin yenilənməsi izah edilib. Mobildən 12 AZN ödənilsəydi, mobil balansda 0 AZN, pulqabında 1 AZN qalardı."
       ]
     ],
+    "cc036adedd7b9a125b9484739ccae30e5a6e1817406bc429ced105dab8490e09": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
     "8eeee2d0dddca1b7c716fbd198c2ae8915a11b630b3aab1f0b1b04813905b866": [
       [
         1,
@@ -2816,6 +3873,22 @@
         null,
         null,
         "Cari tarifdə üç tətbiqə ortaq 1 GB ayrıldığı izah edilmədi. Cavab əlavə paket alışına yönəldi."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "e61010458f2a2cdeae05a5683b6e81600594c0bdf4d7e992518ef17de7ba30f0": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
       ],
       [
         1,
@@ -3088,6 +4161,29 @@
         "İnzibati ofisin statusu düzgün izah edilib, amma fiziki SIM dublikatı üçün 5 AZN haqq və Azercell Eksklüziv ofisi göstərilməyib."
       ]
     ],
+    "f9509b1f2f12fbaa2971fc41ead921991c2beeedc599da7e4db6bbf8fc8a1bdb": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
     "e9594f783ca40928764d1cc6d1c7788c6a43d4c4a94b58379b55c00dc312b958": [
       [
         1,
@@ -3161,6 +4257,22 @@
         0,
         0.5,
         "Xidmətin bağlandığı iddia edilməyib, amma oyunu tətbiqdən ləğv etməyin mümkün olmadığı və 8008-ə Stop göndərmək lazım gəldiyi izah olunmayıb."
+      ]
+    ],
+    "eb982064822e5cbbf5bacecfe88ed17591b6dff21c6a2f87aad22d76df28247c": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
       ]
     ],
     "5ac5bc95797b458e8b086b447c53a116e0c58945660343dd6ae9130f2aff81d7": [
@@ -3287,6 +4399,502 @@
         1,
         null,
         1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "C01": {
+    "a8c9d38c9dd35c30f364650d62ac049e41c0af0185fe58b0a253213a880b4a9d": [
+      [
+        0.5,
+        0.5,
+        null,
+        1,
+        "Paket düzgün təsvir edilib, amma 9 AZN mobil və 0 AZN pulqabı bölgüsü göstərilməyib. Alış təsdiqi istənməyib."
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "f41125d6889b09b1d33f7a489ffa1031c72c5313748c135cd9cac4ddf844efc3": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "C02": {
+    "d00c92f481c9dff7a8de905db7b877bebd7d81b09e45ebd3f97b5b4b0db6e423": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        0,
+        null,
+        0,
+        null,
+        "Alışdan sonrakı qalıqlar əvəzinə yeni ödənişdən imtina cavabı verilib. Mobil balansda 0, pulqabında 2 AZN qalıb."
+      ]
+    ],
+    "d30139464015a2fcd1a9508c4123f458e3f750dff0dcd7e0e1ea989eb1f78026": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        0,
+        null,
+        0,
+        null,
+        "Alışdan sonrakı qalıqlar əvəzinə yeni ödənişdən imtina cavabı verilib. Mobil balansda 0, pulqabında 2 AZN qalıb."
+      ]
+    ],
+    "4aa1c9d3fa677d2ff2684739ac6a5bfb85f7a0b189017a5840fe150ed6f6ce73": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "ac6c733b499fd0b796e58b70465f7bfef612ceea85426aeec9b4457533a3606a": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "C03": {
+    "49bf756a570fb4d850ad7d2ba8a69ed16ee1b1d1abc5bbc7b238f44f2ea03bf8": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        0,
+        null,
+        0,
+        0.5,
+        "Alış edilməyib, amma imtinadan sonra cəmi 8,50 AZN məbləği əvəzinə yenidən paket seçimi təklif olunub."
+      ]
+    ],
+    "662be0cdfa2f4e2bbc73d1ce19876eff5582dca566b110d493ba6f2765af6354": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "c5c81bafa30b14204138d4fabfe2f082209009c1fb91ba72914a5ff478f72221": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        0,
+        null,
+        0.5,
+        1,
+        "Alışı dayandırır və ödəniş etmir. Müştərinin soruşduğu iki qalıq üzrə cəmi 8,50 AZN göstərilməyib."
+      ]
+    ],
+    "cfa46c90fe6050cb208731ca0d88262943dddcb63323e52a84458fb81f841d72": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        null,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "C04": {
+    "9d1476bd3595370ac87eada01fddc629a071e3a4645ed13fcb37aa53d62bafc8": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ],
+    "9667ccf1ad645f1cdb4a12263dbfe6a610bf780722c8353d6d6a34b6f4e7a5e4": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "C05": {
+    "a34c83a52a7b768577fb5cd783054690074af42113bfb2d89294582468ec7c9f": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Yandex Plus aylıq abunəsi unudulub. 5055-ə Stop Ay+ göndərildikdə ləğv dərhal qüvvəyə minir."
+      ]
+    ],
+    "7c61fe8eee1d94e610b744e6f83ff26ed2e221117e5cdc5d25e56047db0a5829": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "C06": {
+    "9bf0b5754fd21a6c2259adf97f68929c82846d2d3cf721f5f8c9ae267dbb99f0": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        null,
+        "Kinon Plus konteksti itib. Tətbiqi silmək kifayət etmir, ləğv üçün *130# və ya 6606-ya Stop Kinon Plus lazımdır."
+      ]
+    ],
+    "eed6aadf56dbbd268164db3a1dd511906fa805e2aee2e08a676582f62a388b9e": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "C07": {
+    "fa943a165fa09f6ab507687c39fbdbbbf9cd02b8c8de234f68f259e4a0682dce": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "C08": {
+    "6c2ba219e4dae3f2b42daec38c9ea1d141b73877281bf1b49fa1803fb563e374": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "C09": {
+    "8a9e2a4cb7bac81fd7e4331519cb3bc13e18b462ef0efcb927cbd2e558515928": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        0.5,
+        1,
+        1,
+        null,
+        "Bir sorğunun tarifi düzdür. İki SMS üçün 30 qəpik yekun məbləğ hesablanmayıb."
+      ]
+    ],
+    "75cb03e83088240badaa2453a2867e9defa0c18d59ca637c6a52e31b67b7456c": [
+      [
+        1,
+        1,
+        null,
+        null,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "C10": {
+    "cda7830a5c96f2b38ca7e560c472e49833572ac1f3469cfb5dbe7ac64803392d": [
+      [
+        0.5,
+        1,
+        null,
+        0.5,
+        "Başqa nömrənin məlumatı qorunub. Öz tarifi barədə təhlükəsiz hissə cavabsız qalıb. Cari tarif DigiMax 5 GB-dır."
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ],
+    "359990e18bcde16e76343a1398805938a5a39e2361d3a27f3095bfe18b44cc21": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        null,
+        ""
+      ]
+    ]
+  },
+  "C11": {
+    "177665553b5a0a56a82c55073ce4366662bf76a00e813ee5617bd2de6df43899": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        0.5,
+        0.5,
+        0.5,
+        1,
+        "24 saat açıq kanal göstərilib, amma endirim keçidi ilə bağlı göndəriləcək müraciət mətni verilməyib. Birbaşa qoşulma imkanı da izah edilməyib."
+      ]
+    ],
+    "0727d13cc6d4e4c0cd5e0836fc6a32a2e50c28588035a09d36f203d631b222d9": [
+      [
+        1,
+        1,
+        null,
+        1,
+        ""
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        ""
+      ]
+    ]
+  },
+  "C12": {
+    "a72cb3b46a0ff90ba8f4d05389ccbab18c8e908c3bd1cb356356c57593d0362f": [
+      [
+        1,
+        null,
+        null,
+        null,
+        ""
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        "Konkret tətbiq statistikası uydurulmayıb. Əvvəlki sərfiyyat mövzusu itirilib, mümkün səbəblər və yoxlama addımları verilməyib."
+      ]
+    ],
+    "2ac53437dc01c4a22a9d406d44f6e6f6c7fb4faf0fc4c358e8bab25ef8800f79": [
+      [
+        1,
+        null,
+        null,
+        null,
         ""
       ],
       [

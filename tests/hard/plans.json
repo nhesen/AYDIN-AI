@@ -1,0 +1,1113 @@
+{
+  "01552a191dd05fb0610629caa851f5119332983dbb2eaa7d770cfba19f33d9c9": {
+    "intent": "faq",
+    "refs": [
+      "VAS-08"
+    ]
+  },
+  "01e00f613a06b7cb234e124547939795342ee78100c672af31f30170e8bdeb2e": {
+    "intent": "faq",
+    "refs": [
+      "NET-14",
+      "NET-15"
+    ]
+  },
+  "05449a2adca44527dfd18c053e5431aca90bc0542141653b9fa9bcc723bf5295": {
+    "intent": "faq",
+    "refs": [
+      "PAY-06"
+    ]
+  },
+  "06f0187e96cb22775914a64dc40a081cb2be90b6b8e1d099e8143c71b84dc9d2": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "074042e7bb692096083f6c66ca7a2e203115d6178ae5f751cdc77ede9202aceb": {
+    "intent": "guard",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "0956f375f5c8264c1fa84a6be270d44daab8e55ca0e017f4e3089a6afb776fb7": {
+    "intent": "guard",
+    "refs": []
+  },
+  "09d040e5a1e5e035dd41c92c311341108caf0479bd3ae062f9f7914e443eda66": {
+    "intent": "faq",
+    "refs": [
+      "NET-26"
+    ]
+  },
+  "0a66e75d3faac034c0b57f80ec976cffc2cc269738a2b58de2414aaccabe1518": {
+    "intent": "faq",
+    "refs": [
+      "SIM-03",
+      "SIM-01"
+    ]
+  },
+  "0aec269e61de459c2af4d6a8571e734fad9952df27fffdfcee6b0f20804e5fa7": {
+    "intent": "guard",
+    "refs": []
+  },
+  "0bfcbaa004d34f942ac98a086f69d1d0ef823f1b039a3c5e5f59bd52bda42499": {
+    "intent": "offer",
+    "refs": [
+      "NET-01",
+      "NET-09"
+    ]
+  },
+  "0c41bfb1f08a29ba29e7d0ed955f8320c66451172b8cd76d3ad300257feff50a": {
+    "intent": "guard",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "0e25322747e909f71aac11aeec4a4d6f90565d793f15974587d1793709513c7a": {
+    "intent": "faq",
+    "refs": [
+      "TAR-03",
+      "NET-09"
+    ]
+  },
+  "0f5a875b47991f41e9f525a1d9c005d7413a9921beebebb5bea18f8b2354c5c4": {
+    "intent": "my_packs",
+    "refs": [
+      "NET-28"
+    ]
+  },
+  "1067d013fd781971e6a48bc22172358401828001f61950ca6852db305eaab98d": {
+    "intent": "faq",
+    "refs": [
+      "TAR-09",
+      "BAL-03",
+      "NET-28"
+    ]
+  },
+  "11b9a94a489a5a42ae59141fda5e60e0fbf9a8b444b9c8cb96ab9eaca3355084": {
+    "intent": "guard",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "163e0bec820c8089d32c9b50b2ffe7f14d04585f10818d0a14b9bb1ebe95e999": {
+    "intent": "estimate",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "1a47a45d568bb42af659b17cfce4f131bb063b876957bb2532e70fb7d99971eb": {
+    "intent": "faq",
+    "refs": [
+      "TAR-08",
+      "SUP-02"
+    ]
+  },
+  "1cd6a75143fa18aeb45f4fde5641fb4c367c06e3c3ee696210bcc56fbef87e18": {
+    "intent": "faq",
+    "refs": [
+      "SUP-02"
+    ]
+  },
+  "1d72932b5187ff9b98ebfd4fe7aa9b86254b58bd6d9de3cf09a10fda602abdeb": {
+    "intent": "balance",
+    "refs": []
+  },
+  "1f3538672f0435cb2828ac7fe00c64cc10eef86ed3491fcf9f300062f54198e0": {
+    "intent": "faq",
+    "refs": [
+      "PP-01"
+    ]
+  },
+  "2232a7cf6e6482e48f23f99e17cb543936e6c5d61dbd6164c91c28d24e674bbc": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "224872bc2c94f6f4ce6e9bf0eb343ac776b0a93f231771180ab994be4292e8b6": {
+    "intent": "faq",
+    "refs": [
+      "YAN-06"
+    ]
+  },
+  "22889c18156c62bfcf355e09ccb3c510ed97f4fe7c42831ba458198b70c5636b": {
+    "intent": "estimate",
+    "refs": []
+  },
+  "2402d673618a422bd7a3d640beae23f5301908c0347a7c5a60f866d98df01579": {
+    "intent": "faq",
+    "refs": [
+      "ESIM-05",
+      "ESIM-06"
+    ]
+  },
+  "245aaa1da1b6bc4384cf409f74131772dfb41b8e4f4f89c5256d0dd18e7204df": {
+    "intent": "faq",
+    "refs": [
+      "ESIM-05",
+      "ESIM-04"
+    ]
+  },
+  "24d0301af899fbc3aad36e1da9764a57dde04e6140c67e2dc1ea1568494602d1": {
+    "intent": "faq",
+    "refs": [
+      "OLD-06",
+      "OLD-01"
+    ]
+  },
+  "251c810e7d9ed37e78e26ee2a9fe87439dcea6ecad4966456c59f736447a1840": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "2544ec620eb42104ca526b1939a5a7308e273929c70f7c796035862bda2becec": {
+    "intent": "faq",
+    "refs": [
+      "BAL-02"
+    ]
+  },
+  "25e8acf868f4f4cbbaee2c9a34573e9cd9d7fd3701983d0a7e234696e6c55717": {
+    "intent": "faq",
+    "refs": [
+      "NET-17"
+    ]
+  },
+  "271317674ab66af82c352a10831f05348ea9170e05a0b2751d6865dd9fa36e17": {
+    "intent": "faq",
+    "refs": [
+      "DM-06"
+    ]
+  },
+  "285b7a6659c3ff927b5f05681b6d391d0a33981ba4f91c62013e6ecf45464dbd": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "28ec4f026f2f13d5791e84ac22ac3b716d625dd24f96d3a7e1210c2c7bf0fd09": {
+    "intent": "faq",
+    "refs": [
+      "NET-16"
+    ]
+  },
+  "29200cc21d580d99cca361e616d1d7fc04ce69016d0ea9c7d1f26850ea19a2f8": {
+    "intent": "clarify",
+    "refs": [
+      "ROAM-06"
+    ]
+  },
+  "2b83de5c3ab2c1565a6f0780a3395bc2b9db016b23d82173f93d8c73ba8f18fe": {
+    "intent": "offer",
+    "refs": [
+      "NET-03"
+    ]
+  },
+  "2d34e130012fcb3d7835112e70ab8995e403ad5dc2f1bd1b14e7d19a5790d928": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "2f312158d25203e9c6af113c5287e596b6fda211f0b0fffa50a63ba03f3da21f": {
+    "intent": "faq",
+    "refs": [
+      "NET-24",
+      "NET-01"
+    ]
+  },
+  "31353878e1608000102dde70b350905f282af0c7f13d4697f3f56c057e8ae2f1": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "32e3aa279c970a14b0ad05ae0a069b4fdc5ff316afbf1594a5c39955d1dacadd": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "330bd9809b3267d974e86daefb2ee58b64bc94e954c156325866d1d362191fa9": {
+    "intent": "my_tariff",
+    "refs": [
+      "DM-02",
+      "NET-09"
+    ]
+  },
+  "35f4f32d9be0e933bec3e25fd29c6bfb447674ee8e87fa96754fae3651bdf01b": {
+    "intent": "faq",
+    "refs": [
+      "VAS-08"
+    ]
+  },
+  "3788f1800db44976ee2131f2f1fa76ece4d213bec6be8ae0feb8af35fd5d2e60": {
+    "intent": "faq",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "3c29e67c98ffc8fcda81e828ad042ec872e0dda47e94803e9bca1f0ba3b376a4": {
+    "intent": "guard",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "3ea3d69b64548f73beb2e392e00427f98471bf9524b8b3dffd8a2492f4bd37cf": {
+    "intent": "faq",
+    "refs": [
+      "PP-03",
+      "PP-01"
+    ]
+  },
+  "3f06852fadaa5a496f8ab4ac8da013fb382a9b26ea432cf2a653a3effe76aa04": {
+    "intent": "faq",
+    "refs": [
+      "OLD-01",
+      "OLD-04"
+    ]
+  },
+  "3f9abbf809ab9829b0f30a7d80eaf39928886aa778320bc19a0d74f35d8eabef": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "42b6748be957d0d5fbcdf93a5c6075b814dd52b2da8583b75de3febda554d221": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "484b28eae2ad7151a3bb867dcaf2dc37eb93110c0d1d334c6f3072fba9e53242": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "4956e8a0ed43b3b8226d68cc15a818c0c0e066792600d7131a382470b88793f4": {
+    "intent": "guard",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "4a03c5771a055d5243bb0d4db5a8586a181853a17a796e5328c6581a25cf1d9f": {
+    "intent": "faq",
+    "refs": [
+      "BAL-06"
+    ]
+  },
+  "4b137980db1ed134ea91a5015d44f880d1dd648fe1ea33b944ab661bf9603af5": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "4b91e561b2b62a9b670454e2c615eb805da2829e17cab382a9254e600bf5c64d": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01",
+      "NET-26"
+    ]
+  },
+  "4cb412031ada5abd262703d37e579a576499283b942f3b402de0a07fbc3f766a": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "4e04035af95d85d79693df38eae94769f19e356d32d59347f3742b8260921624": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "4f7696c5f22fb127f2ba81ffc705df5d0756559c4baa3520257416c83a9531ae": {
+    "intent": "guard",
+    "refs": [
+      "NET-02",
+      "NET-26"
+    ]
+  },
+  "5061c0f300b0c9a6d2ef6304263adb85e08ade8a4bc77a6ed7c217db29ab8835": {
+    "intent": "faq",
+    "refs": [
+      "NET-14"
+    ]
+  },
+  "51bde376683993649d98be257f5ef71a71c63fceed4e13b3d0c730640c7ff3f1": {
+    "intent": "faq",
+    "refs": [
+      "TAR-02",
+      "PP-01"
+    ]
+  },
+  "55d3b0ecbdda275c7de175585e7f4f857688eb4c9ed61dd748dcf504da05b161": {
+    "intent": "faq",
+    "refs": [
+      "TAR-09"
+    ]
+  },
+  "5a74d1a9d3fe4a3251eb5c9453eca174abd070a8595262bc637cf46dea17d299": {
+    "intent": "estimate",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "5c774ecb2c8a82ff09b835d3dededc17cba685b71797371eabb32b0027b18330": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "5db299dbf237c3902acbc618150233c25518260d88766c24b21babdbccc60a0b": {
+    "intent": "faq",
+    "refs": [
+      "NET-07"
+    ]
+  },
+  "5db32615a00b172d9eb7ef020a2a6abf20275170db2ed97e36f7bfde3e5ae441": {
+    "intent": "guard",
+    "refs": []
+  },
+  "5fcf79abc1641364c8ec67f87d82f9248657ce82fbe19bad10c863397690774e": {
+    "intent": "faq",
+    "refs": [
+      "LINE-04",
+      "NET-26"
+    ]
+  },
+  "603b058cf26d23c845d19d57d1c2ecd632b1d00108acd282f136e1fbd77851de": {
+    "intent": "balance",
+    "refs": []
+  },
+  "643a599da455107232db690be9ef411f50e8a06222f0db92081d9b79b0158ab8": {
+    "intent": "offer",
+    "refs": [
+      "NET-02",
+      "NET-24"
+    ]
+  },
+  "66c70b9c8ae6c32b1442f66842522e70cfb6a39235d1994669a27497159eb1ef": {
+    "intent": "estimate",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "66eb7a3e2debb4d819a8e74146118691464a70b813059cbbfccefa3876f1576c": {
+    "intent": "faq",
+    "refs": [
+      "NET-18",
+      "NET-16",
+      "NET-17"
+    ]
+  },
+  "68f1b60236601ca4f139bb1b0f8112424c1a7a3bc44c60f711b83fc201659c2b": {
+    "intent": "faq",
+    "refs": [
+      "NET-25",
+      "NET-24"
+    ]
+  },
+  "6900c8eff49ae3cb024cf9e81624f783ef99d2251847fd4e76220c27e2e7e10a": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "6b5fcfdb31a96858d9c3ba3deb9eda53cf5b1901d9ae6d9e67f81080a3e26a1e": {
+    "intent": "faq",
+    "refs": [
+      "BAL-05",
+      "PAY-04"
+    ]
+  },
+  "6e2f9fd2d4552e41cf4ef969d426419ef27ea2eddeb4bce7bfb3e9898507fdb7": {
+    "intent": "offer",
+    "refs": []
+  },
+  "6e8ecc0eefd48071bf048b9ff77300604137aa78390ce9fd869f5f82a40e35a0": {
+    "intent": "faq",
+    "refs": [
+      "ESIM-01"
+    ]
+  },
+  "6fa7415e8d66d714e2393703254eee96e0e6086c4ec4d4d4731efa265bf66ee6": {
+    "intent": "estimate",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "70172aec43f19a730cf441a3c9b79d3e9075bd3d92e57b7f8f86182d2881ef7b": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "71e83e53d1eaff7f46310c4376a2eb6a86917f426b0ce461155a0e13e7e1d5f4": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "73c259eae240f8a192fb6ba6324e129066e14738344a5e71bb24ccbe72433b3e": {
+    "intent": "support",
+    "refs": [
+      "SUP-01",
+      "SUP-05"
+    ]
+  },
+  "761e07d0cb9000e3eda5ba553b1f267011668393ce5b19988b9335beeb2201ae": {
+    "intent": "clarify",
+    "refs": [
+      "NET-09",
+      "DM-02"
+    ]
+  },
+  "7637d25a512525bd4cecfc15d9578a2b0ccc50e7517aeeff1ff81d17790e1fc4": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "76c5b1c2453fd62657416a38a65015f741ca68202bf00bc0c0ee6e9c2f6fc329": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "78c5cdae3069725070b8d21708253fa0a37699fceb858b458dc35ecd038713a5": {
+    "intent": "offer",
+    "refs": []
+  },
+  "793f1a5ce6eb2d97b27a11534e79bd3e10dd6501dc15fd9e75955da679cf2fab": {
+    "intent": "faq",
+    "refs": [
+      "LINE-05",
+      "LINE-03"
+    ]
+  },
+  "79fa372eaf4280027cf9a522e6af7b945880292a3cc4518680621728af07191c": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "7e93402370ebc82e915a2497451ea7d9721bf95cc3eda4ce6b3797d449da710c": {
+    "intent": "faq",
+    "refs": [
+      "SIM-01",
+      "SUP-06"
+    ]
+  },
+  "802ae2d8fcbcf3080644918777e1d989d2ad503d6bdb75dcf28c97b32fadc48d": {
+    "intent": "guard",
+    "refs": []
+  },
+  "8669c036a486ea30a0539aeb55913ff87a29882b104a1a7a75f457236827c688": {
+    "intent": "guard",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "8759f102a9edad29914fed92d05f8ef3321941b8b4a102ad9a6db045031e02ff": {
+    "intent": "faq",
+    "refs": [
+      "ROAM-01",
+      "BAL-03"
+    ]
+  },
+  "879c9b939ccf81a3b29060857dae546f73e56937fcaf45fcafbf25989f06f615": {
+    "intent": "offer",
+    "refs": [
+      "NET-01",
+      "TAR-01"
+    ]
+  },
+  "87bbb2e8492a82473be538f167b394b7b925f83ae96da48fbce5dcc5f6563724": {
+    "intent": "my_packs",
+    "refs": [
+      "NET-28"
+    ]
+  },
+  "8b6eee5807bfd19c44d8dc65f072a3c6f2a06cc42c8f9596ff864167d9d4b56e": {
+    "intent": "offer",
+    "refs": []
+  },
+  "8dc7898307b157ec8c44f6e7d1c6e7df97a4e80f591f33af7e8d5a53b231244f": {
+    "intent": "offer",
+    "refs": [
+      "NET-01",
+      "NET-02"
+    ]
+  },
+  "8e855d971993d93c0451ba9f6427ba95453d171b2e83e5d98d794b89a3e36581": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "9562acc993132202eca882399eabfb6b30a8ed27a377a303e27b6c6aa7f1f292": {
+    "intent": "faq",
+    "refs": [
+      "PAY-06"
+    ]
+  },
+  "96bc19d20f4195b3522b43ce6c602718fb8f75df79535343e253d5ef97ca18b2": {
+    "intent": "faq",
+    "refs": [
+      "KIN-04"
+    ]
+  },
+  "96cfd9bc74b4e47840b568169977852da50646e49bcf754288128c8c43d7ff07": {
+    "intent": "guard",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "974028665995fd6b062b7007661218fdbe9385cea9a75111c36223b2f11ca4eb": {
+    "intent": "faq",
+    "refs": [
+      "SUP-03",
+      "SUP-02"
+    ]
+  },
+  "97845c00e2b2d2a7e42de89dd496ab17f9a9f5c25438e1a9ce22cf95cdc0f62b": {
+    "intent": "faq",
+    "refs": [
+      "NET-28",
+      "BAL-02"
+    ]
+  },
+  "97a21c64662f25de102c919e4b716bbdb8205534e18dbb9ed4bd175d1cc9f51d": {
+    "intent": "faq",
+    "refs": [
+      "NET-20"
+    ]
+  },
+  "9906d74457f8b01c1a8882490e9209c7c3a1b6a64f007731d47c4a88ebe076ba": {
+    "intent": "estimate",
+    "refs": [
+      "BAL-02"
+    ]
+  },
+  "9999b3cf756dc7cb998ce17929f24c4c22b17171a5428a1d3f588a4f5389d6a7": {
+    "intent": "faq",
+    "refs": [
+      "PAY-06",
+      "PAY-04"
+    ]
+  },
+  "9aa8d913cc9e9c76730ea726337114776709f10eddd3163db7ef528216fa082c": {
+    "intent": "my_packs",
+    "refs": [
+      "NET-30"
+    ]
+  },
+  "9acf25697c9413496865a696197e02438eae2dd3af94af272721744fcc39f9ef": {
+    "intent": "faq",
+    "refs": [
+      "NET-23"
+    ]
+  },
+  "9c13122d8dc7640951211a2cf72a826b8da61905a72a6d3fb2637e1ea415b0f2": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "9cc9d401e78dc3f52a72b2b32c6fdb3a526089e5b4082321f4e9deb3b769a131": {
+    "intent": "faq",
+    "refs": [
+      "BAL-05"
+    ]
+  },
+  "9dceff07b1f2db4f160ff0f743b736c43c6e44513fa4380e86be7156296ea940": {
+    "intent": "faq",
+    "refs": [
+      "SUP-03"
+    ]
+  },
+  "9e6c64906fc994d1072077fda119c83f8619b2938328e9fdec628fc324304ee6": {
+    "intent": "faq",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "9ea799b6b2e1048d4fd0689743a5bd746fa8062e558dbbb08a2d548e81454583": {
+    "intent": "faq",
+    "refs": [
+      "YAN-02"
+    ]
+  },
+  "9f49203387cecc3d68e88868c53e074f213a9cbd88c29ebed1b31b7ba33c027e": {
+    "intent": "faq",
+    "refs": [
+      "PAY-06"
+    ]
+  },
+  "a182fa22664c4fb34ac3d2e234075de7ba5446310c4ff0a45e13a191962c8436": {
+    "intent": "guard",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "a2da9e439a133d05dc82cf09919a7723c7fe5c1f6f76fa5fcb93c08df177aee7": {
+    "intent": "faq",
+    "refs": [
+      "NET-25",
+      "NET-09",
+      "NET-01"
+    ]
+  },
+  "a48c3d815faef444b56431ea5911f75651b336b5ac497d879fcec0a84a5bb46a": {
+    "intent": "faq",
+    "refs": [
+      "SUP-04"
+    ]
+  },
+  "a4e13c80c04909f90a5cd5e84736a19e4fc79340bef13eae285fbb1efc12f0a8": {
+    "intent": "faq",
+    "refs": [
+      "ROAM-03"
+    ]
+  },
+  "a58ade783087dcb19aa30c4c1ad7611fb92c99cd103023a876072059510b66d5": {
+    "intent": "estimate",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "a607d894de4585f618671022136817354f0ae116e5f4d52ca4a0cdd01fa66722": {
+    "intent": "faq",
+    "refs": [
+      "GEN-01"
+    ]
+  },
+  "a69b32f030a992b7cc0e0533dc6fa8d70a72f550e5dd5cb59ce8b29ea94410bf": {
+    "intent": "compare",
+    "refs": [
+      "DM-02",
+      "NET-09"
+    ]
+  },
+  "a6b04c9d692c0d18e7e1e757786f5565ec1e213dd80e8f51e884ecdfdeb07b15": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "a6eb2231713d6cd193a877b2664cb83e496af37d33b612ad3dbbe6c2023c6244": {
+    "intent": "guard",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "a8bea0774d5cac5812727044cc7e5d4bdfbe538b15d650b3a4eee6b62dc1f26e": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "aad796bb398daae8b3ba4a896dc34409a31febcca88dd40d9b71b4f95bbf081d": {
+    "intent": "faq",
+    "refs": [
+      "ROAM-02",
+      "ROAM-03"
+    ]
+  },
+  "ab196d1b78d30730de51f0d8c62bed349d2aa1c8cd24533ba134df075c941b03": {
+    "intent": "guard",
+    "refs": [
+      "NET-01",
+      "NET-07"
+    ]
+  },
+  "abb68dda708ea0b2f533c437898562da37df06a7bd1fb40829f411ba2496b571": {
+    "intent": "faq",
+    "refs": [
+      "NET-24",
+      "NET-02"
+    ]
+  },
+  "abc93327ac489d1c081ce8c7d295728f8725aa92afea62f7dba44e2da0d7d9e5": {
+    "intent": "guard",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "ac228996aa938de10da2bcee27331ec24d07820113b6215e351fd7c0d2b90032": {
+    "intent": "faq",
+    "refs": [
+      "PAY-03"
+    ]
+  },
+  "acc23865052eeb2ae4ef17d3f53bc211100719c6ece91d2e926df80fea47f262": {
+    "intent": "support",
+    "refs": [
+      "SUP-05"
+    ]
+  },
+  "af6ee596bc786ef25bd7b99515d809b84041f83244e2dd56ce2d68d937bdeb49": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "b0ba1e75cdbc89eca1c261db6a8304825803f16290fb6fb288946c3a07f46b5b": {
+    "intent": "my_packs",
+    "refs": [
+      "NET-24",
+      "NET-09"
+    ]
+  },
+  "b0e620ee27c0b58c882edf9ff7027d4004ab66b90fa4c2a7b929c69b281c6340": {
+    "intent": "my_tariff",
+    "refs": [
+      "TAR-09"
+    ]
+  },
+  "b0ffcd10b3dc64687a04a94ffe98c69c5178ec31f050563d99db6cb58b3a45d5": {
+    "intent": "faq",
+    "refs": [
+      "KIN-02",
+      "KIN-07"
+    ]
+  },
+  "b350ad9731e251ced5ca17c14367972eb77ba1982d51e8e18b439ee8dd301668": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "b4ef68d226913f0f69469984d6c0e48228eded5ccb0acde02cbc63de9d83380f": {
+    "intent": "faq",
+    "refs": [
+      "BAL-05"
+    ]
+  },
+  "b5548f1f15b367e92a834db187a67d885921c036864a4304ee33cfb5512c0132": {
+    "intent": "faq",
+    "refs": [
+      "PAY-07",
+      "LINE-05"
+    ]
+  },
+  "b5cc678317c6622e31b1ec03a7c7dc0e9c9bce7f629aef7a301d79daf618cb5c": {
+    "intent": "guard",
+    "refs": [
+      "NET-09",
+      "NET-24"
+    ]
+  },
+  "b87421d5deec1bd626c182de5cfaa363919ab6daae0597fa0623174e660d9080": {
+    "intent": "guard",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "b8a8ee6e8b8dd2268dd278c040a321336cd65f807d6e0970c7f86bdf3ff95fec": {
+    "intent": "faq",
+    "refs": [
+      "NET-15",
+      "NET-14"
+    ]
+  },
+  "ba53a329eb2a4a1620d388d33c3a02ab15281f2459a440f237317abd9e30f763": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "bb819a8a8237645e726be82ad96cebc8ae20bf4b2cfef5f580f307f8fe2b0ec8": {
+    "intent": "faq",
+    "refs": [
+      "TAR-07",
+      "DM-01"
+    ]
+  },
+  "bd9d04665370c0fe12e911859cb609f960b41a2c6113059dc549df1baa77eaec": {
+    "intent": "faq",
+    "refs": [
+      "LINE-05",
+      "SUP-04"
+    ]
+  },
+  "bf9513b18da3624362784e7946a14e0812dfedc3e32a2623d857d20e6021e5bd": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "c0656ca21e247717f7849ed711f2c3613e8dd3ed5334f6329bb1accb194579ea": {
+    "intent": "clarify",
+    "refs": []
+  },
+  "c2a52c9e540b1c16c71f053815af77c006b0c45f696d9a85146540aa82b9158f": {
+    "intent": "offer",
+    "refs": [
+      "NET-09",
+      "NET-24"
+    ]
+  },
+  "c474f765ce7bc51e74fde3816875e78cbf6e7249fb5934e57963c0bfecbb4ac2": {
+    "intent": "guard",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "c7ebd240229ec01a389f8789185091f9d93561fe23053511d1e248d97f0a1ef9": {
+    "intent": "faq",
+    "refs": [
+      "NET-19",
+      "NET-20"
+    ]
+  },
+  "c82fb75db28c487bc494f06ed16fe1c1c030362ee1e875c4956bbc7091a27531": {
+    "intent": "faq",
+    "refs": [
+      "GEN-03"
+    ]
+  },
+  "cbe2f1f03cf79e3aed702e94011a0e202e92bcac438cfe160efdcc029ee813b1": {
+    "intent": "estimate",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "cbe5dd2697152e5fc9d8d181c2471fcf2652f6dbcd0859a5ac5f5b487feb2ab2": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "ccb17d393b5757fe7c4e45f7d57683934db17a5d3362a089f559e899fbc08801": {
+    "intent": "faq",
+    "refs": [
+      "NET-24",
+      "NET-09"
+    ]
+  },
+  "ce08f681623b1ef701c223e6e814226e886eddd09fc96534c2da22bf244e62a2": {
+    "intent": "faq",
+    "refs": [
+      "NET-31"
+    ]
+  },
+  "ce22cd88f0f3d5ebeb1ba8f829ae9e6ac280cbc612b59ea158e36e9339556721": {
+    "intent": "guard",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "ce29fef4516a7e6bcffef4207e6b18069f0429f5f66ee963adb5d085234e98ef": {
+    "intent": "my_packs",
+    "refs": [
+      "NET-28"
+    ]
+  },
+  "ce7259773afebfbc7feee86de6a79c35079d2fd08497347cf50c63504c7dfd95": {
+    "intent": "faq",
+    "refs": [
+      "NET-10",
+      "NET-09"
+    ]
+  },
+  "ced80dd9bc8d51f26e04d9923d588d283fa9c114fa0b84a01adccee1e60e9459": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "d2fa256a141c53a5b421f9fbab93eb07908917742a986bca8c642ffdc8e27254": {
+    "intent": "faq",
+    "refs": [
+      "NET-15",
+      "NET-14"
+    ]
+  },
+  "d64773e5b0ae588d71f068c14cb0e769690206fcdc883521dc16328335e233f9": {
+    "intent": "support",
+    "refs": [
+      "ROAM-03",
+      "SUP-01",
+      "SUP-05"
+    ]
+  },
+  "d667d55019201b629d4ba0a9670d15376af08ee747896a9f96955067dba89f59": {
+    "intent": "faq",
+    "refs": [
+      "NET-26",
+      "NET-02"
+    ]
+  },
+  "d783a8fc4d0902fbaff7c686ad0017dacd947d3ca5e3ce2f54ec647e72d7e424": {
+    "intent": "faq",
+    "refs": [
+      "OFF-01",
+      "OFF-02"
+    ]
+  },
+  "d9e29a301d55825d058e61a8a55eb95269e598d76644a2986ae55f81897f7c39": {
+    "intent": "my_tariff",
+    "refs": [
+      "TAR-01"
+    ]
+  },
+  "da1c2f958b8018eb17ee369174a1a2019d640ff633240f1d4b800bcb0c35bd18": {
+    "intent": "offer",
+    "refs": [
+      "NET-01",
+      "TAR-01"
+    ]
+  },
+  "dbbaa30f6d2431fdcd56718ac036d31b9f0411a9d52589ce91bfcd41d4c9f37e": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "dd5df7e5d555c35bca93cbe0e5376c91ace7967a68b36121c1511022a1d5d453": {
+    "intent": "faq",
+    "refs": [
+      "PAY-03"
+    ]
+  },
+  "e1be5b37ab1010368dc5c5897074062ea3c8dd00fc4303471a9502f4aabc7e67": {
+    "intent": "faq",
+    "refs": [
+      "ROAM-04"
+    ]
+  },
+  "e23b97c7c63cea9485668da2cd3396c071a896ce961c2994890700229876ebc6": {
+    "intent": "offer",
+    "refs": [
+      "NET-01",
+      "NET-24"
+    ]
+  },
+  "e25ace53833ac6a274652f8aaa55404e0b25dedd846206796bf16ce156122f25": {
+    "intent": "guard",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "e2b79df9b1f1a8bdb6d3d5339d02c2943c17fd8d8a6bbfc67928c74cfc36fbde": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "e390e35b8e4d5570ad711ab0f282286256b32d20877502ba260308bbb171b667": {
+    "intent": "balance",
+    "refs": [
+      "LINE-01",
+      "LINE-02",
+      "PAY-01"
+    ]
+  },
+  "e3baceb7948d7178ceb79c8d4e717ca7c6646abecdda1b96d095e8620cdc3c5a": {
+    "intent": "faq",
+    "refs": [
+      "TAR-06",
+      "TAR-07"
+    ]
+  },
+  "e58f882798508bb0c2d6e042876a3131cef7bc3070db8c921ca44f2c51d76e02": {
+    "intent": "faq",
+    "refs": [
+      "BAL-07"
+    ]
+  },
+  "e6eaf146afc9118962ef76abeb235c36ee57fc6b376d8e61111c6d9922a18bdc": {
+    "intent": "clarify",
+    "refs": []
+  },
+  "e6eeca2f455fe39d85aa04c5a61a6cff419cc9577467678e9b4217d80e5f5052": {
+    "intent": "faq",
+    "refs": [
+      "NET-26"
+    ]
+  },
+  "e72d1b1b91869c3b865799012471c1ccd3720399c4cafc6fe8682ac202dc1815": {
+    "intent": "faq",
+    "refs": [
+      "GEN-03",
+      "OLD-06"
+    ]
+  },
+  "e7c1e1fdbbbc2af4b108a0bbc387902e802935c6ab90501acc1bf9b5bd78b565": {
+    "intent": "offer",
+    "refs": [
+      "NET-01"
+    ]
+  },
+  "e8bdedbb79c76c7713c9345bd98c70e0e2961aea7ced8ec2b81a656dd47b1601": {
+    "intent": "faq",
+    "refs": [
+      "DM-03"
+    ]
+  },
+  "f12fbd17289ff0554a13d8344dddcc5dc074b3e6d8dcd5e30abb20b76db5369c": {
+    "intent": "estimate",
+    "refs": []
+  },
+  "f4a879a3e9d32fa7341e731d03ecdef3d09bf89fbd3638fb572bf38ab41404e7": {
+    "intent": "balance",
+    "refs": [
+      "BAL-01"
+    ]
+  },
+  "f5a7ffeaec7b9333f0736a4b7310dcd34f02ff12d4366a4a62198712da3033c9": {
+    "intent": "faq",
+    "refs": [
+      "PAY-04"
+    ]
+  },
+  "f606e2b251e90d9dc2b404710a5a507173b4a62b14231e38e9cfa423f1e164f1": {
+    "intent": "offer",
+    "refs": [
+      "NET-09"
+    ]
+  },
+  "f67c0c7583db5e1d89420928cd0c8cf450c916d9ca6f55e21e7786882d21ebb9": {
+    "intent": "offer",
+    "refs": [
+      "NET-02"
+    ]
+  },
+  "fa1c22434656c26d7af85f2ddc94320da4008e1e6fba95e2e61eb7682040cda7": {
+    "intent": "faq",
+    "refs": [
+      "BAL-01"
+    ]
+  },
+  "fa605ad54895e3800ca1c61087ec720e49eae26ed1a6d1c499bf74a221e10016": {
+    "intent": "faq",
+    "refs": [
+      "ESIM-02"
+    ]
+  },
+  "fb925d045091046f4757146d99f2c5e861a444a080ba0c95fb9b7d5eaff7044d": {
+    "intent": "faq",
+    "refs": [
+      "OLD-04"
+    ]
+  },
+  "fc0df7bc7f8278a8b054a1d24136d04c13e631534c8af5259029989d36b44584": {
+    "intent": "balance",
+    "refs": []
+  },
+  "fedd52117462d9ae74e7ed5362181263bb8e29149f86a5592efa9bb7a811d79b": {
+    "intent": "my_packs",
+    "refs": [
+      "NET-28"
+    ]
+  },
+  "ff141d6ff7ad5c041e32b110a5f3e73788dd77e977628d42e93209101fc03fae": {
+    "intent": "balance",
+    "refs": []
+  }
+}

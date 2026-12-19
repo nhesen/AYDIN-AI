@@ -157,6 +157,49 @@ def consent(s: str, raw: str) -> bool:
     return bool(_CONSENT.fullmatch(s))
 
 
+def _unsafe_number(raw: str) -> bool:
+    # A leading fraction must not lose its separator in normalization.
+    # Preserve real decimal amounts (e.g. 2,50) and "Bəli, 9 manat".
+    return bool(re.search(r"(?<!\d)[.,]\d|(?:^|[\s.,!])[.,]\s*\d", raw))
+
+
+def qualified_consent(s: str, raw: str, offer: dict) -> bool | None:
+    """Match a whole affirmation that restates one verifiable offer property.
+
+    None denotes an unrelated message. A mismatch is a refusal, never an
+    instruction to alter the payment split or pick a different product.
+    """
+    if _unsafe_number(raw):
+        return False
+    if not re.fullmatch(r"[a-zA-ZƏəıİÖöÜüÇçŞşĞğ0-9.,!\s]+", raw) or ".." in raw:
+        return True if matches_offer(s, raw, offer) else None
+    prefix = rf"(?:(?:{_YES}|oldu) )?"
+    accept = r"(?:aktiv et|aktiv edin|aktivlesdir(?:in)?|qos(?:un)?|tesdi[qk](?:leyirem| edirem))"
+    if re.fullmatch(rf"{prefix}(?:{_TERMS} )?ikinci paketi {accept}", s):
+        return len(offer.get("snapshot", {}).get("packs", [])) == 1
+    period = re.fullmatch(
+        rf"{prefix}(?:{_REFERENCE} )?(?:dediyin(?:iz)? )?(hefteliyi|ayligi|heftelik paketi|ayliq paketi) "
+        rf"{accept}",
+        s,
+    )
+    if period:
+        return offer["days"] == (7 if period[1].startswith("hefte") else 28)
+    if re.fullmatch(rf"{prefix}(?:yalniz|tekce|ancaq) (?:mobil |esas )?balansla olan {_APPROVAL}", s):
+        return offer["wallet"] == 0
+    # Full-price, single-source restatements only. A partial amount or a new
+    # funding source requires a new quote, including when no split was needed.
+    payment = re.fullmatch(
+        rf"{prefix}(?:bu alis ucun )?(\d{{1,4}}(?:\.\d{{1,2}})?) (?:manat(?:i|in)?|azn) "
+        rf"(?:hamisini )?(pul ?qabi(?:m)?dan|(?:mobil )?balans(?:im)?dan) "
+        rf"(?:tutub|tutmaga raziyam) (?:aktiv et|aktiv edin|aktivlesdir(?:in)?|qos(?:un)?)",
+        s,
+    )
+    if payment:
+        field = "wallet" if payment[2].startswith("pul") else "mobile"
+        return offer[field] == offer["price"] == int(Decimal(payment[1]) * 100)
+    return True if matches_offer(s, raw, offer) else None
+
+
 def _quoted_amount(q: int) -> str:
     """Only spellings of this exact number of qəpik can match."""
     whole, coins = divmod(q, 100)
@@ -180,7 +223,7 @@ def matches_offer(s: str, raw: str, prior: dict | None) -> bool:
     A repeated order alone requests a quote. Every named quantity, payment
     source and package qualifier must agree with the quote before execution.
     """
-    if not isinstance(prior, dict):
+    if not isinstance(prior, dict) or _unsafe_number(raw):
         return False
     keys = ("gb", "days", "price", "mobile", "wallet")
     if any(type(prior.get(k)) is not int or prior[k] < 0 for k in keys):

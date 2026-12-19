@@ -20,6 +20,7 @@ class OpenAIDialogueTests(unittest.TestCase):
             patch.dict(
                 os.environ,
                 AYDIN_PROVIDER="openai",
+                AYDIN_OPENAI_PROFILE="",
                 OPENAI_API_KEY="unit-test-only",
                 AYDIN_OLLAMA="off",
                 AYDIN_EMBED_MODEL="",
@@ -176,5 +177,8 @@ class OpenAIDialogueTests(unittest.TestCase):
         del os.environ["AYDIN_PROVIDER"]
         os.environ.pop("AYDIN_OPENAI_MODE", None)
         kb = Knowledge()
-        self.assertEqual((kb.ai.provider, kb.ai.model, kb.ai.tier), ("openai","gpt-6.2-astra","ultrafast"))
+        self.assertEqual(
+            (kb.ai.provider, kb.ai.model, kb.ai.tier, kb.ai.effort),
+            ("openai", "gpt-6.2-astra", "ultrafast", "medium"),
+        )
         self.https.assert_not_called()
