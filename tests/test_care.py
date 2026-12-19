@@ -118,7 +118,8 @@ class CareTests(unittest.TestCase):
         r = self.ask("Son 3 ayda 3 GB, 4 GB, 5 GB istifadə etmişəm. Mənə uyğun paket təklif et.")
         self.assertIn("orta 4 GB", r["reply"])
         r = self.ask("10 manatım var, 28 günə video üçün mənə uyğun paket tap")
-        self.assertIn("NET-01", r["source_ids"])
+        self.assertIn("NET-02", r["source_ids"])
+        self.assertIn("Bütün şərtlərə uyğun paket tapmadım", r["reply"])
         self.assertEqual(r["budget"], 1000)
         r = self.ask("Balansda 5 manat qalsın, 28 günlük video üçün mənə uyğun paket tap", "reserve")
         self.assertIn("NET-01", r["source_ids"])
@@ -208,3 +209,16 @@ class CareTests(unittest.TestCase):
                 operations.authorize("Bearer incorrect")
             operations.authorize("Bearer " + token)
             self.assertNotIn(token, str(operations.overview(self.db)))
+
+    def test_operator_notice_does_not_rewrite_official_prices(self):
+        with patch.object(tariffs, "today", return_value="2027-01-31"):
+            self.assertEqual(self.admin("tariff", dict(code="DM-05", price=2100, mb=11000,
+                                                       date="2027-01-31", revision=0)), 200)
+            result = self.ask("Tarifimin qiyməti dəyişib?")
+            lead = result["reply"].split("\n")[0]
+            self.assertIn("18,00 AZN", lead)
+            self.assertNotIn("21,00 AZN", lead)
+            self.assertIn("rəsmi bilik bazasında təsdiqlənməyib", result["reply"])
+            self.assertIn("21,00 AZN", result["reply"])
+            self.assertIn("DM-05", result["source_ids"])
+

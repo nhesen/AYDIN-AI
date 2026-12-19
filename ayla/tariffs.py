@@ -113,7 +113,7 @@ def notification(db, account, state, mark):
         return None
     if mark:
         state["tariff_seen"] = marker
-    return "NƏBZ tarif bildirişi · " + describe(code, latest, day)
+    return "NƏBZ operatorunun elanı · " + describe(code, latest, day) + " Elan rəsmi bilik bazasında təsdiqlənməyib."
 
 
 def answer(s, a, db, decision):
@@ -144,22 +144,24 @@ def answer(s, a, db, decision):
     if not asking and not events:
         return None
     day = today()
-    live = current(data, code, day)
+    # The operator's notice is not a replacement for the official source.
+    live = current({}, code, day)
     period = PERIOD.get(code, 28)
     ids = [code]
-    msg = f"{DOC[code]['title']} · {period} gün üçün {money(live['price'])}, {volume(live['mb'])} ümumi internet."
+    msg = f"Rəsmi bilik bazasına görə {DOC[code]['title']} · {period} gün üçün {money(live['price'])}, {volume(live['mb'])} ümumi internet."
+    if code == "DM-01":
+        msg += " Qoşulma saatından asılı olmayaraq növbəti yenilənmə 00:00-dan sonra olur."
     if not events:
         msg += " Əvvəlki qiymət və dəyişiklik tarixi barədə təsdiqlənmiş məlumat yoxdur."
     else:
-        msg += "\nNƏBZ elanları · " + "\n".join(describe(code, row, day) for row in reversed(events[-3:]))
-        compare_on = day if events[-1].get("cancelled") else max(day, events[-1]["date"])
-        price = current(data, code, compare_on)["price"]
-        cheaper = [(current(data, c, compare_on)["price"], c) for c in _BASE
-                   if PERIOD.get(c, 28) == period and current(data, c, compare_on)["price"] < price]
+        msg += "\nNƏBZ operatorunun elanları (rəsmi bilik bazasında təsdiqlənməyib) · " + "\n".join(describe(code, row, day) for row in reversed(events[-3:]))
+        price = live["price"]
+        cheaper = [(_BASE[c][0], c) for c in _BASE
+                   if PERIOD.get(c, 28) == period and _BASE[c][0] < price]
         if cheaper:
             cost, alt = max(cheaper)
-            mb = current(data, alt, compare_on)["mb"]
-            msg += (f"\n{compare_on} üçün daha ucuz seçim — {DOC[alt]['title']}, {money(cost)}, "
+            mb = current({}, alt, day)["mb"]
+            msg += (f"\nRəsmi bilik bazasına görə daha ucuz seçim — {DOC[alt]['title']}, {money(cost)}, "
                     f"{volume(mb)} ümumi internet. Keçid zamanı əvvəlki tarifin qalıq bonusları silinir.")
             ids += [alt, "TAR-02"]
     return say(msg, *ids, _tariff=code, suggestions=["Tarifləri müqayisə et", "Mənə uyğun paket tap"])

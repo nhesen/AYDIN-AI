@@ -10,7 +10,7 @@ from .payments import PACKS, money, restriction
 
 def requested(s, intent, previous):
     if re.search(r"\b(?:al|alin|alim|alaq|almaq|sifaris|aktiv et|aktivlesdir\w*|qos\w*|legv|imtina|"
-                 r"ode|tesdiq\w*|yenilen\w*|istemirem|alimmi|muqayise|yoxsa)\b|rominq|ev internet|tarif|optik", s):
+                 r"ode|tesdiq\w*|alimmi|muqayise|yoxsa)\b|rominq|ev internet|tarif|optik|paket istemirem", s):
         return False
     topic = re.search(r"paket|internet|\bgb\b", s)
     personal = re.search(r"mene uygun|mene yaray|mene serfeli|istifademe|ehtiyacima|"
@@ -22,8 +22,23 @@ def requested(s, intent, previous):
 
 def advise(s, state, account, decision, previous, days, cap):
     from .dialogue import BY_ID, COMPARE, describe, purchase_prompt, say, wallet_problem
+    previous = previous or state.get("topic") == "pack" and bool(state.get("advice_preferences"))
     if not account or not requested(s, (decision or {}).get("intent"), previous):
         return None
+    periods = set(int(n) * (7 if unit == "hefte" else 1)
+                  for n, unit in re.findall(r"\b(\d{1,3}) (gun|hefte)", s))
+    if len(periods) > 1 and not re.search(r"evezine|yerine|sehv dedim|yox ", s):
+        return say("Fərqli müddətlər qeyd etdiniz. Hansı müddəti əsas götürüm?", suggestions=[COMPARE])
+    if re.search(r"yenilenmeyen|yenilenmesin|yenilenmesiz|bir defelik|1 defelik|yenilenme\w* istemirem", s):
+        state["requires_no_renewal"] = True
+        state["topic"] = "pack"
+        state.setdefault("advice_preferences", {})["days"] = days
+    if state.get("requires_no_renewal"):
+        return say("Bu üç əlavə paket avtomatik yenilənir. Onları yenilənmə söndürülmüş halda qoşa bilmirəm. "
+                   "Alışdan sonra uyğun qayda ilə yenilənməni dayandırmaq olar. "
+                   "28 günlük paketdə AY-, həftəlikdə 2000- mətnini 2525-ə göndərmək və ya *100*00# yığmaq olar. "
+                   "Qalıq öz müddətinin sonunadək saxlanır. Ödəniş edilmədi.",
+                   "HP-02", "GEN-02", "NET-07", "NET-10")
     for field in ("choice", "old_choice", "focus", "gb", "days", "minimum"):
         state.pop(field, None)
     state["topic"] = "pack"
@@ -36,14 +51,33 @@ def advise(s, state, account, decision, previous, days, cap):
             state["budget"] = cap
     if cap is None:
         cap = state.get("budget")
-    volumes = re.findall(r"(?<![\d.])(\d{1,4}(?:\.\d{1,3})?)\s*gb\b", s)
-    if len(volumes) > 1 and not re.search("son .*ay|orta|serf|isletmis|istifade etmis", s):
+    prefs = state.setdefault("advice_preferences", {})
+    # The latest explicitly requested need takes precedence over earlier history.
+    current = re.split(r"\b(?:indi|bu defe)\b", s)[-1]
+    quantities = current if re.search(r"\d+(?:\.\d+)? gb.*(?:isteyirem|lazim|olsun)", current) else s
+    volumes = re.findall(r"(?<![\d.])(\d{1,4}(?:\.\d{1,3})?)\s*gb\b", quantities)
+    if len(volumes) > 1 and not re.search(r"son .*ay|orta|serf|isletmis|istifade etmis", quantities):
         return say("Hər dövr üçün təxminən neçə GB lazımdır?", suggestions=[COMPARE])
-    need = sum(map(Decimal, volumes)) / len(volumes) if volumes else None
+    if volumes:
+        prefs["need"] = float(sum(map(Decimal, volumes)) / len(volumes))
+        prefs["average"] = len(volumes) > 1
+        prefs["rate_days"] = 1 if re.search(r"gunde|her gun", quantities) else 7 if re.search(r"heftede|her hefte", quantities) else None
     if days is None and re.search(r"\bayda\b|\bson (?:\w+ )?ay", s):
         days = 28
+    if days is not None:
+        prefs["days"] = days
+    days = prefs.get("days")
+    need = prefs.get("need")
+    if prefs.get("rate_days"):
+        if days is None:
+            state["advice_waiting"] = True
+            return say("Göstərdiyiniz sərfiyyata əsasən neçə günlük paket hesablayım?")
+        need *= days / prefs["rate_days"]
     high = re.search(r"hotspot|video|youtube|tiktok|internet paylas|cox internet", s)
     light = re.search(r"mesaj|yazis|whatsapp|qenaet|en ucuz", s)
+    if high or light:
+        prefs["high"] = bool(high)
+    high = prefs.get("high", False)
     last = account["packs"][-1] if account["packs"] else None
     context = ""
     if last:
@@ -58,7 +92,8 @@ def advise(s, state, account, decision, previous, days, cap):
                    suggestions=["7 gün, əsasən mesajlaşma", "28 gün, çox video izləyirəm", "Ayda 3 GB işlədirəm"])
     candidates = [p for p in PACKS if (days is None or days == p["days"]) and (not need or p["gb"] >= need)]
     if not candidates:
-        return say("Bildirdiyiniz həcm və müddəti tək əlavə paketlə qarşılamaq olmur. "
+        estimate = f"Dediyiniz sərfiyyat {days} günə təxminən {need:g} GB edir. " if need and prefs.get("rate_days") else ""
+        return say(estimate + "Bildirdiyiniz həcm və müddəti tək əlavə paketlə qarşılamaq olmur. "
                    "7 günlük 2 GB, 28 günlük 3 və 6 GB var. Şərtləri dəyişmək istəyirsiniz?", "HP-02", suggestions=[COMPARE])
     available, errors = [], []
     for p in candidates:
@@ -73,9 +108,9 @@ def advise(s, state, account, decision, previous, days, cap):
         return result
     if need:
         p = available[0]
-        op = "dediyiniz orta" if len(volumes) > 1 else "dediyiniz"
+        op = "hesablanan" if prefs.get("rate_days") else "dediyiniz orta" if prefs.get("average") else "dediyiniz"
         why = f"{op} {float(need):.2f}".rstrip("0").rstrip(".").replace(".", ",") + " GB üçün ən ucuz uyğun seçimdir"
-    elif high and not light:
+    elif high:
         p = available[-1]
         why = "video və ya internet paylaşımı üçün şərtlərinizə uyğun ən böyük həcmdir"
     else:

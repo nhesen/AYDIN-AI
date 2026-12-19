@@ -514,7 +514,10 @@ def respond(turn, a, state, decision=None, *, shield_checked=False):
             return checked
     refresh_funding_limits(a, state)
     # A follow-up may keep public document IDs and typed quantities, never raw text.
-    result = care.finish(state, a, _respond(turn, a, state, decision))
+    previous_refs = state.get("references", [])
+    result = _respond(turn, a, state, decision)
+    result = complete_service_reply(turn["message"], a, previous_refs, result)
+    result = care.finish(state, a, result)
     if state.get("shield", {}).get("hold") and state.get("pending"):
         state.pop("pending", None)
         return shield.held(state["shield"])
@@ -720,8 +723,29 @@ def _respond(turn, a, state, decision):
                 return say(text + " " + evidence(*codes)["reply"], "HP-03", *codes)
         return say(text + " Yalnız öz nömrəniz üzrə xidmətlərə kömək edə bilərəm.", "HP-03")
 
+    refs = state.get("references", [])
+    if has(r"yenilenme\w* (?:raziyam|raziliq verirem)|avtomatik yenilensin"):
+        state.pop("requires_no_renewal", None)
+    if state.get("requires_no_renewal") and has(_ORDER):
+        return _decline_nonrenewing_order(BY_GB.get(sizes[-1]) if sizes else prior)
+    if has(r"operator\w* nomre|musteri xidmet\w* nomre|destek\w* nomre") and not has(
+        r"rominq|xaric|sebek|kocur|dasima|ozge|basqa"
+    ):
+        return dict(evidence("SUP-02", "SUP-03"), _care=True)
+    if set(refs) & {"NET-07", "NET-10"} and (days or sizes) and not has(_ORDER) and has(
+        r"danisir|nezerde|deyirdim|sehv|heftelikden|28 gunlukden"
+    ):
+        return dict(stop_renewal(a, s + " yenilenmeni dayandir", sizes, days), _care=True)
+    if state.get("choice") and has(r"tarif\w* deyismeyecek|tarif\w* deyismir|tarif\w* deyismeden") and not has(_ORDER):
+        return dict(evidence("GEN-01"), _care=True)
     if diagnosis := care.respond(s, state, a, decision):
         return diagnosis
+    if has(r"paket\w* (?:qosulma )?kod\w*") and has(r"qebul (?:olunmur|etmir)|islemi|xeta|alinmir"):
+        return assist(
+            "Kodu qəbul etməməsinin səbəbi hesab məlumatında göstərilmir. "
+            "Paketin adını və ekrandakı xəta mətnini yazın. Şəxsi və təsdiq kodlarını göndərməyin.",
+            "Əlavə internet paketinin qoşulma kodu qəbul olunmur. Uyğunluğu və xəta səbəbini yoxlayın.",
+        )
     if notice := tariffs.answer(s, a, turn.get("_board"), decision):
         return notice
 
@@ -2004,3 +2028,56 @@ def _respond(turn, a, state, decision):
         "HP-03",
         suggestions=CHOICES,
     )
+
+
+def complete_service_reply(raw, account, previous_refs, result):
+    """Add separately asked read-only facts without re-entering payment routing."""
+    s = normalize_order(raw)
+    extra = []
+    ids = []
+    codes = result["source_ids"]
+    if re.search(r"whatsapp.*(?:video|sesli|zeng)", s) and not re.search(r"rominq|xaric|teams", s):
+        tariff = next((c for c in [*codes, *previous_refs, account["tariff"]] if c in TARIFFS), None)
+        if tariff:
+            source = DOC[tariff]["text"]
+            if "yalnız WhatsApp yazışmaları" in source:
+                extra.append("Bu tarifdə xüsusi WhatsApp trafiki yalnız yazışmalar üçündür, video və səsli zənglər daxil deyil.")
+            else:
+                extra.append("Bu mənbədə WhatsApp video və səsli zənglərinin xüsusi trafikə daxil olub-olmadığı ayrıca göstərilmir. "
+                             "Zəngləri pulsuz hesab etməyin. Onlayn dəstəkdə “Operator” yazaraq dəqiqləşdirə bilərsiniz.")
+                ids.append("SUP-01")
+            ids.append(tariff)
+    if any(c.startswith(("DM-", "PP-")) for c in codes) and re.search(
+        r"\b(?:kecim|kecmek|kece|deyis)\w*", s
+    ) and not re.search(r"qiymet.*deyisib|bahalas", s):
+        plans = [c for c in codes if c in TARIFFS]
+        if plans:
+            for c in ("TAR-02", "TAR-03"):
+                if c not in codes:
+                    extra.append(DOC[c]["text"])
+                    ids.append(c)
+            if re.search(r"nece|hansi.*(?:kod|sms)|kodu", s):
+                channel = "DM-07" if plans[0].startswith("DM-") else "PP-03"
+                if channel in DOC and channel not in codes:
+                    extra.append(DOC[channel]["text"])
+                    ids.append(channel)
+    if result.get("_care") and re.search(r"(?:balans|pulqabi)\w*.*(?:ne qeder|nece manat|goster)", s) and not re.search(
+        r"qalsin|saxla|limit|budce|kocur|artir", s
+    ):
+        extra.append(f"Mobil balansınız {money(account['mobile_q'])}, pulqabınız {money(account['wallet_q'])}.")
+    # A troubleshooting message can also ask a product's price. Resolve only an
+    # unambiguous named public product, never submit or infer a purchase.
+    if result.get("_care") and re.search(r"qiymet|nece manat|ne qederdir|neceye", s):
+        sizes = pack_sizes(s)
+        if len(sizes) == 1 and sizes[0] in BY_GB and not re.search("digimax|premium|tarif", s):
+            p = BY_GB[sizes[0]]
+            if p["id"] not in codes:
+                extra.append(describe(p) + "-dir. Avtomatik yenilənir. Əsas tarif dəyişmir.")
+                ids.extend([p["id"], "GEN-01"])
+    if extra:
+        result["reply"] += "\n" + "\n".join(extra)
+        result["source_ids"] = list(dict.fromkeys([*codes, *ids]))
+        # Already grounded composed answers must not be replaced by one topic.
+        result["_care"] = True
+    return result
+

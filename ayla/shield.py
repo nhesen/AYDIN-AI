@@ -79,6 +79,8 @@ def relevant(raw, state=None):
         return True
     if re.search(_REPORTED, s) and (flags or re.search(r"\b(?:al|alin|qos|tesdiqle|tesdiq et)\b", s)):
         return True
+    if service_question(s, flags):
+        return False
     if s in {"operatorla elaqe", "resmi destek", "desteye muraciet"}:
         return False
     if (state or {}).get("shield", {}).get("active") and (
@@ -86,6 +88,17 @@ def relevant(raw, state=None):
     ):
         return True
     return False
+
+
+def service_question(s, flags):
+    """A public service question does not advance a reported scam conversation."""
+    return bool(
+        not flags - {"identity", "transfer"}
+        and not re.search(_EXPLICIT + "|" + _REPORTED, s)
+        and re.search(r"tarif|digimax|premium|paket|balans|operator|musteri|odenis", s)
+        and re.search(r"nece|ne qeder|hansi|qiymet|muddet|minimum|maksimum|haqqi", s)
+        and not re.search(r"\b(?:al|alin|qos|qosun|sifaris et|aktiv et|tesdiqle|ode|kocur)\b", s)
+    )
 
 
 def public_terms(raw):
@@ -182,6 +195,8 @@ def handle(turn, state, kb):
     # model or an old approval can remove it.
     if not is_relevant and case.get("hold"):
         state.pop("pending", None)
+        if service_question(s, current):
+            return None
         if re.search(r"\b(?:al|alim|alma[qg]|qos\w*|sifaris\w*|tesdiq\w*|beli|he|yes|ok|razi\w*|ode|odenis\w*|kocur\w*)\b", s):
             return held(case)
         return None
@@ -210,7 +225,13 @@ def handle(turn, state, kb):
     if not checked and kb.ai.enabled:
         text += " AI yoxlaması tamamlanmadı; nəticə lokal risk əlamətlərinə əsaslanır."
     text += " Bu qiymətləndirmə qarşı tərəfin kimliyini və mesajın təhlükəsizliyini təsdiqləmir."
-    return answer(text, case)
+    result = answer(text, case)
+    from .dialogue import _public_pack_prices
+    prices = _public_pack_prices(raw)
+    if prices:
+        result["reply"] += "\n" + ". ".join(prices.values()) + ". Bu əlavə paketlər avtomatik yenilənir, əsas tarif dəyişmir."
+        result["source_ids"] = list(dict.fromkeys([*result["source_ids"], *prices, "GEN-01"]))
+    return result
 
 
 def held(case):

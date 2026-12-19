@@ -100,3 +100,6 @@ Railway-də `ayla-api` xidmətinin Variables bölməsindəki `NEBZ_ADMIN_TOKEN` 
 - Panel 15 dəqiqədə hər mövzu və kateqoriya üzrə fərqli söhbətləri sayır. 3 müraciətdə artım, 10 müraciətdə yüksək sıxlıq göstərilir. Kartdan balans artırma və köçürmə ayrıca təsdiqlənir. Təsdiq və bərpa bildirişləri həmin mövzuya aid söhbətlərə çatır.
 - Tarif elanı qiyməti, ümumi trafiki və qüvvəyə minmə tarixini Bakı vaxtı ilə müqayisə edir. Gələcək elanı ləğv etmək olur. Hər tarif üçün son 32 qeyd saxlanılır. Reyestr son yazılışdan bir il sonra silinir. Elanlar məlumat məqsədi daşıyır və təşkilatçının ödəniş sisteminə dəyişiklik etmir.
 - Lokal NƏBZ söhbəti açıq olanda bildirişləri 15 saniyədən bir yoxlayır. Railway-də tədbirin `/chat` müqaviləsi saxlanır. Bildiriş növbəti uyğun cavabda gəlir. SMS və telefon bildirişi göndərilmir.
+
+Qiymət və müddət suallarında rəsmi buraxılışdakı bilik bazası əsas götürülür. NƏBZ operatorunun elanları ayrıca göstərilir və rəsmi mənbədə təsdiqlənməyibsə bu qeyd olunur. Elan qiyməti əsas tarifin mənbə qiymətini dəyişdirmir. Fərdi tövsiyələrdə gündəlik və həftəlik sərfiyyat tələb edilən müddətə hesablanır. Büdcə dəyişəndə əvvəl bildirilmiş həcm və müddət şərtləri saxlanılır.
+

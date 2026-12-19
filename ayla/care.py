@@ -82,6 +82,8 @@ def finish(state, a, result):
 
 
 def identify(s, intent=""):
+    s = re.sub(r"\bintenet", "internet", s)
+    s = re.sub(r"\bislemr\b", "islemir", s)
     def has(pattern):
         return re.search(pattern, s)
 
@@ -103,7 +105,7 @@ def identify(s, intent=""):
     if has(r"wi ?fi") and has(r"mb|gb|trafik|internet|mobil data") and (has(r"azal|ged|xerc|bit|yey|cix|serf|tuken") or intent == "wifi" and has("niye|nece")):
         return "wifi"
     if has(r"internet|sebeke|siqnal|mobil data|baglanti") and (
-        has(r"islemi|islemedi|acilmir|yuklenmir|cekmir|tutmur|sebeke yox|siqnal yox|baglanti yox|gire bilmir|daxil ola bilmir|zeif|kesilir|donur")
+        has(r"islemi|islemedi|acilmir|yuklenmir|cekmir|tutmur|sebeke yox|siqnal yox|baglanti yox|gire bilmir|daxil ola bilmir|zeif|yavas|kesilir|donur")
         or intent == "connection" and has(r"yox|var amma|problem|alinm|yavas|cetinlik|bilmir")
     ) and not has(r"qosulma kod|aktivlesdir|paket ala|tarif ala|kocur"):
         return "connection"
@@ -164,6 +166,7 @@ def diagnose(code, s, a):
 
 def respond(s, state, a, decision):
     from .dialogue import say
+    from .amounts import resolve_amounts, wallet_refusal
     if not a:
         return None
     intent = (decision or {}).get("intent", "")
@@ -190,6 +193,15 @@ def respond(s, state, a, decision):
             if state.get("issue") == current.get("summary"):
                 state.pop("issue", None)
         return None
+    constraints = resolve_amounts(s, a, state)
+    if constraints.get("ambiguous"):
+        return say("Məbləğ şərtini dəqiqləşdirin. Büdcə və balansda qalacaq məbləğ ayrıdır. Ödəniş edilmədi.",
+                   "HP-06", _care=True)
+    for field in ("budget", "wallet_limit", "reserve_mobile", "combined_reserve"):
+        if field in constraints:
+            state[field] = constraints[field]
+    if wallet_refusal(s):
+        state["wallet"] = False
     new_case = not current or code != current["code"]
     case = {"code": code, "checks": [], "round": 0} if new_case else current
     case["checks"] = list(dict.fromkeys(case["checks"] + checks))
