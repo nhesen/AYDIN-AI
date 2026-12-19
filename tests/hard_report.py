@@ -201,13 +201,12 @@ def render_panel(data, prefix, kind):
         transaction_ids = "C01–C04"
     if "simulated_plans" in data and kind == "main":
         intro = ""
-    mode = {"offline": "Oflayn", "openai": "OpenAI", "qwen": "Qwen", "replay": "Yerli təkrar"}.get(
+    mode = {"offline": "Oflayn", "openai": "OpenAI", "replay": "Yerli təkrar"}.get(
         data["mode"], esc(data["mode"])
     )
     runtime = {
         "offline": "Model çağırılmayıb. Cavabları yerli qaydalar və bilik bazası hazırlayıb.",
         "replay": "GPT-6.2 Astra Medium qərarları yerli sistemdə təkrar tətbiq edilib. Vaxta canlı API gecikməsi daxil deyil.",
-        "qwen": "Yerli mənbə seçimi üçün Qwen aktivdir.",
     }.get(data["mode"], "Model niyyəti və açıq mənbələri seçir. Hesab və ödənişi server yoxlayır.")
     counts = [
         (len(cases), "Ssenari"),

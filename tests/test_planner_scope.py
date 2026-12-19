@@ -11,14 +11,13 @@ from tests.test_payments import account, turn
 
 class PlannerScopeTests(unittest.TestCase):
     def setUp(self):
-        with patch.dict(os.environ, AYDIN_PROVIDER="qwen", AYDIN_OLLAMA="auto", AYDIN_EMBED_MODEL=""):
+        with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE="off"):
             kb = Knowledge()
         self.state = {}
         self.customer = account()
         self.seq = 0
         self.use(patch.object(dialogue, "KB", kb))
-        self.use(patch.object(kb.ai, "_ready", return_value=True))
-        self.model = self.use(patch("ayla.local_ai._ollama"))
+        self.model = self.use(patch("ayla.openai_api._send"))
         self.debit = self.use(patch("ayla.dialogue.confirm"))
 
     def use(self, stub):
@@ -28,7 +27,12 @@ class PlannerScopeTests(unittest.TestCase):
     def ask(self, message, answer=9):
         self.seq += 1
         request = dict(turn(str(self.seq)), message=message)
-        self.model.return_value = {"message": {"content": str(answer)}, "done": True}
+        intent, refs = {
+            5: ("offer", ["NET-01"]),
+            9: ("faq", []),
+            12: ("offer", []),
+        }[answer]
+        self.model.return_value = ({"intent": intent, "refs": refs}, "selected", None)
         return dialogue_ai.respond(request, self.customer, self.state, {})
 
     def test_maximum_requires_an_actual_comparison(self):

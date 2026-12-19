@@ -246,7 +246,6 @@ class OpenAISelector:
     """Optional public FAQ selector. It has no account access or action tools."""
 
     provider = "openai"
-    embed_model = ""
 
     def __init__(self):
         self.model, self.tier, self.effort = configured_profile()

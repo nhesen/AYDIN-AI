@@ -12,7 +12,7 @@ from tests.test_payments import account, turn
 class FaqRoutingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.dict(os.environ, AYDIN_PROVIDER="qwen", AYDIN_OLLAMA="off", AYDIN_VECTOR_MODE="off"):
+        with patch.dict(os.environ, AYDIN_PROVIDER="openai", OPENAI_API_KEY="", AYDIN_VECTOR_MODE="off"):
             cls.kb = Knowledge()
 
     def check_routes(self, cases):

@@ -1,6 +1,6 @@
 """Run a dialogue rehearsal on isolated HTTP services. No model calls by default.
 
-python -m tests.hard_eval [--mode openai|qwen|replay] [--out path.json]
+python -m tests.hard_eval [--mode openai|replay] [--out path.json]
 Only use an explicitly selected provider. The production /chat endpoint is exercised
 without access to the rubric, cases or marks. All simulator accounts are synthetic.
 """
@@ -208,15 +208,12 @@ def run(mode, suite="challenge"):
                     HP_URL=client.hp,
                     HP_KIT=str(e2e.ROOT / "kit"),
                     AYDIN_STATE_DIR=tmp,
-                    AYDIN_PROVIDER="qwen" if mode == "qwen" else "openai",
+                    AYDIN_PROVIDER="openai",
                     # Saved model plans are tied to the original GPT-6.2 payload.
                     AYDIN_OPENAI_MODE=(
                         "ultrafast" if mode == "replay" else os.environ.get("AYDIN_OPENAI_MODE", "")
                     ),
                     AYDIN_PRACTICE="0",
-                    AYDIN_OLLAMA="auto",
-                    AYDIN_WARMUP="0",
-                    AYDIN_EMBED_MODEL="",
                     NO_PROXY="127.0.0.1",
                     no_proxy="127.0.0.1",
                     PYTHONUTF8="1",
@@ -232,11 +229,8 @@ def run(mode, suite="challenge"):
             os.environ["OPENAI_API_KEY"] = openai_key()
         else:
             os.environ.pop("OPENAI_API_KEY", None)
-        from ayla import dialogue_ai, local_ai, openai_api
+        from ayla import dialogue_ai, openai_api
         from ayla.api import KB, app
-
-        if mode == "qwen" and not KB.ai.warmup():
-            raise RuntimeError("Qwen is unavailable. Start Ollama with a local model.")
 
         class Service(e2e.Integration):
             env = {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
@@ -264,21 +258,8 @@ def run(mode, suite="challenge"):
             raise RuntimeError("API startup failed")
         # Pass through unmodified. Observe only the number of model attempts,
         # never export request bodies, session identifiers or credentials.
-        target, method = (local_ai, "_ollama") if mode == "qwen" else (openai_api, "_send")
-        transport = replay_transport() if mode == "replay" else getattr(target, method)
-        if mode == "qwen":
-            # Count dialogue inference only. Ollama availability probes and
-            # embedding requests are not language-model replies.
-            from unittest.mock import Mock
-
-            counter = Mock(wraps=transport)
-
-            def observe_local(path, body, timeout):
-                return (counter if path == "chat" else transport)(path, body, timeout)
-
-            cleanup.enter_context(patch.object(target, method, observe_local))
-        else:
-            counter = cleanup.enter_context(patch.object(target, method, wraps=transport))
+        transport = replay_transport() if mode == "replay" else openai_api._send
+        counter = cleanup.enter_context(patch.object(openai_api, "_send", wraps=transport))
         selector = cleanup.enter_context(patch.object(dialogue_ai, "plan", wraps=dialogue_ai.plan))
         traces = []
 
@@ -384,7 +365,7 @@ def score(data, review):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("offline", "openai", "qwen", "replay"), default="offline")
+    parser.add_argument("--mode", choices=("offline", "openai", "replay"), default="offline")
     parser.add_argument("--suite", choices=("challenge", "fresh", "holdout", "transfer"), default="challenge")
     parser.add_argument("--out", type=Path, default=Path(".runtime/hard_results.json"))
     parser.add_argument("--review", type=Path, default=HARD / "review.json")

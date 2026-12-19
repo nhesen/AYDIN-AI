@@ -136,14 +136,12 @@ def start(args):
     provider = os.environ.get("AYDIN_PROVIDER", "").strip().lower()
     if getattr(args, "openai", False):
         provider = "openai"
-    elif not provider:
-        interactive = not args.no_browser and sys.stdin is not None and sys.stdin.isatty()
-        provider = (
-            "openai" if event or interactive or os.environ.get("OPENAI_API_KEY", "").strip() else "qwen"
-        )
+    elif provider and provider != "openai":
+        raise RuntimeError("Yalnız OpenAI dəstəklənir. AYDIN_PROVIDER=openai seçin.")
+    provider = "openai"
     # Do not create a sandbox or start a process if the API cannot bind.
     check_port(args.port)
-    key = openai_key() if provider == "openai" else None
+    key = openai_key()
     # Keep the kit and any new browser process outside the credential scope.
     with temporary_environment(OPENAI_API_KEY=None), ExitStack() as stack:
         env = dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1", AYDIN_PROVIDER=provider)

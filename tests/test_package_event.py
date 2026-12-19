@@ -67,7 +67,7 @@ class PackageEventTests(unittest.TestCase):
             for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP")
             if k in os.environ
         }
-        env.update(AYDIN_PROVIDER="qwen", AYDIN_OLLAMA="off", AYDIN_PRACTICE="1")
+        env.update(AYDIN_PROVIDER="openai", OPENAI_API_KEY="", AYDIN_PRACTICE="1")
         subprocess.run(
             [
                 sys.executable,

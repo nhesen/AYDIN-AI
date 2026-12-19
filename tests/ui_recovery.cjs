@@ -1,5 +1,5 @@
 'use strict';
-// Run against a loopback practice server (AYDIN_PROVIDER=qwen AYDIN_OLLAMA=off).
+// Run against a loopback practice server (AYDIN_PROVIDER=openai OPENAI_API_KEY=).
 // UI_PORT defaults to 8080. --preview opens the checked-in screens interactively.
 const assert = require('node:assert/strict');
 const path = require('node:path');

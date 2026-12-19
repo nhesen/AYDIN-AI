@@ -225,10 +225,6 @@ def plan(kb, data, trace, *, session_id=None):
     if trace:
         return None
     trace["status"] = "fallback"
-    if kb.ai.provider == "qwen":
-        from .local_plan import local_plan
-
-        return local_plan(kb, data, trace)
     # A process-local hash controls transient backoff only. No session identifier
     # is captured by the worker or included in the model input.
     def generate():
@@ -265,16 +261,6 @@ def respond(turn, account, state, trace):
     if decision:
         trace["intent"] = decision["intent"]
         answer = apply_plan(decision, raw, account, state, previous, result)
-        # Verified multi-part answers take priority over an individual FAQ.
-        if (
-            d.KB.ai.provider == "qwen"
-            and (
-                len(result["source_ids"]) >= 2
-                or any(c in result["source_ids"] for c in ("NET-24", "NET-30", "NET-18"))
-            )
-            and result.get("kind") != "quote"
-        ):
-            answer = result
         if answer != result:
             trace["status"] = "applied"
             result = answer
@@ -345,10 +331,6 @@ def apply_plan(decision, raw, account, state, previous, result):
         proposed = next((k for k in refs if k in d.BY_ID), None)
         # A likely misunderstanding always requires a new, explicit choice.
         # The model may retract a proposal but cannot replace or accept it.
-        if d.KB.ai.provider == "qwen" and proposed != offer["id"]:
-            # Locally the model classifies the goal, not the quoted volume.
-            # Multiple quantities and conditional alternatives are resolved in Python.
-            proposed = None
         if intent in {"offer", "estimate"} and proposed and proposed != offer["id"]:
             # A reference to the running plan can rank ahead of a new add-on.
             # Keep the already checked quotation only if both fields explicitly
@@ -382,10 +364,7 @@ def apply_plan(decision, raw, account, state, previous, result):
                 "HP-06",
                 suggestions=[d.purchase_prompt(p) for p in [offer, d.BY_ID[proposed]]],
             )
-        if (
-            proposed == offer["id"]
-            or (not proposed and d.KB.ai.provider == "qwen" and intent in ("offer", "estimate"))
-        ) and (
+        if proposed == offer["id"] and (
             intent == "estimate"
             or (intent in ("offer", "guard") and (offer["wallet"] or has("pulqabi|wallet|balans|qalsin")))
         ):

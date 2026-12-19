@@ -22,8 +22,6 @@ class OpenAIDialogueTests(unittest.TestCase):
                 AYDIN_PROVIDER="openai",
                 AYDIN_OPENAI_PROFILE="",
                 OPENAI_API_KEY="unit-test-only",
-                AYDIN_OLLAMA="off",
-                AYDIN_EMBED_MODEL="",
             )
         )
         self.https = self.enable(patch("ayla.openai_api.http.client.HTTPSConnection"))
@@ -167,11 +165,6 @@ class OpenAIDialogueTests(unittest.TestCase):
                 self.confirm.assert_not_called()
                 self.https.assert_not_called()
 
-    def test_explicit_qwen_overrides_key(self):
-        os.environ["AYDIN_PROVIDER"]="qwen"
-        with patch.object(dialogue, "KB", Knowledge()):
-            self.assertTrue(self.ask(FAQ)["reply"])
-        self.https.assert_not_called()
 
     def test_default_uses_fast_with_key(self):
         del os.environ["AYDIN_PROVIDER"]
@@ -181,4 +174,17 @@ class OpenAIDialogueTests(unittest.TestCase):
             (kb.ai.provider, kb.ai.model, kb.ai.tier, kb.ai.effort),
             ("openai", "gpt-6-luna", "fast", "low"),
         )
+        self.https.assert_not_called()
+
+    def test_default_without_key_still_selects_openai(self):
+        os.environ.pop("AYDIN_PROVIDER", None)
+        os.environ.pop("OPENAI_API_KEY", None)
+        kb = Knowledge()
+        self.assertEqual(kb.ai.provider, "openai")
+        self.https.assert_not_called()
+
+    def test_unsupported_provider_is_rejected(self):
+        os.environ["AYDIN_PROVIDER"] = "unsupported"
+        with self.assertRaisesRegex(ValueError, "OpenAI"):
+            Knowledge()
         self.https.assert_not_called()

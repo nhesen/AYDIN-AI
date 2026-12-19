@@ -11,7 +11,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .amounts import SPOKEN_NUMBERS
-from .local_ai import LocalAI
 from .openai_api import OpenAISelector
 
 
@@ -570,11 +569,9 @@ class Knowledge:
         folder = Path(kit or os.getenv("HP_KIT") or Path(__file__).resolve().parents[1] / "kit")
         self.docs = {}
         provider = os.getenv("AYDIN_PROVIDER", "").strip().lower()
-        if not provider:
-            provider = "openai" if os.getenv("OPENAI_API_KEY", "").strip() else "qwen"
-        if provider not in {"openai", "qwen"}:
-            raise ValueError("AYDIN_PROVIDER üçün openai və ya qwen seçin.")
-        self.ai = OpenAISelector() if provider == "openai" else LocalAI()
+        if provider and provider != "openai":
+            raise ValueError("Yalnız OpenAI dəstəklənir. AYDIN_PROVIDER=openai seçin.")
+        self.ai = OpenAISelector()
         self._postings = defaultdict(dict)
         self._vocabulary = {}
         self._corpus = []
@@ -617,7 +614,7 @@ class Knowledge:
                     self._length[sid] = sum(counts.values())
                     for term, count in counts.items():
                         self._postings[term][sid] = count
-                    # Only these original public vocabulary terms may reach either model.
+                    # Only these original public vocabulary terms may reach the model.
                     if name == "policy":
                         continue
                     for w in re.findall(r"[a-zA-ZəƏğĞşŞüÜçÇöÖıİ]{3,}", text):
@@ -632,7 +629,7 @@ class Knowledge:
         mode = os.environ.get("AYDIN_VECTOR_MODE", "off").strip().lower()
         if mode not in ("hybrid", "off"):
             raise ValueError("AYDIN_VECTOR_MODE must be hybrid or off")
-        if provider == "openai" and mode == "hybrid":
+        if mode == "hybrid":
             from .vector_store import VectorStore
 
             # Do not serve stale evidence. A selected snapshot must validate at boot.
@@ -693,11 +690,6 @@ class Knowledge:
             best = max(scores.values(), default=0)
             for n, sid in enumerate(selected):
                 scores[sid] = best + 10 - n
-        elif scores and self.ai.embed_model:
-            semantic = self.ai.similarities(query, self._corpus)
-            for sid, sim in semantic.items():
-                if sim > 0.35:
-                    scores[sid] += 7 * (sim - 0.35)
         return scores.most_common(), selected, query
 
     def search(self, message: str, limit: int = 3) -> list[tuple[str, float]]:

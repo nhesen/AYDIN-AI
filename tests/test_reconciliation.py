@@ -226,8 +226,8 @@ class EventRecoveryTests(unittest.TestCase):
                 {
                     "AYDIN_STATE_DIR": tmp,
                     "AYDIN_PRACTICE": "0",
-                    "AYDIN_PROVIDER": "qwen",
-                    "AYDIN_OLLAMA": "off",
+                    "AYDIN_PROVIDER": "openai",
+                    "OPENAI_API_KEY": "",
                 },
                 clear=True,
             ),

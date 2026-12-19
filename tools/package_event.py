@@ -13,7 +13,6 @@ _MANIFEST = """
 .dockerignore .env.example Dockerfile README.md railway.json requirements.txt
 requirements-vector.txt run.py BASLA.cmd EVENT.cmd
 tools/windows/OPENAI.cmd tools/windows/ULTRAFAST.cmd
-tools/windows/LOCAL.cmd tools/windows/MODEL.cmd
 data/knowledge.npz data/knowledge.sha256
 kit/API.md kit/accounts.json kit/check_public.py kit/hp_client.py kit/practice.py
 kit/practice_cases.json kit/public.json kit/service.py kit/kb/jsonl/core.jsonl
@@ -39,8 +38,7 @@ NEBZ_App/theme.css
 NEBZ_App/theme.js
 ayla/__init__.py ayla/account_help.py ayla/amounts.py ayla/api.py ayla/cancellation.py
 ayla/catalogue_context.py ayla/comparison.py ayla/constraints.py ayla/deadline.py ayla/dialogue.py
-ayla/dialogue_ai.py ayla/event.py ayla/ingress.py ayla/knowledge.py ayla/local_ai.py
-ayla/local_plan.py ayla/openai_api.py ayla/pack_status.py ayla/payments.py
+ayla/dialogue_ai.py ayla/event.py ayla/ingress.py ayla/knowledge.py ayla/openai_api.py ayla/pack_status.py ayla/payments.py
 ayla/reconciliation.py ayla/roaming.py ayla/selection.py ayla/service_context.py ayla/service_help.py
 ayla/shopping.py ayla/state.py ayla/transport.py ayla/vector_store.py
 """

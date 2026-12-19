@@ -8,8 +8,6 @@
 | --- | --- |
 | [OPENAI.cmd](windows/OPENAI.cmd) | OpenAI Fast rejimini seçir. |
 | [ULTRAFAST.cmd](windows/ULTRAFAST.cmd) | Alternativ Ultrafast rejimini seçir. API xərci daha yüksək ola bilər. |
-| [LOCAL.cmd](windows/LOCAL.cmd) | Açarsız yerli rejimi başladır. İstifadəçinin modelini dəyişmir. |
-| [MODEL.cmd](windows/MODEL.cmd) | Ollama ilə Qwen modelini yükləyir. Əlavə axtarış modelini yükləməzdən əvvəl seçim verir. |
 | [MODEL_TEST.cmd](windows/MODEL_TEST.cmd) | Ödənişli model müqayisəsi aparır. Qısa sınaq üçün ən çox 48, tam sınaq üçün 384 model sorğusu nəzərdə tutulur. |
 | [DIALOQ_TEST.cmd](windows/DIALOQ_TEST.cmd) | İki dəstdə 195 mesajlıq ödənişli dialoq sınağını başladır. |
 

@@ -36,8 +36,6 @@ from .state import Store, key, remember
 STATIC = Path(__file__).resolve().parents[1] / "NEBZ_App"
 app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
-if KB.ai.provider == "qwen" and os.getenv("AYDIN_WARMUP") == "1":
-    threading.Thread(target=KB.ai.warmup, daemon=True).start()
 FIXTURES = {
     "split": "Bölünmüş ödəniş · 6 + 5 ₼",
     "standard": "Mobil balans · 15 ₼",

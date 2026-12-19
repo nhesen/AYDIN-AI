@@ -145,8 +145,8 @@ class UnsentOrderTests(unittest.TestCase):
                 {
                     "AYDIN_STATE_DIR": folder,
                     "AYDIN_PRACTICE": "0",
-                    "AYDIN_PROVIDER": "qwen",
-                    "AYDIN_OLLAMA": "off",
+                    "AYDIN_PROVIDER": "openai",
+                    "OPENAI_API_KEY": "",
                 },
                 clear=True,
             ),

@@ -1,6 +1,6 @@
 # NƏBZ · DigiMinds
 
-Azərbaycan dilində mobil xidmət köməkçisi. NƏBZ tarif və internet paketlərini müqayisə edir, sınaq hesabının qalığını yoxlayır və ödəniş bölgüsünü göstərir. Aktivləşdirmə üçün ayrıca razılıq tələb olunur.
+Yalnız OpenAI API istifadə edən Azərbaycan dilində mobil xidmət köməkçisi. NƏBZ tarif və internet paketlərini müqayisə edir, sınaq hesabının qalığını yoxlayır və ödəniş bölgüsünü göstərir. Aktivləşdirmə üçün ayrıca razılıq tələb olunur.
 
 ## Başlamaq üçün
 
@@ -13,7 +13,6 @@ Python 3.12 tövsiyə olunur. Windows skriptləri virtual mühiti hazırlayır. 
 
 - **Lokal nümayiş.** `HP_URL` təyin edilmədikdə simulyator avtomatik başlayır. [NƏBZ](http://127.0.0.1:8080/) interfeysi brauzerdə açılır. Portlar məşğuldursa `--port 8081 --service-port 8766` əlavə et.
 - **Model.** Standart OpenAI profili GPT-6 Luna, Fast, Low-dur. `OPENAI_API_KEY` dəyərini terminalın gizli sorğusuna və ya serverin məxfi dəyişəninə daxil et. API və embedding sorğuları xərc yarada bilər.
-- **Açarsız sınaq.** [LOCAL.cmd](tools/windows/LOCAL.cmd) model yükləmir. Yalnız yerli qaydalarla işləmək üçün `AYDIN_PROVIDER=qwen` və `AYDIN_OLLAMA=off` təyin et, sonra `python run.py` işlət.
 
 ## Layihənin quruluşu
 

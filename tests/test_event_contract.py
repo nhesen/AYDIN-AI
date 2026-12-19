@@ -31,8 +31,8 @@ class EventContract(unittest.TestCase):
         Client.env.update(
             HP_URL=hp,
             AYDIN_PRACTICE="0",
-            AYDIN_PROVIDER="qwen",
-            AYDIN_OLLAMA="off",
+            AYDIN_PROVIDER="openai",
+            OPENAI_API_KEY="",
             AYDIN_STATE_DIR=tmp.name,
             PYTHONUTF8="1",
         )
@@ -109,7 +109,7 @@ class EvaluationSettings(unittest.TestCase):
                 account_base(value)
             self.assertNotIn(value or "example", str(error.exception))
 
-    def test_container_requires_explicit_provider_for_keyless_operation(self):
+    def test_container_requires_openai_key(self):
         from unittest.mock import patch
 
         from ayla import event
@@ -120,7 +120,7 @@ class EvaluationSettings(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 event.main()
             serve.assert_not_called()
-            os.environ["AYDIN_PROVIDER"] = "qwen"
+            os.environ["OPENAI_API_KEY"] = "test-only-value"
             event.main()
             self.assertEqual(os.environ["HP_URL"], event.EVENT_HP_URL)
             self.assertEqual(os.environ["AYDIN_PRACTICE"], "0")

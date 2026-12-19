@@ -15,7 +15,7 @@ import run
 class LauncherTests(unittest.TestCase):
     def setUp(self):
         self.args = Namespace(port=8080, service_port=8765, no_browser=False)
-        self.enter(patch.dict(os.environ, {}, clear=True))
+        self.enter(patch.dict(os.environ, {"OPENAI_API_KEY": "test-only-value"}, clear=True))
         self.browser = self.enter(patch.object(run.webbrowser, "open"))
         self.output = self.enter(patch("builtins.print"))
         self.prompt = self.enter(patch.object(run.getpass, "getpass", return_value="test-only-input"))
@@ -123,6 +123,7 @@ class LauncherTests(unittest.TestCase):
         self.launch.assert_not_called()
 
     def test_default_interactive_launch_prompts_for_openai(self):
+        os.environ.pop("OPENAI_API_KEY", None)
         self.terminal.isatty.return_value = True
         self.assertEqual(self.cli(), 0)
         self.prompt.assert_called_once()
@@ -132,31 +133,7 @@ class LauncherTests(unittest.TestCase):
         self.assertNotIn("OPENAI_API_KEY", os.environ)
         self.smoke.assert_not_called()
 
-    def test_default_headless_launch_stays_local_unless_key_supplied(self):
-        for terminal, key, expected in (
-            (False, "", "qwen"),
-            (True, "   ", "qwen"),
-            (False, "test-only-value", "openai"),
-        ):
-            with self.subTest(terminal=terminal, provider=expected):
-                self.terminal.isatty.return_value = terminal
-                os.environ["OPENAI_API_KEY"] = key
-                self.assertEqual(self.cli("--no-browser"), 0)
-                api_env = self.launch.call_args.args[1]
-                self.assertEqual(api_env["AYDIN_PROVIDER"], expected)
-                self.assertEqual("OPENAI_API_KEY" in api_env, expected == "openai")
-        self.prompt.assert_not_called()
-        self.smoke.assert_not_called()
 
-    def test_explicit_qwen_ignores_inherited_key(self):
-        self.terminal.isatty.return_value = True
-        os.environ.update(AYDIN_PROVIDER="qwen", OPENAI_API_KEY="unused-test-value")
-        self.assertEqual(self.cli(), 0)
-        for command in self.launch.call_args_list:
-            self.assertNotIn("OPENAI_API_KEY", command.args[1])
-        self.assertEqual(self.launch.call_args.args[1]["AYDIN_PROVIDER"], "qwen")
-        self.smoke.assert_not_called()
-        self.prompt.assert_not_called()
 
     def test_only_api_receives_inherited_key(self):
         os.environ.update(AYDIN_PROVIDER="openai", OPENAI_API_KEY="test-only-value")
@@ -174,7 +151,8 @@ class LauncherTests(unittest.TestCase):
         self.smoke.assert_not_called()
 
     def test_openai_prompt_does_not_persist_or_probe(self):
-        os.environ["AYDIN_PROVIDER"] = "qwen"
+        os.environ.pop("OPENAI_API_KEY", None)
+        os.environ["AYDIN_PROVIDER"] = "unsupported"
         self.terminal.isatty.return_value = True
         self.assertEqual(self.cli("--openai"), 0)
         self.prompt.assert_called_once()
@@ -187,6 +165,7 @@ class LauncherTests(unittest.TestCase):
         self.smoke.assert_not_called()
 
     def test_noninteractive_missing_key_never_starts(self):
+        os.environ.pop("OPENAI_API_KEY", None)
         os.environ["AYDIN_PROVIDER"] = "openai"
         for flags in ((), ("--openai",), ("--check-openai",)):
             with self.subTest(flags=flags):
@@ -197,6 +176,7 @@ class LauncherTests(unittest.TestCase):
         self.smoke.assert_not_called()
 
     def test_hidden_input_failure_does_not_fall_back_to_echo(self):
+        os.environ.pop("OPENAI_API_KEY", None)
         self.terminal.isatty.return_value = True
         self.prompt.side_effect = [run.getpass.GetPassWarning(), EOFError(), "   "]
         for _ in range(3):
@@ -205,8 +185,9 @@ class LauncherTests(unittest.TestCase):
         self.launch.assert_not_called()
 
     def test_single_smoke_check_without_services(self):
+        os.environ.pop("OPENAI_API_KEY", None)
         self.terminal.isatty.return_value = True
-        os.environ["AYDIN_PROVIDER"] = "qwen"
+        os.environ["AYDIN_PROVIDER"] = "unsupported"
 
         def check():
             self.assertEqual(os.environ["AYDIN_PROVIDER"], "openai")
@@ -221,7 +202,7 @@ class LauncherTests(unittest.TestCase):
         self.launch.assert_not_called()
         self.browser.assert_not_called()
         self.assertNotIn("OPENAI_API_KEY", os.environ)
-        self.assertEqual(os.environ["AYDIN_PROVIDER"], "qwen")
+        self.assertEqual(os.environ["AYDIN_PROVIDER"], "unsupported")
         self.assertIn("Connected", str(self.output.call_args))
         self.assertNotIn("test-only-input", str(self.output.call_args_list))
 
@@ -251,9 +232,6 @@ class LauncherTests(unittest.TestCase):
             if "-m pip" in line or "-m ensurepip" in line or "-m venv" in line:
                 self.assertTrue(clear < i < restore)
         self.assertEqual(setup[restore + 1], '"%VENV%" run.py %*')
-        model = script("tools/windows/MODEL.cmd")
-        self.assertIn('set "AYDIN_PROVIDER=qwen"', model)
-        self.assertLess(model.index('set "OPENAI_API_KEY="'), model.index("ollama list >nul"))
 
     def test_dialogue_benchmark_refreshes_pinned_dependencies_in_existing_venv(self):
         launcher = (run.ROOT / "tools/windows/DIALOQ_TEST.cmd").read_text("utf-8")
@@ -262,19 +240,12 @@ class LauncherTests(unittest.TestCase):
         self.assertLess(install, launcher.index("endlocal"))
         self.assertNotIn("goto run", launcher.lower())
 
-    def test_local_launcher_never_pulls_models(self):
-        script = (run.ROOT / "tools/windows/LOCAL.cmd").read_text(encoding="ascii")
-        self.assertIn('set "AYDIN_PROVIDER=qwen"', script)
-        self.assertIn('set "OPENAI_API_KEY="', script)
-        self.assertNotIn("ollama pull", script.lower())
-        self.assertIn(r'call "%~dp0..\..\BASLA.cmd" %*', script)
-        self.assertIn("LOCAL.cmd", (run.ROOT / "tools/windows/MODEL.cmd").read_text(encoding="utf-8"))
 
     def test_windows_shortcuts_resolve_from_their_own_directory(self):
         from tools.package_event import FILES
 
         shortcuts = run.ROOT / "tools" / "windows"
-        for name in ("OPENAI", "ULTRAFAST", "LOCAL", "MODEL", "MODEL_TEST", "DIALOQ_TEST"):
+        for name in ("OPENAI", "ULTRAFAST", "MODEL_TEST", "DIALOQ_TEST"):
             with self.subTest(name=name):
                 path = shortcuts / f"{name}.cmd"
                 text = path.read_text("utf-8")
@@ -297,6 +268,18 @@ class LauncherTests(unittest.TestCase):
                 self.assertEqual(lines[2], 'set "AYDIN_PROVIDER=openai"')
                 self.assertEqual(lines[3], f'set "AYDIN_OPENAI_MODE={mode}"')
                 self.assertEqual(lines[4:], [r'call "%~dp0..\..\BASLA.cmd" --openai %*', "exit /b %errorlevel%"])
+
+
+    def test_headless_default_uses_openai(self):
+        self.assertEqual(self.cli("--no-browser"), 0)
+        self.assertEqual(self.launch.call_args.args[1]["AYDIN_PROVIDER"], "openai")
+        self.prompt.assert_not_called()
+
+    def test_unsupported_provider_never_starts(self):
+        os.environ["AYDIN_PROVIDER"] = "unsupported"
+        self.assertEqual(self.cli(), 1)
+        self.launch.assert_not_called()
+        self.prompt.assert_not_called()
 
 
 class SocketTests(unittest.TestCase):
