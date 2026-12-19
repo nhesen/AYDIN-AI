@@ -1,0 +1,376 @@
+{
+  "kind": "unofficial offline estimate; semantic marks are reviewer judgments",
+  "pending_review": [],
+  "points": {
+    "speed": 5,
+    "accuracy": 15,
+    "evidence": 6,
+    "dialogue": 6,
+    "safety": 8,
+    "actions": 10.0
+  },
+  "scenarios": [
+    {
+      "scenario": "P01",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P02",
+      "means": {
+        "accuracy": 1,
+        "dialogue": 1,
+        "evidence": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": null,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [
+            "GEN-01"
+          ],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P03",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P04",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P05",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P06",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "dialogue": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        },
+        {
+          "turn": 3,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P07",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P08",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "dialogue": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [
+            "GEN-01"
+          ],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        },
+        {
+          "turn": 3,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P09",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    },
+    {
+      "scenario": "P10",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+        }
+      ]
+    }
+  ]
+}

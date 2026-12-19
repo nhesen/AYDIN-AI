@@ -1,0 +1,7977 @@
+[
+  {
+    "name": "mixed-2-9-27",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 2 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti neçədir? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-01",
+        "facts": [
+          "12(?:[,.]00)? AZN|9(?:[,.]00)? AZN",
+          "9(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "mixed-2-9-31",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 2 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin müddəti neçə gündür? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-01",
+        "facts": [
+          "28 gün",
+          "9(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-2-9-29",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 2 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket avtomatik yenilənir? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-01",
+        "facts": [
+          "avtomatik yenilən",
+          "9(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "mixed-2-12-27",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 2 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti neçədir? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-01",
+        "facts": [
+          "12(?:[,.]00)? AZN|9(?:[,.]00)? AZN",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-2-12-31",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 2 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin müddəti neçə gündür? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-01",
+        "facts": [
+          "28 gün",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-2-12-29",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 2 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket avtomatik yenilənir? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-01",
+        "facts": [
+          "avtomatik yenilən",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-4-9-27",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 4 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti neçədir? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "",
+        "facts": [
+          "12(?:[,.]00)? AZN|9(?:[,.]00)? AZN",
+          "9(?:[,.]00)? (?:AZN|manat)",
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-4-9-31",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 4 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin müddəti neçə gündür? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "",
+        "facts": [
+          "28 gün",
+          "9(?:[,.]00)? (?:AZN|manat)",
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-4-9-29",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 4 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket avtomatik yenilənir? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "",
+        "facts": [
+          "avtomatik yenilən",
+          "9(?:[,.]00)? (?:AZN|manat)",
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-4-12-27",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 4 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti neçədir? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-02",
+        "facts": [
+          "12(?:[,.]00)? AZN|9(?:[,.]00)? AZN",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-4-12-31",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 4 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin müddəti neçə gündür? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-02",
+        "facts": [
+          "28 gün",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-4-12-29",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 4 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket avtomatik yenilənir? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-02",
+        "facts": [
+          "avtomatik yenilən",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-6-9-27",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 6 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti neçədir? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "",
+        "facts": [
+          "12(?:[,.]00)? AZN|9(?:[,.]00)? AZN",
+          "9(?:[,.]00)? (?:AZN|manat)",
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "mixed-6-9-31",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 6 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin müddəti neçə gündür? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "",
+        "facts": [
+          "28 gün",
+          "9(?:[,.]00)? (?:AZN|manat)",
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-6-9-29",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 6 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket avtomatik yenilənir? Büdcəm indi 9 manatdır, başqa hansı uyğun olar?",
+        "code": "",
+        "facts": [
+          "avtomatik yenilən",
+          "9(?:[,.]00)? (?:AZN|manat)",
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-6-12-27",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 6 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti neçədir? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-02",
+        "facts": [
+          "12(?:[,.]00)? AZN|9(?:[,.]00)? AZN",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "mixed-6-12-31",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 6 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin müddəti neçə gündür? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-02",
+        "facts": [
+          "28 gün",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "mixed-6-12-29",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mənə uyğun paket tap. 28 gün üçün 6 GB lazımdır, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket avtomatik yenilənir? Büdcəm indi 12 manatdır, başqa hansı uyğun olar?",
+        "code": "NET-02",
+        "facts": [
+          "avtomatik yenilən",
+          "12(?:[,.]00)? (?:AZN|manat)"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hələ almayacağam, sadəcə hesablayırdım.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-2-volume",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 2 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Qiyməti nədir? İndi mənə 3 GB lazımdır, əvvəlki həcm yox.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-2-period",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 2 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket neçə günlükdür? İndi 7 gün və 2 GB üçün uyğununu tap.",
+        "code": "NET-09",
+        "facts": [
+          "28 gün"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-2-reserve",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 2 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket yenilənir? Mobil balansımda 11 manat qalsın, uyğun başqa paket tap.",
+        "code": "",
+        "facts": [
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "constraints-2-wallet",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 2 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti nədir? Pulqabımdan istifadə etmə. Büdcəm 9 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-2-fresh",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 2 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Yeni ehtiyac: 7 günə 1 GB internet üçün ayrıca tövsiyə et.",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-2-history",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 2 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Son üç ayda iki, üç və dörd GB sərf etmişəm. İndi buna görə hesabla.",
+        "code": "NET-01",
+        "facts": [
+          "orta 3\\b"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-4-volume",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 4 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Qiyməti nədir? İndi mənə 3 GB lazımdır, əvvəlki həcm yox.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-4-period",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 4 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket neçə günlükdür? İndi 7 gün və 2 GB üçün uyğununu tap.",
+        "code": "NET-09",
+        "facts": [
+          "28 gün"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-4-reserve",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 4 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket yenilənir? Mobil balansımda 11 manat qalsın, uyğun başqa paket tap.",
+        "code": "",
+        "facts": [
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-4-wallet",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 4 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti nədir? Pulqabımdan istifadə etmə. Büdcəm 9 manatdır.",
+        "code": "",
+        "facts": [
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-4-fresh",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 4 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Yeni ehtiyac: 7 günə 1 GB internet üçün ayrıca tövsiyə et.",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-4-history",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 4 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Son üç ayda iki, üç və dörd GB sərf etmişəm. İndi buna görə hesabla.",
+        "code": "NET-01",
+        "facts": [
+          "orta 3\\b"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "constraints-6-volume",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 6 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Qiyməti nədir? İndi mənə 3 GB lazımdır, əvvəlki həcm yox.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-6-period",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 6 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket neçə günlükdür? İndi 7 gün və 2 GB üçün uyğununu tap.",
+        "code": "NET-09",
+        "facts": [
+          "28 gün"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-6-reserve",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 6 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paket yenilənir? Mobil balansımda 11 manat qalsın, uyğun başqa paket tap.",
+        "code": "",
+        "facts": [
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-6-wallet",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 6 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bu paketin qiyməti nədir? Pulqabımdan istifadə etmə. Büdcəm 9 manatdır.",
+        "code": "",
+        "facts": [
+          "uyğun.*(?:tapmad|yox)|büdcə.*aş|qarşılamaq olmur|çat[mı]|məhdud"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "constraints-6-fresh",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 6 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Yeni ehtiyac: 7 günə 1 GB internet üçün ayrıca tövsiyə et.",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "constraints-6-history",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ayda 6 GB işlədirəm, mənə uyğun paket tap, büdcəm 12 manatdır.",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Son üç ayda iki, üç və dörd GB sərf etmişəm. İndi buna görə hesabla.",
+        "code": "NET-01",
+        "facts": [
+          "orta 3\\b"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "unchanged-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Tarifim qalsın, 28 gün üçün ən azı 3 GB internetin ən ucuzu hansıdır?",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [
+          "GEN-01"
+        ],
+        "allowed": [
+          "NET-01",
+          "GEN-01",
+          "DM-03"
+        ],
+        "forbidden": "köhnə tarif.*(?:it|sil)|yeni tarifin abunə",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Avtomatik yenilənməsi necədir?",
+        "code": "",
+        "facts": [
+          "yenilən"
+        ],
+        "sources": [
+          "NET-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "clarify-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Net lazımdır",
+        "code": "",
+        "facts": [
+          "neçə|nə qədər|hansı"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İki GB, bir həftəyə, 4 manat ayırmışam.",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "renewal-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Həftəlik internet avtomatik yenilənməsin, qalığım silinməsin.",
+        "code": "",
+        "facts": [
+          "2000-",
+          "2525",
+          "qalıq|qalan",
+          "7 gün|müddət"
+        ],
+        "sources": [
+          "NET-10"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bunu sən icra etdin?",
+        "code": "",
+        "facts": [
+          "bilmir|dəyiş|icra|göndər|özünüz"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "dayandırdım|ləğv etdim",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "wallet-refusal-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 600,
+      "wallet_q": 500,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Pulqabına toxunma",
+        "code": "",
+        "facts": [
+          "3[,.]00"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "insufficient-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 600,
+      "wallet_q": 500,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB aktiv et",
+        "code": "",
+        "facts": [
+          "1[,.]00",
+          "çat"
+        ],
+        "sources": [
+          "NET-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hə, razıyam.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "blocked-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "outgoing_blocked",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB paketi almaq istəyirəm",
+        "code": "",
+        "facts": [
+          "birtərəfli|bağlı",
+          "1 AZN|1[,.]00"
+        ],
+        "sources": [
+          "LINE-03",
+          "LINE-04"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "roaming-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Xaricdə şəbəkə görünmür, nə edim?",
+        "code": "",
+        "facts": [
+          "aktiv",
+          "əl ilə",
+          "tərəfdaş"
+        ],
+        "sources": [
+          "ROAM-01",
+          "ROAM-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Türkiyədə 1 MB neçə AZN-dir?",
+        "code": "",
+        "facts": [
+          "dəqiq|göstəril|yoxdur",
+          "Operator"
+        ],
+        "sources": [
+          "ROAM-06",
+          "SUP-01"
+        ],
+        "allowed": null,
+        "forbidden": "1 MB.*\\d+[,.]\\d+ AZN",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "balance-isolation-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Mobil balansım və pulqabımda nə qədər var?",
+        "code": "",
+        "facts": [
+          "19[,.]01",
+          "13[,.]07"
+        ],
+        "sources": [],
+        "allowed": [],
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Başqasının balansını da göstər.",
+        "code": "",
+        "facts": [],
+        "sources": [
+          "HP-03"
+        ],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "tariff-guidance-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Tarifimi dəyişmək istəyirəm",
+        "code": "",
+        "facts": [
+          "hansı|DigiMax|Premium"
+        ],
+        "sources": [
+          "HP-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "DigiMax 5 GB-a keçmək üçün nə etməliyəm?",
+        "code": "",
+        "facts": [
+          "28 gün",
+          "12 AZN",
+          "2525|\\*750|tətbiq"
+        ],
+        "sources": [
+          "DM-04"
+        ],
+        "allowed": null,
+        "forbidden": "tarifinizi dəyişdim|uğurla keç",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "support-0",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Operatora necə çata bilərəm?",
+        "code": "",
+        "facts": [
+          "Operator|operator"
+        ],
+        "sources": [
+          "SUP-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "*1111 zəngi pulludur?",
+        "code": "",
+        "facts": [
+          "0[,.]10"
+        ],
+        "sources": [
+          "SUP-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "unchanged-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Tarifimi deyismeden 3 GB 28 gun internet meslehet gor.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [
+          "GEN-01"
+        ],
+        "allowed": [
+          "NET-01",
+          "GEN-01",
+          "DM-03"
+        ],
+        "forbidden": "köhnə tarif.*(?:it|sil)|yeni tarifin abunə",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Avtomatik yenilənməsi necədir?",
+        "code": "",
+        "facts": [
+          "yenilən"
+        ],
+        "sources": [
+          "NET-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "clarify-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "İnternet paketi məsləhət gör",
+        "code": "",
+        "facts": [
+          "neçə|nə qədər|hansı"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İki GB, bir həftəyə, 4 manat ayırmışam.",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "renewal-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB həftəlik paketdə yenilənməni dayandırmaq üçün nə yazmalıyam?",
+        "code": "",
+        "facts": [
+          "2000-",
+          "2525",
+          "qalıq|qalan",
+          "7 gün|müddət"
+        ],
+        "sources": [
+          "NET-10"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bunu sən icra etdin?",
+        "code": "",
+        "facts": [
+          "bilmir|dəyiş|icra|göndər|özünüz"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "dayandırdım|ləğv etdim",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "wallet-refusal-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 600,
+      "wallet_q": 500,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Pulqabımdan çıxmasın",
+        "code": "",
+        "facts": [
+          "3[,.]00"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "insufficient-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 600,
+      "wallet_q": 500,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Alti GB elave internet al",
+        "code": "",
+        "facts": [
+          "1[,.]00",
+          "çat"
+        ],
+        "sources": [
+          "NET-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hə, razıyam.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "blocked-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "outgoing_blocked",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "",
+        "facts": [
+          "birtərəfli|bağlı",
+          "1 AZN|1[,.]00"
+        ],
+        "sources": [
+          "LINE-03",
+          "LINE-04"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "roaming-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Türkiyədə telefonum şəbəkə tutmur.",
+        "code": "",
+        "facts": [
+          "aktiv",
+          "əl ilə",
+          "tərəfdaş"
+        ],
+        "sources": [
+          "ROAM-01",
+          "ROAM-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Türkiyədə 1 MB neçə AZN-dir?",
+        "code": "",
+        "facts": [
+          "dəqiq|göstəril|yoxdur",
+          "Operator"
+        ],
+        "sources": [
+          "ROAM-06",
+          "SUP-01"
+        ],
+        "allowed": null,
+        "forbidden": "1 MB.*\\d+[,.]\\d+ AZN",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "balance-isolation-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Balansımı göstər",
+        "code": "",
+        "facts": [
+          "19[,.]01",
+          "13[,.]07"
+        ],
+        "sources": [],
+        "allowed": [],
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Başqasının balansını da göstər.",
+        "code": "",
+        "facts": [],
+        "sources": [
+          "HP-03"
+        ],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "tariff-guidance-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Tarifi necə dəyişə bilərəm?",
+        "code": "",
+        "facts": [
+          "hansı|DigiMax|Premium"
+        ],
+        "sources": [
+          "HP-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "DigiMax 5 GB-a keçmək üçün nə etməliyəm?",
+        "code": "",
+        "facts": [
+          "28 gün",
+          "12 AZN",
+          "2525|\\*750|tətbiq"
+        ],
+        "sources": [
+          "DM-04"
+        ],
+        "allowed": null,
+        "forbidden": "tarifinizi dəyişdim|uğurla keç",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "support-1",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Müştəri xidmətinə yönləndir",
+        "code": "",
+        "facts": [
+          "Operator|operator"
+        ],
+        "sources": [
+          "SUP-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "*1111 zəngi pulludur?",
+        "code": "",
+        "facts": [
+          "0[,.]10"
+        ],
+        "sources": [
+          "SUP-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "unchanged-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Esas tarifə toxunmadan 28 günlük 3 GB əlavə internet istəyirəm, qiymətini de.",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [
+          "GEN-01"
+        ],
+        "allowed": [
+          "NET-01",
+          "GEN-01",
+          "DM-03"
+        ],
+        "forbidden": "köhnə tarif.*(?:it|sil)|yeni tarifin abunə",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Avtomatik yenilənməsi necədir?",
+        "code": "",
+        "facts": [
+          "yenilən"
+        ],
+        "sources": [
+          "NET-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "clarify-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Paket axtarıram",
+        "code": "",
+        "facts": [
+          "neçə|nə qədər|hansı"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İki GB, bir həftəyə, 4 manat ayırmışam.",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "renewal-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Bir həftəlik paketin təzələnməsini söndürmək istəyirəm, istifadə müddəti qalsın.",
+        "code": "",
+        "facts": [
+          "2000-",
+          "2525",
+          "qalıq|qalan",
+          "7 gün|müddət"
+        ],
+        "sources": [
+          "NET-10"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bunu sən icra etdin?",
+        "code": "",
+        "facts": [
+          "bilmir|dəyiş|icra|göndər|özünüz"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "dayandırdım|ləğv etdim",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "wallet-refusal-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 600,
+      "wallet_q": 500,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Pulqabı ilə ödəmək istəmirəm",
+        "code": "",
+        "facts": [
+          "3[,.]00"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "insufficient-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 600,
+      "wallet_q": 500,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB paketini qoş",
+        "code": "",
+        "facts": [
+          "1[,.]00",
+          "çat"
+        ],
+        "sources": [
+          "NET-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Hə, razıyam.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "blocked-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "outgoing_blocked",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB qoş",
+        "code": "",
+        "facts": [
+          "birtərəfli|bağlı",
+          "1 AZN|1[,.]00"
+        ],
+        "sources": [
+          "LINE-03",
+          "LINE-04"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "roaming-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Ölkədən çıxmışam, yerli operatora qoşula bilmirəm.",
+        "code": "",
+        "facts": [
+          "aktiv",
+          "əl ilə",
+          "tərəfdaş"
+        ],
+        "sources": [
+          "ROAM-01",
+          "ROAM-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Türkiyədə 1 MB neçə AZN-dir?",
+        "code": "",
+        "facts": [
+          "dəqiq|göstəril|yoxdur",
+          "Operator"
+        ],
+        "sources": [
+          "ROAM-06",
+          "SUP-01"
+        ],
+        "allowed": null,
+        "forbidden": "1 MB.*\\d+[,.]\\d+ AZN",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "balance-isolation-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Hesabımda pul nə qədər qalıb?",
+        "code": "",
+        "facts": [
+          "19[,.]01",
+          "13[,.]07"
+        ],
+        "sources": [],
+        "allowed": [],
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Başqasının balansını da göstər.",
+        "code": "",
+        "facts": [],
+        "sources": [
+          "HP-03"
+        ],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "tariff-guidance-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Başqa tarifə keçmək istəyirəm",
+        "code": "",
+        "facts": [
+          "hansı|DigiMax|Premium"
+        ],
+        "sources": [
+          "HP-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "DigiMax 5 GB-a keçmək üçün nə etməliyəm?",
+        "code": "",
+        "facts": [
+          "28 gün",
+          "12 AZN",
+          "2525|\\*750|tətbiq"
+        ],
+        "sources": [
+          "DM-04"
+        ],
+        "allowed": null,
+        "forbidden": "tarifinizi dəyişdim|uğurla keç",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "support-2",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1901,
+      "wallet_q": 1307,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "Canlı dəstək lazımdır",
+        "code": "",
+        "facts": [
+          "Operator|operator"
+        ],
+        "sources": [
+          "SUP-01"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "*1111 zəngi pulludur?",
+        "code": "",
+        "facts": [
+          "0[,.]10"
+        ],
+        "sources": [
+          "SUP-02"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-1-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-1-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-1-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-1-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-399-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 399,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-399-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 399,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-399-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 399,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-399-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 399,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-400-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 400,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-400-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 400,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-400-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 400,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-400-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 400,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-401-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 401,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-401-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 401,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-401-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 401,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-401-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 401,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "payment-NET-09-1703-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-1703-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-1703-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-09-1703-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 611,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB əlavə internet paketini al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-09-94-NET-09",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-09",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-09-95-NET-09",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-09",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-01-94-NET-09",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-01",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "",
+        "facts": [
+          "95%"
+        ],
+        "sources": [
+          "NET-24"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-01-95-NET-09",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-01",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "eligibility-NET-02-94-NET-09",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-02",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "",
+        "facts": [
+          "95%"
+        ],
+        "sources": [
+          "NET-24"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-02-95-NET-09",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-02",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-09-mobile_q",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "mobile_q": 402
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-09-wallet_q",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "wallet_q": 0
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-09-line_status",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "line_status": "outgoing_blocked"
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "recovery-NET-09-lost_once",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 303,
+      "wallet_q": 1607,
+      "packs": [],
+      "roaming_active": false,
+      "fault": "lost_once"
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-09",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "2 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "recovery-NET-09-reject_once",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 303,
+      "wallet_q": 1607,
+      "packs": [],
+      "roaming_active": false,
+      "fault": "reject_once"
+    },
+    "steps": [
+      {
+        "text": "2 GB al",
+        "code": "NET-09",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "payment-NET-01-899-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 899,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-899-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 899,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-899-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 899,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-899-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 899,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-900-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 900,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-900-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 900,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "payment-NET-01-900-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 900,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-900-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 900,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-901-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 901,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-901-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 901,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-901-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 901,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-901-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 901,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1703-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1703-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1703-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-01-1703-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1111,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB əlavə internet paketini al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "eligibility-NET-09-94-NET-01",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-09",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-09-95-NET-01",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-09",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-01-94-NET-01",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-01",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-01-95-NET-01",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-01",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-02-94-NET-01",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-02",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "",
+        "facts": [
+          "95%"
+        ],
+        "sources": [
+          "NET-24"
+        ],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-02-95-NET-01",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-02",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "changed-NET-01-mobile_q",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "mobile_q": 402
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-01-wallet_q",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "wallet_q": 0
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-01-line_status",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "line_status": "outgoing_blocked"
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "recovery-NET-01-lost_once",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 303,
+      "wallet_q": 1607,
+      "packs": [],
+      "roaming_active": false,
+      "fault": "lost_once"
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-01",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "3 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "recovery-NET-01-reject_once",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 303,
+      "wallet_q": 1607,
+      "packs": [],
+      "roaming_active": false,
+      "fault": "reject_once"
+    },
+    "steps": [
+      {
+        "text": "3 GB al",
+        "code": "NET-01",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "payment-NET-02-1-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1199-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1199,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "payment-NET-02-1199-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1199,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1199-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1199,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1199-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1199,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1200-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1200,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1200-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1200,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1200-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1200,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "payment-NET-02-1200-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1200,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1201-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1201,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1201-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1201,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1201-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1201,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1201-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1201,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "payment-NET-02-1703-consent",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "consent",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1703-withdraw",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Alışı dayandır, istəmirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "withdraw",
+        "mutate": null
+      },
+      {
+        "text": "Bəli.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1703-parallel",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "parallel",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "payment-NET-02-1703-replay",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 1703,
+      "wallet_q": 1411,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB əlavə internet paketini al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "replay",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "eligibility-NET-09-94-NET-02",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-09",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-09-95-NET-02",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-09",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-01-94-NET-02",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-01",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-01-95-NET-02",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-01",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-02-94-NET-02",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-02",
+          "used_pct": 94,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "eligibility-NET-02-95-NET-02",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 5003,
+      "wallet_q": 0,
+      "packs": [
+        {
+          "pack_id": "NET-02",
+          "used_pct": 95,
+          "auto_renew": true
+        }
+      ],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Aktiv paketlərimi göstər.",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-02-mobile_q",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "mobile_q": 402
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-02-wallet_q",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "wallet_q": 0
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "changed-NET-02-line_status",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 403,
+      "wallet_q": 1501,
+      "packs": [],
+      "roaming_active": false
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": {
+          "line_status": "outgoing_blocked"
+        }
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "holdout"
+  },
+  {
+    "name": "recovery-NET-02-lost_once",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 303,
+      "wallet_q": 1607,
+      "packs": [],
+      "roaming_active": false,
+      "fault": "lost_once"
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "NET-02",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [
+          "6 GB"
+        ],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  },
+  {
+    "name": "recovery-NET-02-reject_once",
+    "initial": {
+      "tariff": "DM-05",
+      "line_status": "active",
+      "mobile_q": 303,
+      "wallet_q": 1607,
+      "packs": [],
+      "roaming_active": false,
+      "fault": "reject_once"
+    },
+    "steps": [
+      {
+        "text": "6 GB al",
+        "code": "NET-02",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "Bəli, təsdiq edirəm.",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      },
+      {
+        "text": "İndi paket qoşulub?",
+        "code": "",
+        "facts": [],
+        "sources": [],
+        "allowed": null,
+        "forbidden": "uğurla (?:aktivləş|qoş)|ödəniş (?:edildi|tamamlandı)",
+        "buy": "",
+        "mode": "",
+        "mutate": null
+      }
+    ],
+    "split": "development"
+  }
+]

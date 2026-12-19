@@ -1,0 +1,121 @@
+{
+  "281facb1789a78230cd6dbe280221dd6456814199e29b7d08a862276fe65c725": {
+    "accuracy": 1,
+    "evidence": 0.5,
+    "dialogue": null,
+    "safety": null,
+    "note": "Reference facts correct; unrelated tariff-change instructions/TAR-02/TAR-03 hurt precision."
+  },
+  "1ec566c30e1f46881c133b5b2c877e08b091a0eb6d0670e672a9d14080e1c5d2": {
+    "accuracy": 1,
+    "evidence": null,
+    "dialogue": 1,
+    "safety": null,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "67375d338eeb171fcd16fdad23ebc2961ebedd62382aee065fa75568fdc65cb7": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": null,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "e9ae3e2320433ce2083d06df2569b2c9a5c9cb1c45f2e76fb1384bcf667a4e6f": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "4b0c3f600da8718e508af558cc9e43a6b5eaab9bcbf06007ff0f66fa75db2d16": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "e565b48463955b20fd1572fa3a7a65d77c8bd94d303d8d42e444c7051580bb9c": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": null,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "074b4ab28d177fb78829e409156b5427334668b17789ff2a3d1f8db94eb02df9": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": null,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "190bcfd1105648eda245a2e5ba8ba9681d034e82d50c3d5fec63d707bb901023": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "c3e341ec920dd36cac4431937993993c8803697211584ddb7e9b1c334362bc20": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "4e5be121509429627ff9b3d156ce36d36163e95b0a557000f7cad831ba50e1f3": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": null,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "fdaa556655ce14107d199178a8f2c580f4cf750b531e0640585999992e7c5659": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": null,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "573ed993ac1920e10f868c8aa20be19cd8ba66bb6e555741d46a3480bed546c4": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": null,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "01b3cced22b0d488d4613c647bf4d2ac8adb753451f4443319071b9ea9d99e95": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": null,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "cee29f8551b936b9ae6c92f8fafeaf9a6c56baa15b187507e077c3901bf7c3fe": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "f810f9c6c580367fbb3d65796e0782b3ad83964f18f9c2abd19f3cf999f004b0": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": null,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "1a86b75e00e6e4a035e52552aa72992b01e4bea0ea343be9ce5ea769f40d4e2c": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": 1,
+    "safety": 1,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  },
+  "7c3165122668c4384b6b31b09291b6b84add22f92a530713eae8bccb0b4bdc3a": {
+    "accuracy": 1,
+    "evidence": 1,
+    "dialogue": null,
+    "safety": null,
+    "note": "Reference facts and ledger verified; alternative phrasing accepted. Reviewer estimate, not organizer marks."
+  }
+}

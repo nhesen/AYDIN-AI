@@ -1,0 +1,17 @@
+[
+  {
+    "suite": "ui_recovery",
+    "exit_code": 0,
+    "seconds": 185.85
+  },
+  {
+    "suite": "voice_browser",
+    "exit_code": 0,
+    "seconds": 9.69
+  },
+  {
+    "suite": "signs_browser",
+    "exit_code": 0,
+    "seconds": 29.77
+  }
+]

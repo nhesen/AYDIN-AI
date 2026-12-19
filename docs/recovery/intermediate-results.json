@@ -1,0 +1,52 @@
+{
+  "baseline_unit": {
+    "tests": 561,
+    "failures": [
+      "SQLite50-session refusal burst:one charged account"
+    ]
+  },
+  "first_barrier_unit": {
+    "tests": 578,
+    "failures": [
+      "SQLite50-session refusal burst:two charged accounts"
+    ]
+  },
+  "early_grace_unit": {
+    "tests": 580,
+    "failure_log": "recover-unit-last.txt",
+    "issue": "repeated cached approvals each waited consent grace, causing queue HTTP503; fixed immutable-replay bypass"
+  },
+  "refusal_soak_after_early_grace": [
+    {
+      "backend": "sqlite",
+      "users": 50,
+      "rounds": 10,
+      "requests": 1000,
+      "latency_ms": {
+        "p50": 734.66,
+        "p95": 2335.24,
+        "max": 2611.14
+      },
+      "failed_checks": {}
+    },
+    {
+      "backend": "redis",
+      "users": 50,
+      "rounds": 10,
+      "requests": 1000,
+      "latency_ms": {
+        "p50": 877.15,
+        "p95": 2419.0,
+        "max": 2741.96
+      },
+      "failed_checks": {
+        "payment_response": 1,
+        "missing_revocation": 1,
+        "charged": 1,
+        "balance_changed": 1,
+        "unexpected_activation": 1
+      }
+    }
+  ],
+  "oracle_correction": "DigiMax5GB duration14->28 per official DM-04, before corrected baseline; no existing tests weakened"
+}

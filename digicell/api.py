@@ -137,6 +137,15 @@ class _Admission(NamedTuple):
     replay: dict | None = None
 
 
+def _immutable_replay(turn, previous=None):
+    previous = previous if previous is not None else db.snapshot("chat", turn["session_id"])
+    cached = previous.get("cache", {}).get(turn["request_id"])
+    if (cached and cached[0] == key(turn["account_token"], turn["message"])
+            and turn["request_id"] not in previous.get("quoted_ids", ())):
+        return cached[1]
+    return None
+
+
 def _binding(pending, state):
     """Bind the displayed offer and the subscriber's restrictions together."""
     return key(
@@ -187,6 +196,14 @@ def _hold_withdrawal(turn, previous):
 
 def _admission(turn):
     """Register reversals independently of the chat pool and session lease."""
+    # Serialize observation with dispatch across workers. A refusal paused after
+    # observing the quote must complete its hold before any payment can pass.
+    # This path never takes a chat lease: dispatch uses chat -> admission -> hold.
+    with db.update("admission", turn["session_id"]):
+        return _observe_admission(turn)
+
+
+def _observe_admission(turn):
     sid, rid = turn["session_id"], turn["request_id"]
     previous = db.snapshot("chat", sid)
     pending = previous.get("pending")
@@ -194,8 +211,8 @@ def _admission(turn):
     if cached and cached[0] == key(turn["account_token"], turn["message"]):
         # Read-only replay of immutable results, including completed debits.
         # A cached price still needs the superseded-quote check under lease.
-        if rid not in previous.get("quoted_ids", ()):
-            return _Admission(replay=cached[1])
+        if (replay := _immutable_replay(turn, previous)) is not None:
+            return _Admission(replay=replay)
         if pending and rid != pending["quote_request_id"]:
             with db.update("hold", key(sid, pending["quote_request_id"])) as gate:
                 gate["held"] = True
@@ -225,11 +242,12 @@ def _dispatch_gate(turn, state, admission, pending):
     name = key(turn["session_id"], admission.quote)
     # Revocation is monotonic. A committed hold can deny immediately without
     # two more SQLite writes. Only the leased path may grant permission.
-    if not db.snapshot("hold", name).get("held"):
-        with db.update("hold", name) as gate:
-            if not gate.get("held") and db.renew("chat", turn["session_id"]):
-                yield True
-                return
+    with db.update("admission", turn["session_id"]):
+        if not db.snapshot("hold", name).get("held"):
+            with db.update("hold", name) as gate:
+                if not gate.get("held") and db.renew("chat", turn["session_id"]):
+                    yield True
+                    return
     for field in ("choice", "gb", "days", "minimum"):
         state.pop(field, None)
     yield False
@@ -439,14 +457,15 @@ async def _admit_approval():
     began = time.monotonic()
     with _admission_lock:
         _approvals += 1
-        # With a large synchronized burst, a connection or queue delay can
-        # exceed the ordinary grace period. Extend the whole overlapping group.
-        if _approvals >= 8:
+        # Even the first two approvals in a slowly arriving burst overlap.
+        # Waiting for eight misses early requests while adjacent withdrawals
+        # are still reaching the worker. Extend any overlapping group.
+        if _approvals >= 2:
             _last_burst = began
     try:
         await anyio.sleep(_HTTP_CONSENT_WINDOW)
         with _admission_lock:
-            burst = _last_burst >= began or _approvals >= 8
+            burst = _last_burst >= began or _approvals >= 2
         if burst:
             # Extend the shared worker's grace period when more approvals
             # arrive. A fixed deadline from the first request can expire
@@ -466,12 +485,24 @@ async def _admit_approval():
 async def receive_chat(body: Turn):
     # Never queue a reversal behind chat leases, inference or receipt reads.
     # The separate limiter is scoped to this event loop, not a global lock.
+    # Register simple approvals at ingress, before their snapshot jobs compete
+    # with withdrawals for admission threads. Waiting after the snapshot can
+    # miss an overlapping burst when the thread queue is already saturated.
     limiter = _admission_threads.get(None)
     if limiter is None:
         limiter = anyio.CapacityLimiter(32)
         _admission_threads.set(limiter)
+    raw = body.message
+    waited = consent(normalize_order(raw), raw)
+    if waited:
+        # Replayed receipts are immutable and cannot pay again. Do not make a
+        # serialized queue of identical requests each wait through consent grace.
+        replay = await anyio.to_thread.run_sync(_immutable_replay, body.model_dump(), limiter=limiter)
+        if replay is not None:
+            return {k: replay[k] for k in ("reply", "source_ids")}
+        await _admit_approval()
     admission = await anyio.to_thread.run_sync(_admission, body.model_dump(), limiter=limiter)
-    if admission.quote:
+    if admission.quote and not waited:
         await _admit_approval()
     return await run_in_threadpool(chat, body, admission=admission)
 

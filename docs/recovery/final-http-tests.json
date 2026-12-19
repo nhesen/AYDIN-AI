@@ -1,0 +1,32 @@
+[
+  {
+    "suite": "public",
+    "exit_code": 0,
+    "seconds": 3.65
+  },
+  {
+    "suite": "matrix",
+    "exit_code": 0,
+    "seconds": 47.14
+  },
+  {
+    "suite": "adversarial",
+    "exit_code": 0,
+    "seconds": 36.76
+  },
+  {
+    "suite": "acceptance",
+    "exit_code": 0,
+    "seconds": 1.27
+  },
+  {
+    "suite": "e2e",
+    "exit_code": 0,
+    "seconds": 19.63
+  },
+  {
+    "suite": "scenarios",
+    "exit_code": 0,
+    "seconds": 8.81
+  }
+]
