@@ -193,6 +193,36 @@ class DialoguePlannerTests(unittest.TestCase):
         self.ask("Bəli.")
         self.confirm.assert_called_once()
 
+    def test_immediate_activation_only_confirms_a_live_offer(self):
+        self.answer("offer", ["NET-01"])
+        confirm_now = "Bəli, elə indi aktivləşdir."
+        self.ask(confirm_now)
+        self.confirm.assert_not_called()
+        self.ask("3 GB əlavə internet al.")
+        pending = self.state["pending"]
+        self.assertEqual(self.ask(confirm_now)["kind"], "success")
+        self.confirm.assert_called_once()
+        self.assertEqual(self.confirm.call_args.args[1], pending)
+        self.ask(confirm_now)
+        self.confirm.assert_called_once()
+
+    def test_asking_for_the_amount_requotes_and_waits_for_separate_consent(self):
+        self.answer("offer", ["NET-01"])
+        self.ask("3 GB əlavə internet al.")
+        first = self.state["pending"]
+        self.answer("offer", ["NET-02"])
+        question = "Bəli, amma əvvəlcə məbləği de."
+        quote = self.ask(question)
+        self.assertEqual(quote["kind"], "quote")
+        self.assertIn("Mobil balansdan 6,00 AZN, pulqabından 3,00 AZN", quote["reply"])
+        current = self.state["pending"]
+        self.assertNotEqual(current["quote_request_id"], first["quote_request_id"])
+        self.confirm.assert_not_called()
+        self.ask("Bəli.")
+        self.confirm.assert_called_once()
+        self.assertEqual(self.confirm.call_args.args[1], current)
+        self.assertNotIn("offer", self.ask(question))
+
     def test_malformed_or_privileged_decisions_cannot_create_an_offer(self):
         for intent, refs, fields in [
             ("faq", ["NO-01"], {}),

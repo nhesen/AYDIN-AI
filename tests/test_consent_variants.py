@@ -23,6 +23,7 @@ class ConsentVariants(unittest.TestCase):
             "BELI, SON TEKLIFI TESDIQLEYIREM.",
             "Oldu, təsdiq edirəm.",
             "Həmin təklifi qəbul edirəm, aktiv et.",
+            "Bəli, elə indi aktivləşdir.",
         ):
             with self.subTest(reply=reply):
                 self.assertTrue(consent(normalize(reply), reply))
@@ -32,6 +33,9 @@ class ConsentVariants(unittest.TestCase):
             "Oldu.",
             "Son təklif?",
             "Bəli, bu şərtlərlə alsam?",
+            "Bəli, elə indi aktivləşdir?",
+            "Bəli, elə indi aktivləşdirmə.",
+            "Bəli, amma əvvəlcə məbləği de.",
             "Bu şərtlərə razıyam, amma sabah ödə.",
             "Həmin təklifə razıyam, 4 manat çıx.",
             "Hə, təklifi 6 GB-a dəyiş, al.",

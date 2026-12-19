@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import transport
 from .cancellation import withdraws_order
-from .constraints import consent, qualified_consent
+from .constraints import asks_for_quote_amount, consent, qualified_consent
 from .dialogue import DOC, KB, TARIFFS, assist, say
 from .dialogue_ai import respond
 from .ingress import IngressMiddleware
@@ -149,6 +149,8 @@ def _approval(raw, pending):
 
 def _interrupts_quote(raw):
     # An intervening cap or a different quantity also breaks continuity.
+    if asks_for_quote_amount(normalize_order(raw)):
+        return True
     return withdraws_order(raw) or bool(re.search(
         r"\b(?:pul ?qabi\w*|wallet\w*|budce\w*|limit\w*|yalniz|ancaq|tekce|"
         r"manat\w*|qepi[ky]\w*|azn|gb|giqa\w*|evezine|yerine)\b", normalize(raw)

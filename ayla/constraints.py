@@ -163,7 +163,7 @@ _APPROVAL = (
 _ACTIVATE = r"(?:aktiv et|aktiv edin|aktivlesdir(?:in)?|qos(?:un)?)"
 _COMMAND = rf"(?:{_OBJECT} )?(?:{_ACTIVATE}|al|alin|ode|odeyin|davam et|icra et|tesdi[qk] et)"
 _CONSENT = re.compile(
-    rf"{_YES}|(?:(?:{_YES}|{_AGREE}|oldu) )?(?:{_TERMS} )?"
+    rf"{_YES}|{_YES} (?:ele )?indi {_ACTIVATE}|(?:(?:{_YES}|{_AGREE}|oldu) )?(?:{_TERMS} )?"
     rf"(?:{_APPROVAL}(?: (?:{_COMMAND}|indi {_ACTIVATE}))?|{_COMMAND}(?: raziyam| tesdiq edirem)?)"
 )
 
@@ -175,6 +175,15 @@ def consent(s: str, raw: str) -> bool:
     if not re.fullmatch(r"[a-zA-ZƏəıİÖöÜüÇçŞşĞğ.,!\s]+", raw) or ".." in raw:
         return False
     return bool(_CONSENT.fullmatch(s))
+
+
+def asks_for_quote_amount(s: str) -> bool:
+    """A request to see the amount before deciding, even if it starts with yes."""
+    return re.fullmatch(
+        rf"(?:(?:{_YES}|oldu) )?(?:amma )?(?:evvelce |evvel |once |bir de )?"
+        r"(?:meblegi|qiymeti|odenis bolgusunu) (?:de|deyin|goster|gosterin)",
+        s,
+    ) is not None
 
 
 def _unsafe_number(raw: str) -> bool:

@@ -8,7 +8,7 @@ import time
 from functools import lru_cache
 
 from . import openai_api as api
-from .constraints import consent, offers_code, qualified_consent
+from .constraints import asks_for_quote_amount, consent, offers_code, qualified_consent
 from .knowledge import normalize
 
 # Only closed, public vocabulary can pass through this boundary. In particular,
@@ -115,9 +115,10 @@ def project(raw, kb):
 
 def question(kb, raw, state):
     s = normalize(raw)
-    if offers_code(s) or consent(s, raw) or (
-        state.get("pending") and qualified_consent(s, raw, state["pending"]) is not None
-    ):
+    if offers_code(s) or consent(s, raw):
+        return None
+    pending = state.get("pending")
+    if pending and (asks_for_quote_amount(s) or qualified_consent(s, raw, pending) is not None):
         return None
     if re.fullmatch(r"(?:salam|sag ol|tesekkur|xeyr|yox|dayan|oldu|yaxsi|h[eə]|beli)", s):
         return None

@@ -16,6 +16,7 @@ from .cancellation import (
 from .catalogue_context import catalogue_memory, resolve_catalogue
 from .comparison import compare
 from .constraints import (
+    asks_for_quote_amount,
     consent,
     limits,
     offers_code,
@@ -994,6 +995,19 @@ def _respond(turn, a, state, decision):
             "HP-06",
         )
     personal = prior and prior.get("personal_only")
+    if asks_for_quote_amount(s) and (prior or has(r"^(?:beli|he|oldu)\b")):
+        if not prior:
+            return say("Təsdiq gözləyən təklif yoxdur. Hansı paketin qiymətini bilmək istəyirsiniz?", "HP-06")
+        pack = BY_ID[prior["id"]]
+        if issue := wallet_problem(state, pack, a):
+            return issue
+        result, pending = quote(turn, a, pack, state.get("budget"), state.get("wallet", True))
+        if pending:
+            if personal:
+                pending["personal_only"] = True
+                result["reply"] += " Razısınızsa, özünüz “Təsdiq edirəm” yazın."
+            state["pending"] = pending
+        return result
     affirmation = consent(s, raw)
     if personal and not affirmation and re.fullmatch(r"(?:beli )?tesdiq(?: edirem|leyirem)", s):
         # Quoted words or a question mark cannot authorize even a verbatim restatement.
