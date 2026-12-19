@@ -32,12 +32,13 @@ async function launchPage(ctx) {
   const page = await ctx.newPage();
   await page.goto(url);
   await wait(page,'#home');
-  assert.match(await page.title(),/Ayla/);
+  assert.match(await page.title(),/NƏBZ/);
+  assert.equal(await page.locator('.word').textContent(),'NƏBZ');
   return page;
 }
 async function fits(page) {
   const issues = await page.evaluate(() => {
-    const nodes = document.querySelectorAll('html, #surface, #home, .dashboard, .dock, .dock button, .top, .scrolling, #workspace *, #home button, #detail');
+    const nodes = document.querySelectorAll('html, #surface, #home, .splash, .dock, .dock button, .top, .scroll, .nabz-scroll-page, #nabz-workspace *, #home button:not(.hero-mascot), #detail');
     return [...nodes].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1 &&
       !el.matches('input,textarea,svg,svg *')).map(el => el.id || el.className || el.tagName);
   });
@@ -67,6 +68,7 @@ async function layout(browser,width,height,scale) {
   const prefix = width + '-' + scale;
   await fits(page);
   await snap(page,prefix+'-home');
+  await click(page,'Hesabım');
   await click(page,'Məbləğləri gizlət');
   assert.doesNotMatch(await page.locator('#summary').innerText(),/6,00/);
   await click(page,'Məbləğləri göstər');
@@ -74,6 +76,7 @@ async function layout(browser,width,height,scale) {
   await wait(page,'#detail');
   await fits(page);
   await click(page,'Bağla');
+  await click(page,'Ana səhifəyə qayıt');
   await button(page,'Söhbətə başlayaq').focus();
   await page.keyboard.press('Enter');
   await wait(page,'#input');
@@ -215,7 +218,7 @@ async function isolation(browser) {
   await haveBalance(page,'0,00','2,00',1);
   await click(other,'Hesabım');
   await haveBalance(other,'6,00','5,00',0);
-  await click(other,'Ayla');
+  await click(other,'NƏBZ');
   const code = String(100000 + Math.floor(Math.random()*900000));
   await other.route('**/ui/message', async route => {
     // Deliberately inject an echo into a real support turn to test all display sinks.
@@ -284,13 +287,15 @@ async function interactions(browser) {
   page.on('request', r => {
     if (r.url() === origin+'/ui/message') requests++;
   });
+  await click(page,'Açıq rejimə keç');
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   await click(page,'Tünd rejimə keç');
   await snap(page,'390-dark-home');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await click(page,'Hərəkəti başlat');
   assert.equal(await page.locator('body').evaluate(el => el.classList.contains('paused')),false);
   await click(page,'Hərəkəti dayandır');
-  await click(page,'SMS yoxla');
+  await click(page,'Şübhəli SMS-i yoxla');
   await page.locator('#sample').fill('Kodu daxil et');
   await click(page,'Mətni araşdır');
   assert.match(await page.locator('#analysis').innerText(),/şübhəli/);
@@ -302,6 +307,8 @@ async function interactions(browser) {
   await wait(page,'.turn');
   await click(page,'Ana səhifəyə qayıt');
   await page.locator('.hero-mascot').click();
+  await wait(page,'#hello.visible');
+  await click(page,'Yaz');
   await wait(page,'#input');
   await page.locator('#input').fill(balance);
   await page.keyboard.press('Shift+Enter');
@@ -316,7 +323,7 @@ async function interactions(browser) {
   await page.locator('.past summary').click();
   assert.equal(await page.locator('.past li').count(),2);
   await click(page,'Açıq rejimə keç');
-  await click(page,'Azercell ana səhifəsi');
+  await click(page,'Ana səhifəyə qayıt');
   await page.locator('[data-plan="NET-01"]').click();
   await click(page,'Bu paketi seç');
   await click(page,'Təklif al');
@@ -417,7 +424,7 @@ async function upgradeCache(browser) {
     const supported = await page.evaluate(() => 'serviceWorker' in navigator);
     if (!supported) return;
     await page.evaluate(async () => {
-      for (const name of ['nebz-app-v2', 'nebz-app-ayla-v4', 'unrelated']) {
+      for (const name of ['nebz-app-v2', 'nebz-app-ayla-v4', 'nebz-app-ayla-v5', 'unrelated']) {
         const cache = await caches.open(name);
         await cache.put('/static/index.html', new Response('obsolete demo'));
       }
@@ -427,15 +434,93 @@ async function upgradeCache(browser) {
     const names = await page.evaluate(() => caches.keys());
     assert.ok(names.includes('unrelated'));
     assert.ok(!names.includes('nebz-app-v2') && !names.includes('nebz-app-ayla-v4'));
-    assert.equal(names.filter(n=>n.startsWith('nebz-app-ayla-')).length,1);
+    assert.equal(names.filter(n=>n.startsWith('nebz-app-')).length,1);
     await ctx.setOffline(true);
     const offline = await page.evaluate(async () => {
       const html = await (await fetch('/static/index.html')).text();
       const config = await fetch('/ui/config', {cache:'no-store'}).catch(()=>null);
-      return [html.includes('Ayla'), html.includes('obsolete demo'), config === null];
+      return [html.includes('NƏBZ'), html.includes('obsolete demo'), config === null];
     });
     assert.deepEqual(offline, [true,false,true]);
     console.log('Old UI caches removed, offline assets current, API uncached');
+  } finally { await ctx.close(); }
+}
+
+async function animatedNebz(browser) {
+  const ctx = await context(browser,390,844);
+  await ctx.addInitScript(() => {
+    // Exercise dictation without requesting a microphone or contacting a provider.
+    window.SpeechRecognition = class {
+      start() { setTimeout(() => this.onresult({results:[[{transcript:'Bəli, təsdiq edirəm.'}]]}), 40); }
+      abort() {}
+    };
+  });
+  try {
+    const page = await launchPage(ctx);
+    assert.equal(await page.locator('.soft-purple').evaluate(el=>getComputedStyle(el).opacity),'1');
+    assert.equal(await page.locator('#balance').textContent(),'6,00 ₼');
+    const requests = [];
+    page.on('request',req=>{ if (req.method() === 'POST') requests.push(req.url()); });
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const running = async (selector, name) => {
+      await page.waitForFunction(([s,n])=>document.querySelector(s)?.getAnimations().some(
+        a=>a.animationName === n && a.playState === 'running' && a.currentTime > 5), [selector,name],{timeout:4200});
+    };
+    await running('.robot-hand','waveHello');
+    await running('.mascot-float','hoverBot');
+    await running('.signal .spark','sweep');
+    await running('.float.mint','card');
+    const first = await page.locator('.mascot-float').evaluate(el=>getComputedStyle(el).transform);
+    await page.waitForFunction(before=>getComputedStyle(document.querySelector('.mascot-float')).transform!==before, first);
+    await click(page,'Hərəkəti dayandır');
+    await page.waitForFunction(()=>document.querySelector('.robot-hand').getAnimations()[0]?.playState==='paused');
+    await click(page,'Hərəkəti başlat');
+    await running('.robot-hand','waveHello');
+    await click(page,'Göstər');
+    await page.locator('#nabz-upload').setInputFiles({
+      name:'sample.png', mimeType:'image/png',
+      buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+tmQQAAAAASUVORK5CYII=','base64')
+    });
+    await page.waitForFunction(()=>document.querySelector('#preview img')?.naturalWidth===1);
+    await click(page,'Bağla');
+    await click(page,'Nümunə SMS');
+    await click(page,'Mətni araşdır');
+    assert.match(await page.locator('#analysis').innerText(),/13,50/);
+    await click(page,'Dəstək al');
+    await page.locator('.nabz-support-step').first().click();
+    await click(page,'Müraciət xülasəsini hazırla');
+    assert.match(await page.locator('#detail').innerText(),/Mobil internet/);
+    await click(page,'Bağla');
+    await click(page,'Sadə rejim');
+    assert.equal(await button(page,'Sadə rejim').getAttribute('aria-pressed'),'true');
+    await click(page,'Sadə rejim');
+    assert.equal(await button(page,'Sadə rejim').getAttribute('aria-pressed'),'false');
+    await click(page,'Ana səhifəyə qayıt');
+    await click(page,'Danış');
+    await click(page,'Dinləməyə başla');
+    await page.waitForFunction(()=>document.querySelector('#input')?.value === 'Bəli, təsdiq edirəm.');
+    await running('.nabz-welcome-mascot img','chatFloat');
+    assert.deepEqual(requests,[]);
+    await page.locator('#input').fill('');
+    await click(page,'Paketlər');
+    await running('.nabz-pack-card','packFloat');
+    await click(page,'Təklif al');
+    await wait(page,'[data-act=confirm]');
+    await click(page,'Təsdiq edirəm');
+    await wait(page,'.ok');
+    assert.equal(requests.length,2);
+    await click(page,'Əsas');
+    assert.equal(await page.locator('#balance').textContent(),'0,00 ₼');
+    assert.match(await page.locator('#period').textContent(),/Aktiv/);
+    await click(page,'Hesabım');
+    await click(page,'Məbləğləri gizlət');
+    await click(page,'Əsas');
+    assert.equal(await page.locator('#balance').textContent(),'••••');
+    await click(page,'Hesabım');
+    assert.doesNotMatch(await page.locator('.nabz-history-row').innerText(),/9,00/);
+    await click(page,'Məbləğləri göstər');
+    assert.match(await page.locator('.nabz-history-row').innerText(),/9,00/);
+    console.log('NƏBZ animations, pause, local image, support, speech draft, live home cards OK');
   } finally { await ctx.close(); }
 }
 
@@ -451,6 +536,7 @@ async function run() {
       await page.waitForEvent('close',{timeout:0});
       return;
     }
+    await animatedNebz(browser);
     for (const [w,h] of [[320,640],[390,844],[430,932],[768,1024],[1440,900]]) {
       for (const scale of [100,200]) await layout(browser,w,h,scale);
     }

@@ -33,8 +33,8 @@ class PackageEventTests(unittest.TestCase):
             "tests/hard/plans.json",
             ".github/build.yml",
             "ayla/temp.py",
-            "static/dev.log",
-            "NEBZ_App/index.html",
+            "NEBZ_App/dev.log",
+            "static/index.html",
         ):
             path = self.source / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -57,10 +57,10 @@ class PackageEventTests(unittest.TestCase):
                 {ROOT / n for n in FILES if n.startswith("ayla/")},
             )
             self.assertEqual(
-                {p.relative_to(ROOT).as_posix() for p in (ROOT / "static").rglob("*") if p.is_file()},
-                {name for name in zipped.namelist() if name.startswith("static/")},
+                {p.relative_to(ROOT).as_posix() for p in (ROOT / "NEBZ_App").rglob("*") if p.is_file()},
+                {name for name in zipped.namelist() if name.startswith("NEBZ_App/")},
             )
-            self.assertNotIn("NEBZ_App/index.html", zipped.namelist())
+            self.assertNotIn("static/index.html", zipped.namelist())
             zipped.extractall(self.base / "app")
         env = {
             k: os.environ[k]
@@ -74,7 +74,7 @@ class PackageEventTests(unittest.TestCase):
                 "-B",
                 "-c",
                 (
-                    "from ayla.api import app, db, STATIC; assert STATIC.name == 'static'; from ayla import event; import run; "
+                    "from ayla.api import app, db, STATIC; assert STATIC.name == 'NEBZ_App'; from ayla import event; import run; "
                     "assert db.ready() and {'/chat','/ui/start','/ready'} <= {r.path for r in app.routes}"
                 ),
             ],
@@ -86,8 +86,8 @@ class PackageEventTests(unittest.TestCase):
 
     def test_missing_secret_or_unreviewed_snapshot_is_not_published(self):
         for name, payload in (
-            ("static/index.html", None),
-            ("static/azercell.svg", None),
+            ("NEBZ_App/index.html", None),
+            ("NEBZ_App/integration.css", None),
             (".env.example", b"OPENAI_API_KEY=secret"),
             ("data/knowledge.npz", b"other vectors"),
             ("data/knowledge.sha256", b"0" * 64),

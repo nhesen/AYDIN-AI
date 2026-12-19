@@ -1054,10 +1054,10 @@ def _respond(turn, a, state, decision):
             suggestions=[COMPARE],
         )
     if has(
-        r"^(?:salam|salam ayla|salam aydin|salam necesen|sabahiniz xeyir|her vaxtiniz xeyir|hey|salam aleykum)$"
+        r"^(?:salam|salam nebz|salam ayla|salam aydin|salam necesen|sabahiniz xeyir|her vaxtiniz xeyir|hey|salam aleykum)$"
     ):
         return say(
-            "Salam! Mən Ayla, rəqəmsal köməkçinizəm. Hansı xidmətlə bağlı kömək edim?",
+            "Salam! Mən NƏBZ, rəqəmsal köməkçinizəm. Hansı xidmətlə bağlı kömək edim?",
             suggestions=CHOICES,
         )
     if has(r"^(?:sag ol\w*|tesekkur\w*|cox sag ol\w*|ela)$"):

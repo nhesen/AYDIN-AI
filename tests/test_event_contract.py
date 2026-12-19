@@ -55,6 +55,8 @@ class EventContract(unittest.TestCase):
         self.assertFalse(e2e.fetch(client.app + "/health")["practice"])
         for url, body in (
             (client.app + "/", None),
+            (client.app + "/static/index.html", None),
+            (client.app + "/NEBZ_App/index.html", None),
             (client.app + "/ui/start", {"fixture": "split"}),
             (client.app + "/ui/message", {}),
             (client.app + "/practice/turn", {}),

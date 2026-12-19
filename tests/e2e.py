@@ -308,13 +308,18 @@ class Integration(unittest.TestCase):
         self.ask(sid, YES)
         self.assertEqual(self.report(sid, 1, 0, 200), ["activated"])
 
+    def test_nebz_greeting(self):
+        sid, result = self.ask("standard", "Salam, NƏBZ!")
+        self.assertIn("NƏBZ", result["reply"])
+        self.assertEqual(self.report(sid, 0, 1500, 0), [])
+
     def test_static_files_and_config(self):
         client = request.build_opener(request.ProxyHandler({}))
         for path in (
             "",
             "static/index.html",
             "static/app.js",
-            "static/azercell.svg",
+            "static/integration.css",
             "static/optimizer.js",
             "static/app.css",
             "static/style.css",

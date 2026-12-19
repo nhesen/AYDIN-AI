@@ -1,6 +1,6 @@
 'use strict';
-const cacheName = 'nebz-app-ayla-v5';
-const files=['index.html','azercell.svg','theme.js','theme.css','optimizer.js','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
+const cacheName = 'nebz-app-v6';
+const files=['index.html','integration.css','theme.js','theme.css','optimizer.js','app.js','start.js','app.css','motion.css','style.css','manifest.webmanifest','assets/mascot.png','assets/font-inter-latin.woff2','assets/font-inter-latin-ext.woff2','assets/favicon.svg','assets/icon-192.png','assets/icon-512.png'];
 const urls = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

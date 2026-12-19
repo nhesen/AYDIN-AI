@@ -1,6 +1,6 @@
-# Ayla · DigiMinds
+# NƏBZ · DigiMinds
 
-Azərbaycan dilində mobil xidmət köməkçisi. Ayla tarif və internet paketlərini müqayisə edir, sınaq hesabının qalığını yoxlayır və ödəniş bölgüsünü göstərir. Aktivləşdirmə üçün ayrıca razılıq tələb olunur.
+Azərbaycan dilində mobil xidmət köməkçisi. NƏBZ tarif və internet paketlərini müqayisə edir, sınaq hesabının qalığını yoxlayır və ödəniş bölgüsünü göstərir. Aktivləşdirmə üçün ayrıca razılıq tələb olunur.
 
 ## Başlamaq üçün
 
@@ -20,11 +20,11 @@ Python 3.12 tövsiyə olunur. Windows skriptləri virtual mühiti hazırlayır. 
 | Yol | Təyinat |
 | --- | --- |
 | [ayla/](ayla/) | FastAPI, dialoq, hesab, ödəniş və axtarış |
-| [static/](static/) | `BASLA.cmd` ilə açılan, lokal `/ui` API-si ilə işləyən interfeys |
+| [NEBZ_App/](NEBZ_App/) | `BASLA.cmd` ilə açılan, lokal `/ui` API-si ilə işləyən interfeys |
 | [kit/API.md](kit/API.md) | HackProp protokolu və sınaq xidməti |
 | [data/](data/) | Əvvəlcədən hesablanmış açıq bilik indeksi |
 
-Lokal rejimdə `/` yolu `/static/index.html` səhifəsini açır. Təhvil arxivinə bu interfeys daxildir. Yarış serverində lokal interfeys bağlıdır.
+Lokal rejimdə `/` yolu `/static/index.html` səhifəsini açır. Bu ünvanda Fəridin [NƏBZ dizaynı](https://github.com/nhesen/AYDIN-AI/commit/357b88e7271a4af43f0ced0a697c7e349cebff3c) işləyir. Təhvil arxivinə də həmin interfeys daxildir. Balans, paketlər, təsdiq və qəbzlər üçün lokal server işləməlidir. Səsli giriş brauzer dəstəkləyirsə mətni qaralama kimi doldurur. Şəkillər yalnız cihazda göstərilir. Yarış serverində lokal interfeys bağlıdır.
 
 Tam GitHub nüsxəsində `tests/` sınaqları, `tools/` isə yoxlama və paketləmə vasitələrini saxlayır. Əlavə Windows seçimləri `tools/windows/` qovluğundadır. Fast rejimi üçün [OPENAI.cmd](tools/windows/OPENAI.cmd) istifadə et.
 
@@ -79,5 +79,5 @@ Təmiz nüsxə yaratmaq üçün `python tools/package_event.py dist` işlət. `d
 - HackProp 2026 Team Submission Kit, 19.12.2026 buraxılışı. Xidmət faktları və sınaq hesabları təşkilatçıların materiallarına əsaslanır.
 - Arxitektura üçün baxılan nümunələr — [Kermits](https://github.com/ifurkanatasoy/TEKNOFEST2025-1st-Place-TDDI), [TürkLogos](https://github.com/2025-BERTEMaL-SenaryoKategorisi/TurkLogos-SenaryoKategorisi), [ALFAI](https://github.com/ALFAINLP/TDDI_2025_ALFAI), [AgentSWE](https://github.com/soumya-batra/tau2-agentbeats) və [tau²-Bench](https://github.com/sierra-research/tau2-bench).
 - Paket müqayisəsi, diaqnostika və alışın yoxlanması üçün [Wisal](https://github.com/SulaimanAlluhaib/wisal), [LinkCortex](https://github.com/moayd0124-debug/linkcortex), [Proto](https://proto.cx/workflows/check-data-balance-and-buy-bundles-through-ai-chat/) və [HAYYAK](https://github.com/hsa990/hayyak-v2) nümunələrinə baxılıb. Layihənin tətbiq məntiqi bu yarış üçün yazılıb.
-- NƏBZ App [Inter](static/assets/Inter-OFL.txt) şriftindən istifadə edir.
+- NƏBZ App [Inter](NEBZ_App/assets/Inter-OFL.txt) şriftindən istifadə edir.
 - Kodlaşdırma və testlərin hazırlanmasında OpenAI Codex istifadə olunub. Bu, HackProp üçün sınaq tətbiqidir və real operator əməliyyatı icra etmir.

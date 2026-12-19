@@ -18,25 +18,25 @@ data/knowledge.npz data/knowledge.sha256
 kit/API.md kit/accounts.json kit/check_public.py kit/hp_client.py kit/practice.py
 kit/practice_cases.json kit/public.json kit/service.py kit/kb/jsonl/core.jsonl
 kit/kb/jsonl/optional.jsonl kit/kb/jsonl/policy.jsonl
-static/app.css
-static/app.js
-static/assets/Inter-OFL.txt
-static/assets/favicon.svg
-static/assets/font-inter-latin-ext.woff2
-static/assets/font-inter-latin.woff2
-static/assets/icon-192.png
-static/assets/icon-512.png
-static/assets/mascot.png
-static/azercell.svg
-static/index.html
-static/manifest.webmanifest
-static/motion.css
-static/optimizer.js
-static/start.js
-static/style.css
-static/sw.js
-static/theme.css
-static/theme.js
+NEBZ_App/app.css
+NEBZ_App/app.js
+NEBZ_App/assets/Inter-OFL.txt
+NEBZ_App/assets/favicon.svg
+NEBZ_App/assets/font-inter-latin-ext.woff2
+NEBZ_App/assets/font-inter-latin.woff2
+NEBZ_App/assets/icon-192.png
+NEBZ_App/assets/icon-512.png
+NEBZ_App/assets/mascot.png
+NEBZ_App/integration.css
+NEBZ_App/index.html
+NEBZ_App/manifest.webmanifest
+NEBZ_App/motion.css
+NEBZ_App/optimizer.js
+NEBZ_App/start.js
+NEBZ_App/style.css
+NEBZ_App/sw.js
+NEBZ_App/theme.css
+NEBZ_App/theme.js
 ayla/__init__.py ayla/account_help.py ayla/amounts.py ayla/api.py ayla/cancellation.py
 ayla/catalogue_context.py ayla/comparison.py ayla/constraints.py ayla/deadline.py ayla/dialogue.py
 ayla/dialogue_ai.py ayla/event.py ayla/ingress.py ayla/knowledge.py ayla/local_ai.py

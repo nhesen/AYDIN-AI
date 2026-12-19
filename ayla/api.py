@@ -33,7 +33,7 @@ from .payments import (
 from .reconciliation import recover
 from .state import Store, key, remember
 
-STATIC = Path(__file__).resolve().parents[1] / "static"
+STATIC = Path(__file__).resolve().parents[1] / "NEBZ_App"
 app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
 if KB.ai.provider == "qwen" and os.getenv("AYDIN_WARMUP") == "1":

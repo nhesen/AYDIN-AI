@@ -1,10 +1,10 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const panel = $('#workspace'), detail = $('#detail'), gate = $('#gateway');
+  const panel = $('#nabz-workspace'), detail = $('#detail'), gate = $('#gateway');
   const key = 'ayla.practice.v1';
-  const titles = {chat:'Ayla', packages:'Paketlər', account:'Hesabım', support:'Dəstək',
-    history:'Tarixçə', detective:'Xərc hesablayıcısı', security:'SMS yoxlaması'};
+  const titles = {chat:'Köməkçin', packages:'Paket planlayıcısı', account:'Hesabım', support:'Texniki dəstək',
+    history:'Tarixçə', detective:'Pul detektivi', security:'Mesaj yoxlaması'};
   const balance = 'Balansımı göstər';
   const approve = 'Bəli, təsdiq edirəm.';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
@@ -24,7 +24,27 @@
   const integer = n => Number.isSafeInteger(n) && n >= 0;
   const id = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
     n => n.toString(16).padStart(2, '0')).join('');
-  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const icons = {
+    chat: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/><path d="M8 10h8M8 14h5"/>',
+    wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15v11H5a3 3 0 0 1-3-3V6"/><path d="M20 12h-5v5h5"/><path d="M17 14.5h.01"/>',
+    shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    scan: '<path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5M3 12h18"/><path d="M8 8h8v8H8z"/>',
+    signal: '<path d="M4 20v-4M9 20V11M14 20V6M19 20V3"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',
+    reset: '<path d="M3 4v6h6"/><path d="M3.4 10a9 9 0 1 1 .9 7"/>',
+    settings: '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+    life: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.6 5.6 3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6"/>',
+    leaf: '<path d="M20 4c-8-2-16 2-16 8a6 6 0 0 0 12 0c0-3 2-6 4-8Z"/><path d="M4 20 14 10"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 7h6M9 11h6M9 15h3"/>'
+  };
+  const icon = (name, cls = '') => `<svg class="nabz-icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.chat}</svg>`;
   const button = (act, label, cls = 'secondary') =>
     `<button class="${cls}" data-act="${act}">${esc(label)}</button>`;
   const ask = (msg, label = msg) => `<button class="chip" data-ask="${esc(msg)}">${esc(label)}</button>`;
@@ -36,7 +56,7 @@
   const topics = {
     balance:'Balans sorğusu', packages:'Paketlərin müqayisəsi', tariff:'Tarif məlumatı',
     quote:'Paket təklifi', order:'Sınaq alışı', decline:'Təklifdən imtina',
-    support:'Dəstək', chat:'Ayla ilə söhbət'
+    support:'Dəstək', chat:'NƏBZ ilə söhbət'
   };
   // Store only allowlisted topic codes. The API does not provide a transcript.
   // No server response, free text, balance, chosen package or consent can be replayed.
@@ -141,12 +161,13 @@
     panel.close();
     panel.innerHTML = '';
     $('#home').hidden = true;
-    $('#summary').replaceChildren();
-    $('#catalogue').replaceChildren();
-    $('.dock').hidden = true;
-    $('.brand').disabled = true;
+
+    $('#balance').textContent = '—';
+    $('#volume').textContent = '—';
+    $('#period').textContent = '';
+    stopVoice();
     gate.hidden = false;
-    gate.innerHTML = `<img src="assets/mascot.png" alt=""><h2>Ayla · Sınaq rejimi</h2><p id="waiting">${esc(text)}</p>${controls}`;
+    gate.innerHTML = `<img src="assets/mascot.png" alt=""><h2>NƏBZ · Sınaq rejimi</h2><p id="waiting">${esc(text)}</p>${controls}`;
     gate.querySelector('button')?.focus();
   }
   function failure(err) {
@@ -175,6 +196,8 @@
     save({session:data.session});
     sessionStorage.removeItem(trailKey);
     previous = [];
+    state.supportIssue = 'internet';
+    state.checked = [];
     privateBalance = false;
     plan = undefined;
     messages = [];
@@ -244,7 +267,7 @@
     try {
       save({session:ticket.session, pending});
       open('chat', mask(text));
-      $('#announcement').textContent = 'Ayla cavab hazırlayır…';
+      $('#announcement').textContent = 'NƏBZ cavab hazırlayır…';
       const r = await api('message', {session:ticket.session, client_id:pending, message:text, planner:edits});
       validate(r);
       const item = {kind:r.kind, user:mask(text), reply:mask(r.reply), summary:mask(r.summary),
@@ -269,34 +292,46 @@
   function sources(ids) {
     const links = [...new Set(ids)].filter(k => Object.hasOwn(config.sources,k))
       .map(k => `<button data-source="${esc(k)}">${esc(k)}</button>`).join('');
-    return links ? `<div class="refs">Mənbələr ${links}</div>` : '';
+    return links ? `<div class="refs nabz-sources">Mənbələr ${links}</div>` : '';
   }
   function sheet(title, body) {
+    releaseImage();
     detail.innerHTML = `<div class="bar"><h2 id="detail-title">${esc(title)}</h2>${button('close','Bağla')}</div>${body}`;
     if (!detail.open) detail.showModal();
     detail.scrollTop = 0;
   }
+  function pageHeading(eyebrow, title, description) { return `<div class="nabz-page-heading"><span class="nabz-eyebrow">${eyebrow}</span><h1>${title}</h1><p>${description}</p></div>`; }
+
+  const state = {supportIssue:'internet', checked:[], family:false};
+  const money = q => privateBalance ? '••••' : price(q);
+  function homeCards() {
+    $('#balance').textContent = money(account.mobile_q);
+    $('#catalogue').innerHTML = catalogue();
+    const activePack = findPack(account.packs.at(-1));
+    const pack = activePack || config.packs.find(p => p.days === 28) || config.packs[0];
+    $('#volume').textContent = pack.gb + ' GB';
+    $('#period').textContent = pack.days + ' gün' + (activePack ? ' · Aktiv' : '');
+    $('#cta').textContent = currentQuote() ? 'Təklifə qayıt' : 'Söhbətə başlayaq';
+  }
   function accountSummary() {
-    const tariff = config.tariffs[account.tariff] || account.tariff;
-    return `<div class="bar"><h2>Hesabım</h2>
-      <button class="privacy" data-act="privacy" aria-label="${privateBalance?'Məbləğləri göstər':'Məbləğləri gizlət'}"
-       aria-pressed="${privateBalance}">${icon(privateBalance?'hide':'eye')}</button></div>
-      <div class="amounts">
-        <button data-open="account"><span>Mobil balans</span><strong>${privateBalance?'••••':price(account.mobile_q)}</strong></button>
-        <button data-open="account"><span>Pulqabı</span><strong>${privateBalance?'••••':price(account.wallet_q)}</strong></button>
-      </div>
-      <button data-act="tariff" class="tariff">${icon('sim')}<span><small>Cari tarif</small><b>${esc(tariff)}</b></span>${icon('next')}</button>`;
+    return `<div class="nabz-balance-card">
+      <div class="bar"><span class="nabz-card-label">Mobil balans</span>
+        <button class="privacy" data-act="privacy" aria-label="${privateBalance?'Məbləğləri göstər':'Məbləğləri gizlət'}"
+         aria-pressed="${privateBalance}"><svg class="icon"><use href="#i-eye"/></svg></button></div>
+      <div class="nabz-balance-value" data-mobile>${money(account.mobile_q)}</div>
+      <div class="nabz-balance-bottom"><span>HackProp Wallet</span><b data-wallet>${money(account.wallet_q)}</b></div>
+    </div>`;
   }
   function catalogue() {
     return config.packs.map(p =>
       `<button class="package" data-plan="${esc(p.id)}">
-        <span class="pack-icon">${icon('globe')}</span>
+        <span class="pack-icon">${icon('signal')}</span>
         <span class="volume"><b>${p.gb} GB</b><small>${p.days} gün</small></span>
-        <strong>${price(p.price)}</strong>${icon('next')}
+        <strong>${price(p.price)}</strong>›
       </button>`).join('');
   }
   function balances(a) {
-    return `<div class="funds">
+    return `<div class="funds nabz-inline-balance">
       <div>Mobil balans<b data-mobile>${price(a.mobile_q)}</b></div>
       <div>Pulqabı<b data-wallet>${price(a.wallet_q)}</b></div></div>`;
   }
@@ -309,12 +344,24 @@
         ${sources([pack.id])}</div>`;
     }).join('') : '<p>Aktiv əlavə paket yoxdur.</p>');
   }
+
+  const receipts = () => messages.filter(m => m.kind === 'success').reverse();
   function accountPage() {
-    return `${balances(account)}
-      <div class="card">${row('Tarif', config.tariffs[account.tariff] || account.tariff)}
-        ${row('Xətt', account.line_status === 'active' ? 'Aktiv' : 'Birtərəfli bağlı')}
-        ${row('Rouminq', account.roaming_active ? 'Aktiv' : 'Deaktiv')}${sources([account.tariff])}</div>
-      ${active(account)}<div class="stack">
+    const orders = receipts();
+    return `${pageHeading('HƏR ŞEY GÖZ ÖNÜNDƏ','Hesabının aydın mənzərəsi.','Balansların və bu sessiyada etdiyin alışlar bir yerdə.')}
+      <div class="nabz-account-grid"><section id="summary" class="summary">${accountSummary()}</section>
+      <div class="nabz-account-status"><span class="nabz-card-label">Bağlantı vəziyyəti</span>
+        <div class="${account.line_status === 'active'?'nabz-line-good':'line-blocked'}">${icon('signal')}
+          ${account.line_status === 'active'?'Xətt aktivdir':'Xətt birtərəfli bağlıdır'}</div>
+        <button class="nabz-account-stat tariff" data-act="tariff"><span>Əsas tarif</span>
+          <b>${esc(config.tariffs[account.tariff] || account.tariff)} ›</b></button>
+        ${row('Rouminq', account.roaming_active ? 'Aktiv' : 'Deaktiv')}${sources([account.tariff])}</div></div>
+      <section class="nabz-account-section">${active(account)}</section>
+      <section class="nabz-account-section"><h2>Əməliyyat tarixçəsi</h2>
+        ${orders.map(m => `<div class="nabz-history-row"><span class="nabz-history-icon">${icon('receipt')}</span>
+          <div><b>${m.offer.gb} GB əlavə internet</b><span>${m.offer.days} gün · Sınaq alışı</span></div>
+          <strong>−${money(m.offer.price)}</strong></div>`).join('') || '<div class="nabz-empty-state">Bu söhbətdə hələ təsdiqlənmiş alış yoxdur.</div>'}
+      </section><div class="stack">
         ${ask(balance, 'Balansı yenilə')}${button('packages','Paketlərə bax','solid')}
         ${button('fixtures','Sınaq hesabını dəyiş')}${button('history','Söhbət tarixçəsi')}</div>`;
   }
@@ -326,7 +373,7 @@
   function quote(m, live) {
     const p = m.offer;
     return `<section class="card proposal" aria-label="Sınaq təklifi" tabindex="-1">
-      <span class="kicker">Sınaq təklifi · Real ödəniş edilmir</span><h2>${p.gb} GB · ${p.days} gün</h2>
+      <div class="nabz-quote-head"><span class="nabz-quote-icon">${icon('signal')}</span><span class="kicker">Sınaq təklifi · Real ödəniş edilmir</span></div><h2>${p.gb} GB · ${p.days} gün</h2>
       ${row('Cəmi', price(p.price))}${split(m.account,p)}
       <p><strong>Avtomatik yenilənir.</strong> Tarif dəyişmir. ${p.wallet ? 'Pulqabı razılığı yalnız bu alış üçündür.' : ''}</p>
       <details><summary>Təklifin tam mətni</summary><p>${esc(m.reply)}</p></details>
@@ -334,17 +381,22 @@
         ${button('decline','İmtina edirəm')}${p.wallet ? button('mobile','Pulqabımdan istifadə etmə','link') : ''}</div>`
         : '<small>Təklif bağlanıb</small>'}</section>`;
   }
+
+  const outgoing = text => `<div class="nabz-message nabz-message-user"><div class="nabz-message-bubble">
+    <p class="mine">${esc(text)}</p></div></div>`;
   function turn(m, i, isLast) {
     const live = isLast && !m.closed;
     let content = m.kind === 'quote' ? quote(m, live) : `<p>${esc(m.reply)}</p>`;
-    if (m.kind === 'success') content = `<h2 class="ok">${icon('check')} Sınaq paketi aktivləşdi</h2>` + content;
+    if (m.kind === 'success') content = `<h2 class="ok nabz-success-pill">${icon('check')} Sınaq paketi aktivləşdi</h2>` + content;
     if (['success','balance'].includes(m.kind)) content += balances(m.account);
     if (m.recovered) content += active(m.account);
     if (m.kind === 'packages' && live) content += button('packages','Büdcəmə uyğun paket tap','solid');
     if (m.summary) content += `<div class="card"><b>Operator üçün xülasə</b><p>${esc(m.summary)}</p>
       <button class="secondary" data-copy="${i}">Kopyala</button></div>`;
-    return `<article class="turn"><p class="mine">${esc(m.user)}</p>
-      <div class="reply"><b class="by">${icon('pulse')} Ayla</b>${content}${sources(m.source_ids)}</div>
+
+    return `<article class="turn">${outgoing(m.user)}
+      <div class="nabz-message nabz-message-assistant"><div class="nabz-message-avatar"><span></span><span></span></div>
+      <div class="nabz-message-bubble reply">${content}${sources(m.source_ids)}</div></div>
       ${live && m.kind !== 'quote' ? shortcuts(m.suggestions || []) : ''}</article>`;
   }
   function shortcuts(items) {
@@ -352,19 +404,32 @@
   }
   function chat(sending) {
     let thread = messages.map((m,i) => turn(m,i,!sending && i === messages.length-1)).join('');
-    if (sending) thread += `<article class="turn"><p class="mine">${esc(sending)}</p>
-      <div class="typing" role="status"><span aria-hidden="true"><i></i><i></i><i></i></span>
-      <p id="waiting">${currentQuote() ? 'Sorğu yoxlanılır…' : 'Ayla cavab hazırlayır…'}</p></div></article>`;
+
+    if (sending) thread += `<article class="turn">${outgoing(sending)}
+      <div class="typing nabz-thinking" role="status"><i></i><i></i><i></i>
+      <span id="waiting">${currentQuote() ? 'Sorğu yoxlanılır…' : 'NƏBZ cavab hazırlayır…'}</span></div></article>`;
     if (previous.length) thread = restoredTopics() + thread;
-    if (!thread) thread = `<div class="welcome"><img src="assets/mascot.png" alt="">
-      <h2>Salam, mən Aylayam!</h2><p>Balans, tarif və internet paketləri barədə sual ver.</p>
-      ${shortcuts([balance, 'Tarifim nədir?', 'Aktiv paketlərim', 'Paketləri müqayisə et'])}</div>`;
-    return `<div class="scrolling" id="thread" tabindex="0" aria-label="Söhbət" aria-busy="${Boolean(sending)}">${thread}</div>
-      ${sending ? '' : `<form id="composer" autocomplete="off">
-        <textarea id="input" rows="1" aria-label="Aylaya yaz" placeholder="Aylaya yaz…" maxlength="1200"
+    function quick(label, text, type) { return `<button class="nabz-quick" data-ask="${esc(text)}"><span class="nabz-quick-icon">${icon(type)}</span><span>${esc(label)}</span><span class="nabz-quick-plus">+</span></button>`; }
+    const welcome = `<div class="nabz-welcome">
+      <div class="nabz-welcome-mascot"><img src="assets/mascot.png" alt="NƏBZ maskotu"><span class="nabz-mascot-glow"></span></div>
+      <span class="nabz-eyebrow">SALAM!</span><h1>Gəl, bir yerdə<br><span>həll edək.</span></h1><p>İnternetdən balansına qədər.<br>Sən soruş, birlikdə uyğun yolu tapaq.</p>
+      <div class="nabz-quick-grid">
+        ${quick('Mənə uyğun paket tap', 'Mənə uyğun internet paketi tap.', 'signal')}
+        ${quick('Balansımı göstər', 'Balansımı göstər', 'wallet')}
+        ${quick('Bu SMS-i araşdır', 'SMS-dən çıxılan pulu araşdır.', 'scan')}
+        ${quick('İnternetim işləmir', 'İnternetim işləmir.', 'life')}</div></div>`;
+
+    return `<div class="nabz-conversation">
+      <div class="nabz-chat-history" id="thread" tabindex="0" aria-label="Söhbət" aria-busy="${Boolean(sending)}">
+        ${thread || welcome}</div>
+      ${sending ? '' : `<form class="nabz-composer" id="composer" autocomplete="off">
+        <button type="button" class="nabz-icon-button" data-act="upload" aria-label="Ekran görüntüsünə bax">${icon('plus')}</button>
+        <textarea id="input" rows="1" aria-label="Mesajın" placeholder="Ağlındakı sualı yaz…" maxlength="1200"
           autocomplete="off" spellcheck="false" required>${esc(draft)}</textarea>
-        <button aria-label="Göndər" class="send"><svg class="icon" viewBox="0 0 24 24">
-          <path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>`}`;
+        <button class="nabz-icon-button nabz-voice" type="button" data-act="voice" aria-label="Səsli giriş">${icon('mic')}</button>
+        <button class="nabz-send" type="submit">Göndər</button>
+      </form><div class="nabz-composer-note">NƏBZ · Mənbələri cavabın altında yoxlaya bilərsən.</div>`}
+    </div>`;
   }
   function historyPage() {
     return restoredTopics() + '<p class="note">Mesajlar yalnız səhifə açıq olduğu müddətdə görünür.</p>' +
@@ -377,14 +442,16 @@
   }
   function packages() {
     const filters = ['all',...new Set(config.packs.map(p => String(p.days)))];
-    return `<div class="bar"><h2>Paket seç</h2>${icon('globe')}</div>
-      <p class="note">Büdcənə uyğun ən çox interneti tap.</p>
+
+    return `${pageHeading('SƏNİN RİTMİN', 'Bağlantın sənə uyğun olsun.', 'Müddəti və qiyməti müqayisə et. Ödəniş bölgüsünü təsdiqdən əvvəl yoxla.')}
+      <div class="nabz-funds-strip">${icon('wallet')}<span>Mobil <b>${money(account.mobile_q)}</b></span>
+      <span>Pulqabı <b>${money(account.wallet_q)}</b></span></div>
       <div class="filters">${filters.map(f => `<button data-days="${f}" aria-pressed="${plan.days === f}">
         ${f === 'all' ? 'Hamısı' : f + ' gün'}</button>`).join('')}</div>
       <div class="card options"><label>Büdcə, ₼ <input id="budget" type="text" autocomplete="off" maxlength="7"
         inputmode="decimal" aria-invalid="${plan.budget === null}" value="${plan.budget === null ? '' : String(plan.budget/100).replace('.', ',')}"></label>
       <label>Qalanı pulqabından<input type="checkbox" id="wallet" role="switch" ${plan.wallet ? 'checked' : ''}></label></div>
-      <div id="forecast" aria-live="polite"></div><div id="choices"></div>
+      <div id="forecast" aria-live="polite"></div><div id="choices" class="nabz-pack-grid"></div>
       <p class="note">Avtomatik yenilənir. Tarif dəyişmir. Alış üçün ayrıca təsdiq lazımdır.</p>
       ${sources([...config.packs.map(p => p.id),'GEN-01','HP-05','NET-24'])}`;
   }
@@ -395,10 +462,14 @@
       <div class="bar"><h2>${choice.gb} GB · ${choice.days} gün</h2><b>${price(choice.price)}</b></div>
       ${split(account, choice)}${button('offer','Təklif al','solid')}</section>` :
       `<p class="card">${plan.budget === null ? 'Düzgün büdcə daxil et.' : 'Bu şərtlərə uyğun paket yoxdur.'}</p>`;
-    $('#choices').innerHTML = options.map(p => `<div class="card choice" data-selected="${choice === p}">
-      <div><b>${p.gb} GB</b> · ${p.days} gün<br><small>${price(p.price)}</small></div>
-      <button class="secondary" data-preview="${esc(p.id)}" aria-label="Önizləməyə bax · ${p.gb} GB">Önizləməyə bax</button>
-      ${p.reason ? `<small>${esc(p.reason)}</small>` : ''}</div>`).join('');
+
+    $('#choices').innerHTML = options.map(p => `<article class="nabz-pack-card ${choice === p?'nabz-pack-featured':''}">
+      <div class="nabz-pack-top"><span>${p.days} günlük internet</span>${choice===p?'<span class="nabz-pack-label">Seçilib</span>':icon('signal')}</div>
+      <div class="nabz-pack-amount">${p.gb}<span>GB</span></div>
+      <div class="nabz-pack-price"><b>${price(p.price)}</b><span>${p.days} gün</span></div>
+      <button class="${choice===p?'nabz-primary':'nabz-secondary'}" data-preview="${esc(p.id)}"
+        aria-label="Önizləməyə bax · ${p.gb} GB">Önizləməyə bax</button>
+      <small>${p.reason ? esc(p.reason) : icon('reset')+' Avtomatik yenilənmə'}</small></article>`).join('');
   }
   function edit(change = {}) {
     edits = {...edits, ...change};
@@ -418,13 +489,23 @@
 
   function inspector() {
     const cost = view === 'detective';
-    return `<h2>${cost ? 'Xərc haradan gəlir?' : 'SMS-ə etibar etmək olar?'}</h2>
-      <p>${cost ? 'Abunə bildirişində gündəlik haqqı və valyutanı göstər. 30 günlük xərci cihazda hesablayırıq.' :
-        'Yalnız mətnin risk əlamətləri cihazda yoxlanır. Kod, PIN və şəxsi məlumat yazma.'}</p>
-      <form id="inspect" autocomplete="off" class="stack">
-      <textarea id="sample" rows="4" maxlength="1200" aria-label="Bildiriş mətni" required
-        spellcheck="false" autocomplete="off" placeholder="Şəxsi məlumatları silib mətni daxil et…"></textarea>
-      <button class="solid">Mətni araşdır</button></form><div id="analysis" aria-live="polite"></div>`;
+    return `${cost ?
+      pageHeading('PUL DETEKTİVİ','Bu ödəniş haradan gəlir?', 'SMS-dəki gündəlik haqqı yaz və 30 günlük ehtimal olunan xərci gör.') :
+      pageHeading('BİR AN DAYAN, YOXLAYAQ','Mesaja başqa gözlə bax.', 'Məlumatını paylaşmazdan əvvəl şübhəli ifadələri yoxla.')}
+      <div class="nabz-investigation-grid">
+        <form id="inspect" autocomplete="off" class="nabz-input-panel">
+          <div class="nabz-panel-heading">${icon(cost?'scan':'shield')}<h2>Mesajı yoxlayaq</h2></div>
+          <label for="sample">Bildiriş mətni</label>
+          <textarea id="sample" rows="4" maxlength="1200" required
+            spellcheck="false" autocomplete="off" placeholder="Şəxsi məlumatları silib mətni daxil et…"></textarea>
+          <div class="nabz-form-actions"><button class="nabz-primary">Mətni araşdır</button>
+          <button type="button" class="nabz-text-button" data-act="sample">Nümunə SMS</button></div>
+          <p class="nabz-field-note">Mətn bu cihazda yoxlanılır. Kod, PIN və şəxsi məlumat yazma.</p>
+          <button type="button" class="nabz-secondary" data-act="upload">${icon('image')} Ekran görüntüsünə bax</button>
+        </form>
+        <section id="analysis" aria-live="polite"><div class="nabz-result-placeholder">
+          <div class="nabz-scan-illustration">${icon(cost?'scan':'shield')}</div><h3>Kiçik mesaj.<br>Aydın cavab.</h3>
+        </div></section></div>`;
   }
   function analyze() {
     const text = $('#sample').value.trim();
@@ -444,51 +525,162 @@
         'Mesajın təhlükəsiz olduğunu təsdiqləmək olmur. Göndərəni rəsmi kanaldan yoxla.'}</p>`;
     $('#analysis').innerHTML = `<div class="card">${body}${/videoaz\.online/i.test(text) ?
       sources(['VAS-10','VAS-09']) : ''}${button('support','Dəstək al')}</div>`;
+    $('#analysis').scrollIntoView({block:'nearest'});
   }
+  const supportSets = {
+    internet: [ ['Mobil internet', 'Telefonunda mobil internetin açıq olduğunu yoxla.'], ['Düzgün SIM', 'İki SIM varsa, internet üçün doğru xəttin seçildiyinə bax.'], ['Paket və xətt', 'Hesabındakı aktiv paketi və xəttin vəziyyətini yoxla.'], ['Yenidən bağlantı', 'Təyyarə rejimini qısa müddət açıb bağla və nəticəni yoxla.'] ],
+    roaming: [ ['Hesabda rominq', 'Operator hesabında rominq xidmətinin aktivliyini yoxla.'], ['Telefon parametri', 'Telefonun Data Roaming parametrinə bax. Qiyməti təsdiqləmədən data istifadəsinə başlama.'], ['Şəbəkə seçimi', 'Şəbəkəni əl ilə seçərək tərəfdaş operatora qoşulmağa çalış.'], ['Rəsmi dəstək', 'Nəticə alınmırsa, olduğun ölkə və xəta mətni ilə dəstəyə müraciət et.'] ],
+    balance: [ ['Hesabın vəziyyəti', 'Balansların və xəttin aktivliyini yoxla.'], ['Ödəniş bildirişi', 'Naməlum ödəniş barədə SMS varsa, Pul detektivində yoxla.'], ['Paket yenilənməsi', 'Mövcud internet paketinin avtomatik yenilənmə şərtinə bax.'], ['Müraciət xülasəsi', 'Səbəb aydın deyilsə, xülasəni rəsmi dəstək üçün hazırla.'] ]
+  };
   function support() {
-    return `<h2>Sənə necə kömək edim?</h2><p>Aylaya mövzu üzrə sual göndər.</p>
-      <div class="stack">${ask('Xəttim aktivdir?')}${ask('Xaricdə şəbəkəyə qoşula bilmirəm.')}
+    const steps = supportSets[state.supportIssue];
+    return `${pageHeading('ADDIM-ADDIM YANINDAYAM', 'Bağlantını birlikdə yoxlayaq.', 'Gördüyün problemi seç. Yoxladığın addımları işarələ və lazım olsa xülasəni hazırla.')}
+      <div class="nabz-segmented" role="group" aria-label="Problem növü">
+        ${[['internet','İnternet'],['roaming','Rominq'],['balance','Balans']].map(([v,l])=>`<button data-act="support-issue" data-issue="${v}" class="${state.supportIssue===v?'is-active':''}" aria-pressed="${state.supportIssue===v}">${l}</button>`).join('')}</div>
+      <div class="nabz-support-layout">
+        <div class="nabz-support-steps">
+          ${steps.map(([title,body],i)=>`<label class="nabz-support-step ${state.checked.includes(i)?'is-done':''}"><input type="checkbox" data-act="support-check" data-step="${i}" ${state.checked.includes(i)?'checked':''}>
+            <span class="nabz-step-check">${icon('check')}</span><span><b>${title}</b><p>${body}</p></span></label>`).join('')}<button class="nabz-primary" data-act="summary">Müraciət xülasəsini hazırla</button>${state.supportIssue==='roaming'?sources(['ROAM-02']):''}</div>
+        <div class="nabz-support-visual">
+          <div class="nabz-phone-outline"><span></span>${icon('signal')}<b>Bağlantı yoxlaması</b><small>${state.checked.length} / ${steps.length} addım işarələnib</small><div class="nabz-support-progress"><i style="width:${state.checked.length / steps.length * 100}%"></i></div></div>
+          <button class="nabz-secondary" data-act="upload">${icon('image')} Ekran görüntüsünə bax</button></div></div>
+<div class="stack">${ask('Xəttim aktivdir?')}${ask('Xaricdə şəbəkəyə qoşula bilmirəm.')}
       ${ask('Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.','Avtomatik yenilənməni necə dayandırım?')}
       ${ask('Operatorla danışmaq istəyirəm')}${button('security','Şübhəli SMS-i yoxla')}</div>${sources(['SUP-02'])}`;
   }
+
+  // Media stays separate from the API. Dictation can only fill an editable draft.
+  let voice, previewReader;
+  function stopVoice() {
+    const active = voice;
+    voice = null;
+    if (active) active.abort();
+  }
+  function releaseImage() {
+    if (previewReader) previewReader.abort();
+    previewReader = null;
+    $('#preview')?.replaceChildren();
+  }
+  detail.addEventListener('close', () => {
+    if (detail.open) return;
+    stopVoice();
+    releaseImage();
+    detail.replaceChildren();
+  });
+  function showVoice() {
+    const supported = window.SpeechRecognition || window.webkitSpeechRecognition;
+    sheet('Səsli giriş', supported ?
+      `<p>Brauzer səsi tanımaq üçün onu öz xidmətinə göndərə bilər. Şəxsi məlumat demə. Mətni göndərməzdən əvvəl yoxla.</p>
+      <p id="dictation" role="status"></p>${button('listen','Dinləməyə başla','solid')}` :
+      '<p>Bu brauzerdə səsli giriş əlçatan deyil. Telefonun klaviaturasındakı mikrofonla diktə edə bilərsən.</p>');
+  }
+  function listen(b) {
+    const status = $('#dictation');
+    if (!status || voice) return;
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    try {
+      const recognition = new Speech();
+      voice = recognition;
+      b.disabled = true;
+      recognition.lang = 'az-AZ';
+      recognition.interimResults = false;
+      recognition.onresult = event => {
+        if (voice !== recognition || !detail.open || view !== 'chat') return;
+        const result = event.results[0]?.[0]?.transcript?.trim();
+        if (!result) return;
+        const input = $('#input');
+        input.value = (input.value + ' ' + result).trim().slice(0,input.maxLength);
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        voice = null;
+        detail.close();
+        input.focus();
+      };
+      recognition.onend = recognition.onerror = () => {
+        if (voice !== recognition) return;
+        voice = null;
+        b.disabled = false;
+        status.textContent = 'Səs tanınmadı. Mikrofon icazəsini yoxla və ya mətni yaz.';
+      };
+      recognition.start();
+      status.textContent = 'Dinləyirəm…';
+    } catch {
+      voice = null;
+      status.textContent = 'Səsli giriş açıla bilmədi. Mətni yaz.';
+      b.disabled = false;
+    }
+  }
+  function upload() {
+    sheet('Ekran görüntüsü', `<p>Şəkil bu cihazda qalır. Mətni özün köçür, şəxsi məlumatları sil.</p>
+      <label class="solid">Şəkil seç<input type="file" class="sr-only" id="nabz-upload" accept="image/png,image/jpeg,image/webp"></label>
+      <div id="preview" role="status"></div>`);
+  }
+  function showFile(file) {
+    if (!file) return;
+    releaseImage();
+    const box = $('#preview');
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5242880) {
+      box.textContent = '5 MB-dək PNG, JPEG və ya WebP seç.';
+      return;
+    }
+    const image = new Image();
+    image.alt = 'Ekran görüntüsü';
+    image.onerror = () => {
+      if (box.contains(image)) { releaseImage(); box.textContent = 'Şəkil açılmadı.'; }
+    };
+    const reader = new FileReader();
+    previewReader = reader;
+    reader.onload = () => {
+      if (reader !== previewReader || !box.isConnected || !detail.open) return;
+      image.src = reader.result;
+      box.replaceChildren(image);
+    };
+    reader.onerror = () => { if (reader === previewReader) box.textContent = 'Şəkil oxunmadı.'; };
+    reader.readAsDataURL(file);
+  }
+  function supportSummary() {
+    const topic = {internet:'Mobil internet', roaming:'Rouminq', balance:'Balans'}[state.supportIssue];
+    const checked = state.checked.map(i => supportSets[state.supportIssue][i][0]);
+    sheet('Müraciət xülasəsi', `<p>${esc(topic)}. ${checked.length ? 'Yoxladım — '+esc(checked.join(', '))+'.' : 'Hələ heç bir addım yoxlanılmayıb.'}</p>
+      <button class="secondary" data-copy="support">Kopyala</button>`);
+  }
+
   function open(mode, sending = '') {
     detail.close();
+    stopVoice();
     gate.hidden = true;
     gate.replaceChildren();
     view = mode;
-    $('.dock').hidden = false;
-    $('.dock').inert = Boolean(sending);
-    $('.brand').disabled = Boolean(sending);
-    for (const b of document.querySelectorAll('.dock button')) {
-      if (b.dataset.open === mode) b.setAttribute('aria-current','page');
-      else b.removeAttribute('aria-current');
-    }
+    homeCards();
     $('#home').hidden = mode !== 'home';
-    $('#summary').replaceChildren();
-    $('#catalogue').replaceChildren();
     if (mode === 'home') {
       panel.close();
-      panel.innerHTML = '';
-      $('#summary').innerHTML = accountSummary();
-      $('#catalogue').innerHTML = catalogue();
-      $('#cta').textContent = currentQuote() ? 'Təklifə qayıt' : 'Söhbətə başlayaq';
-      $('#home').scrollTop = 0;
+      panel.replaceChildren();
+      $('.scroll').scrollTop = 0;
       $('#home').focus({preventScroll:true});
       return;
     }
     const pages = {account:accountPage, history:historyPage, packages, support, security:inspector, detective:inspector};
     panel.dataset.page = mode;
-    panel.innerHTML = `<div class="pane">
-      <header class="panel-head"><div class="bar">
-        <div class="title"><button data-open="home" aria-label="Ana səhifəyə qayıt">${icon('back')}</button>
-        <h1 id="heading" tabindex="-1">${titles[mode]}</h1></div>
-        ${mode === 'chat' ? button('history','Tarixçə','link') : button('chat','Ayla ilə söhbət','link')}</div>
-        <small>Sınaq rejimi · Real ödəniş edilmir</small>
-      </header>
-      ${mode === 'chat' ? chat(sending) : `<section class="scrolling" tabindex="0" aria-label="${titles[mode]}">${pages[mode]()}</section>`}
-      </div>${mode === 'account' || sending ? '' :
-        `<aside><section class="summary">${accountSummary()}</section>
-          <div class="side-links">${button('support','Dəstək') + button('security','SMS yoxla')}</div></aside>`}`;
+    panel.classList.toggle('nabz-simple',state.family);
+    panel.innerHTML = `<div class="nabz-app">
+      <main class="nabz-main">
+        <header class="nabz-app-header">
+          <div class="nabz-header-title" id="heading" tabindex="-1"><span class="nabz-mobile-brand">NƏBZ</span><span>${titles[mode]}</span></div>
+          <div class="nabz-header-tools">
+            ${mode === 'chat' ? `<button class="nabz-icon-button" data-act="history" aria-label="Tarixçə">${icon('clock')}</button>` : ''}
+            <button type="button" class="theme-toggle"></button>
+            <button class="nabz-icon-button" data-act="family" aria-label="Sadə rejim" aria-pressed="${state.family}">${icon('settings')}</button>
+            <button class="nabz-icon-button" data-open="home" aria-label="Ana səhifəyə qayıt">${icon('close')}</button>
+          </div>
+        </header>
+        <div class="nabz-demo-line">Sınaq hesabı · Real ödəniş edilmir.</div>
+        <div class="nabz-screen ${mode === 'chat'?'nabz-chat-screen':''}">
+          ${mode === 'chat' ? chat(sending) : `<section class="nabz-scroll-page" tabindex="0" aria-label="${titles[mode]}">${pages[mode]()}</section>`}
+        </div>
+        <nav class="dock" aria-label="Mobil tətbiq bölmələri">${window.buildDock(mode)}</nav>
+      </main>
+    </div>`;
+    window.syncTheme();
     if (!panel.open) panel.show();
     panel.inert = Boolean(sending);
     if (mode === 'packages') forecast();
@@ -502,22 +694,63 @@
     } else $('#heading').focus({preventScroll:true});
   }
   window.NabzApp = {
-    open(mode) { if (!busy && gate.hidden && (mode === 'home' || Object.hasOwn(titles,mode))) open(mode); },
+    open(mode, context) {
+      if (busy || !gate.hidden || !Object.hasOwn(titles,mode)) return;
+      open(mode);
+      if (context === 'voice') showVoice();
+      if (context === 'image') upload();
+    },
     close() { if (!busy && gate.hidden) open('home'); }
   };
-
+  document.addEventListener('change', ({target}) => {
+    if (target.id === 'nabz-upload') showFile(target.files[0]);
+    if (target.dataset.step !== undefined) {
+      const step = Number(target.dataset.step);
+      state.checked = target.checked ? [...state.checked,step] : state.checked.filter(i=>i!==step);
+      target.closest('label').classList.toggle('is-done',target.checked);
+      const total = supportSets[state.supportIssue].length;
+      $('.nabz-phone-outline small').textContent = state.checked.length+' / '+total+' addım işarələnib';
+      $('.nabz-support-progress i').style.width = 100*state.checked.length/total+'%';
+    }
+  });
   document.addEventListener('click', async event => {
     const b = event.target.closest('button');
     if (!b || busy || !b.isConnected) return;
     const {act, ask:question, source, days, select, preview:packId, fixture, copy, jump} = b.dataset;
+    if (act === 'family') {
+      state.family = panel.classList.toggle('nabz-simple');
+      b.setAttribute('aria-pressed',String(state.family));
+      return;
+    }
+    if (act === 'voice') return showVoice();
+    if (act === 'listen') return listen(b);
+    if (act === 'upload') return upload();
+    if (act === 'sample') {
+      $('#sample').value = view === 'detective' ? 'Abunə haqqı gündəlik 0,45 AZN' : 'Təbriklər! Mükafatı almaq üçün kart məlumatlarını yaz.';
+      $('#analysis').replaceChildren();
+      $('#sample').focus();
+      return;
+    }
+    if (act === 'support-issue') {
+      if (state.supportIssue === b.dataset.issue) return;
+      state.supportIssue = b.dataset.issue;
+      state.checked = [];
+      return open('support');
+    }
+    if (act === 'summary') return supportSummary();
     if (act === 'privacy') {
       privateBalance = !privateBalance;
+      homeCards();
+      const orders = receipts();
+      panel.querySelectorAll('.nabz-history-row strong').forEach((el,i) => {
+        el.textContent = '−' + money(orders[i].offer.price);
+      });
       const summary = b.closest('.summary');
       summary.innerHTML = accountSummary();
       summary.querySelector('.privacy').focus({preventScroll:true});
     } else if (act === 'tariff') {
       const ref = config.sources[account.tariff];
-      if (ref) sheet(ref.title, `<p>${esc(ref.text)}</p>${ask('Tarifim nədir?', 'Ayladan soruş')}`);
+      if (ref) sheet(ref.title, `<p>${esc(ref.text)}</p>${ask('Tarifim nədir?', 'NƏBZ-dən soruş')}`);
       else send('Tarifim nədir?');
     } else if (b.dataset.plan) {
       const pack = config.packs.find(p => p.id === b.dataset.plan);
@@ -551,7 +784,7 @@
       target.focus();
       target.scrollIntoView({block:'start'});
     } else if (copy !== undefined) {
-      try { await navigator.clipboard.writeText(messages[Number(copy)].summary); b.textContent = 'Kopyalandı'; }
+      try { await navigator.clipboard.writeText(copy === 'support' ? b.previousElementSibling.textContent : messages[Number(copy)].summary); b.textContent = 'Kopyalandı'; }
       catch { b.textContent = 'Əl ilə kopyala'; window.getSelection().selectAllChildren(b.previousElementSibling); }
     } else if (act && Object.hasOwn(titles,act)) open(act);
     else if (act === 'offer') {
