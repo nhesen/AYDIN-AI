@@ -20,9 +20,11 @@ Python 3.12 tövsiyə olunur. Windows skriptləri virtual mühiti hazırlayır. 
 | Yol | Təyinat |
 | --- | --- |
 | [ayla/](ayla/) | FastAPI, dialoq, hesab, ödəniş və axtarış |
-| [NEBZ_App/](NEBZ_App/) | Mobil nümayiş interfeysi |
+| [NEBZ_App/](NEBZ_App/) | `BASLA.cmd` ilə açılan, nümunə məlumatları ilə işləyən mobil demo |
 | [kit/API.md](kit/API.md) | HackProp protokolu və sınaq xidməti |
 | [data/](data/) | Əvvəlcədən hesablanmış açıq bilik indeksi |
+
+GitHub-dakı `static/` qovluğunda `/ui` API-si ilə işləyən ayrıca sınaq interfeysi var. `static/` təhvil arxivinə daxil edilmir.
 
 Tam GitHub nüsxəsində `tests/` sınaqları, `tools/` isə yoxlama və paketləmə vasitələrini saxlayır. Əlavə Windows seçimləri `tools/windows/` qovluğundadır. Fast rejimi üçün əvvəlki `FAST.cmd` əvəzinə [OPENAI.cmd](tools/windows/OPENAI.cmd) istifadə et.
 
