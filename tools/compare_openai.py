@@ -325,7 +325,7 @@ def measured_winner():
                 return PROFILES[rows[0]["profile"]]
         except (OSError, KeyError, IndexError, ValueError, TypeError, OverflowError):
             continue
-    raise RuntimeError("Uyğun canlı ölçmə yoxdur. Əvvəl MODEL_TEST.cmd ilə müqayisə aparın.")
+    raise RuntimeError("Uyğun canlı ölçmə yoxdur. Əvvəl tools/windows/MODEL_TEST.cmd ilə müqayisə aparın.")
 
 
 def main(argv=None):
