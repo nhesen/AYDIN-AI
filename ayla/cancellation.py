@@ -1,4 +1,4 @@
-"""Separate withdrawn orders from requests to end a running data service."""
+"""Separate order restrictions and withdrawals from cancelling a running service."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ _ABORT = re.compile(
 # A stale turn may place a hold on the old quote even if it would only
 # request a replacement quote when processed as a live turn.
 _SIMPLE = re.compile(
-    r"\b(?:xeyr|xeyir|yo+x+|no|imtina|legv|dayandir\w*|istemirem|"
+    r"\b(?:xeyr|xeyir|yo+x+|no|imtina|legv|dayandir(?!ac\w*am)\w*|istemirem|"
     r"etme(?:yin)?|eleme(?:yin)?|hec ne|hecne|hele alma|olmasin|"
     r"stop|saxla(?:yin)?|bekle|gozleyek|helelik|sonra bax\w*|bir (?:az|deqiqe|saniye)|"
     r"razi deyil\w*|tesdiq (?:etmir|elemir|vermir)\w*|alma(?:yin)?|qosma(?:yin)?|"
@@ -64,6 +64,91 @@ _NEW = re.compile(
     r"sifaris (?:et|ver|ele|edin|verin)|ode(?:yin)?)\b"
 )
 
+# Activation has no scheduling, recipient or renewal-mode parameter. Decline an
+# unsupported order before any offer is stored, even when the planner saw only
+# the product name. A follow-up may modify an offer without repeating the verb.
+_ORDER_REQUEST = re.compile(
+    r"\b(?:al|alin|alaq|alim|qos|qosun|aktiv (?:et|edin|ele|eleyin)|aktivlesdir(?:in)?|"
+    r"sifaris (?:et|ver|ele|edin|verin|edirem|verirem)|teklif (?:ver|hazirla)|ode(?:yin)?|"
+    r"gotururem|secirem|bu olsun|(?:almaq|qosmaq|aktivlesdirmek|goturmek) isteyirem|"
+    r"(?:gb|paket\w*|internet\w*) isteyirem)\b"
+)
+_INQUIRY = re.compile(
+    r"\b(?:nece\w*|ne qeder\w*|hansi\w*|niye|nedir|qiymet\w*|mumkundur\w*|"
+    r"bilmek|oyrenmek|olarmi|olar mi|ne et\w*|ne yaz\w*|yenilenecek\w*|tezelenecek\w*|"
+    r"tarif\w* yenilemek)\b"
+)
+_RECIPIENT = re.compile(
+    r"\b(?:nomresi(?:ne|nde)|telefonu(?:na|nda)|xetti(?:ne|nde)|hesabi(?:na|nda)|"
+    r"(?:basqa|diger|ikinci|o biri|ozge) (?:bir )?(?:nomre|telefon|xett|hesab)\w*|"
+    r"(?:dostum|qardasim|bacim|anam|atam|qizim|oglum|usagim|yoldasim|qonsum)"
+    r"(?:a|e| ucun)|ona(?! gore\b)|onun ucun|hediyye (?:et|kimi|olaraq|gonder|olsun)|"
+    r"(?:994 ?|0)(?:10|50|51|55|60|70|77|99)(?: ?\d){7})\b"
+)
+_ONE_OFF = re.compile(
+    r"\b(?:(?:bir|1) ?defelik|(?:yalniz|ancaq|tekce|sadece) (?:bir|1) defe|"
+    r"(?:yenilen|tezelen)me(?:sin|siz|yen|diyi halda)|(?:uzan|uzadil|tekrarlan)masin|"
+    r"(?:yenilen\w*|tezelen\w*|uzadilma\w*|tekrar\w* (?:odenis|pul|tutulma)\w*|"
+    r"her (?:ay|hefte)|novbeti (?:ay|hefte)) (?:\w+ ){0,6}"
+    r"(?:olma(?:sin|sa|yacaq\w*|yan|digi)|bagli ol\w*|istemir\w*|cixmasin|tutulmasin|"
+    r"sondur(?:un|ulsun)?|dayandir(?:in|ilsin)?|"
+    r"razi deyil\w*|imtina\w*|qosulma\w*))\b"
+)
+_DEFERRED = re.compile(
+    r"\b(?:sabah(?:a|dan|ki)?|"
+    r"biri ?gun\w*|o biri gun|(?:gelen|novbeti) (?:hefte|ay|il)\w*|"
+    r"bazar|cersenbe|cume|senbe|axsam(?:a)?|seher tezden|"
+    r"gece(?: yarisi\w*)?|gunorta\w*|saat \d+|(?:ayin|heftenin) (?:evvel|son|ortas)\w*|"
+    r"(?:deqiqe|saat|gun|hefte|ay|\w+andan|\w+enden|\w+diqdan|\w+dikden) sonra|"
+    r"sonra (?:al|qos|aktiv et|sifaris et)|(?:bit|gel)ende|(?:ol|qurtar|acil|al|cat)anda|"
+    r"indi (?:yox|baslama\w*|qosma\w*|aktiv etme\w*)|hele gozle|daha sonra)\b"
+)
+_OWN_USE = re.compile(
+    r" (?:men )?(?:istifade (?:edec\w*|eleyece\w*)|isledec\w*|serf edec\w*|"
+    r"(?:de |da )?(?:avtomatik )?(?:yenilen|tezelen)\w* (?:de |da )?raziyam)\b"
+)
+_RESERVE = re.compile(r" (?:\w+ ){0,7}(?:saxla\w*|qal\w*)\b")
+
+
+def delayed_activation(s: str) -> bool:
+    """Dates of the subscriber's own usage do not delay activation."""
+    for date in _DEFERRED.finditer(s):
+        if _OWN_USE.match(s, date.end()):
+            continue
+        if s.endswith("istifadeni ", 0, date.start()) and re.match(
+            r" (?:edec\w*|eleyece\w*)\b", s[date.end() :]
+        ):
+            continue
+        # A deadline on a wallet reserve must reach the spending-limit logic.
+        reserve = _RESERVE.match(s, date.end())
+        if (
+            reserve
+            and (
+                re.search(r"\b(?:manat|azn|qepik|pulqabi|balans)\w*\b", reserve.group())
+                or re.search(
+                    r"\b(?:manat|azn|qepik)\w* $",
+                    s[max(0, date.start() - 16) : date.start()],
+                )
+            )
+            and not _ORDER_REQUEST.search(reserve.group())
+        ):
+            continue
+        return True
+    return False
+
+
+def order_condition(s: str, *, pending: bool = False) -> str | None:
+    """Return the unsupported condition in a normalized order, if any."""
+    if not _ORDER_REQUEST.search(s) and (not pending or _INQUIRY.search(s)):
+        return None
+    if _RECIPIENT.search(s):
+        return "recipient"
+    if _ONE_OFF.search(s):
+        return "renewal"
+    if delayed_activation(s):
+        return "future"
+    return None
+
 
 def retracts_request(s: str) -> bool:
     """A negated purchase or an explicit reversal in normalized speech."""
@@ -81,7 +166,10 @@ def retracts_request(s: str) -> bool:
     # or an upper price bound must continue to the payment constraints instead.
     return bool(
         _ABORT.search(s, first.end())
-        or re.match(r" (?:amma |yox |indi |hele )*(?:istemirem|etme|eleme|olmasin)\b", s[first.end():])
+        or re.match(
+            r" (?:amma |yox |indi |hele )*(?:istemirem|etme|eleme|olmasin)\b",
+            s[first.end() :],
+        )
     )
 
 
@@ -98,4 +186,10 @@ def ends_service(s: str) -> bool:
 def withdraws_order(message: str) -> bool:
     """Conservative revocation signal only. Never creates or authorizes an order."""
     s = normalize(message)
-    return bool(_SIMPLE.search(s) or _ABORT.search(s) or retracts_request(s) or ends_service(s))
+    return bool(
+        _SIMPLE.search(s)
+        or _ABORT.search(s)
+        or retracts_request(s)
+        or ends_service(s)
+        or order_condition(s, pending=True)
+    )

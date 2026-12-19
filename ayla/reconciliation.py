@@ -10,6 +10,7 @@ from .payments import (
     _CATALOGUE,
     _info,
     _label,
+    _not_sent,
     _offer,
     _success,
     _unknown,
@@ -17,6 +18,7 @@ from .payments import (
     _verified,
     money,
     public_account,
+    receipt_proof,
 )
 from .state import key
 
@@ -41,20 +43,6 @@ def _status(s: str) -> bool:
     )
 
 
-def _proof(turn, account):
-    """Pin the exact verified receipt and resulting state without retaining another snapshot."""
-    if not _valid(account) or not account.get("last_receipt"):
-        return None
-    receipt = account["last_receipt"]
-    return key(
-        "recovered",
-        turn.get("session_id"),
-        account["account_id"],
-        public_account(account),
-        sorted(receipt.items()),
-    )
-
-
 def _repeat_status(turn, account, state):
     proof = state.get("recovered_payment")
     if not proof:
@@ -64,7 +52,7 @@ def _repeat_status(turn, account, state):
         # as the outcome of a new order, especially after a failed activation.
         del state["recovered_payment"]
         return None
-    if _proof(turn, account) != proof:
+    if receipt_proof(turn.get("session_id"), account) != proof:
         return _unknown()
     receipt = account["last_receipt"]
     pack = _CATALOGUE[receipt["pack_id"]]
@@ -116,6 +104,17 @@ def _verified_offer(record, turn, account):
 
 def recover(turn: dict, account: dict, state: dict) -> dict | None:
     """Check the fresh account inside the session lock. Never perform a POST."""
+    if state.get("unsent_payment"):
+        raw = turn["message"].strip()
+        s = normalize_order(raw)
+        if (
+            "unresolved" not in state
+            and not state.get("pending")
+            and (_status(s) or consent(s, raw))
+        ):
+            return _not_sent()
+        # A new topic, especially a fresh offer, ends the prior notice.
+        del state["unsent_payment"]
     if "unresolved" not in state:
         return _repeat_status(turn, account, state)
     state.pop("recovered_payment", None)
@@ -148,7 +147,7 @@ def recover(turn: dict, account: dict, state: dict) -> dict | None:
         state.pop(field, None)
     result = _success(account, offer, recovered=True)
     result["reply"] += " Yeni alış sorğusu göndərilmədi."
-    state["recovered_payment"] = _proof(turn, account)
+    state["recovered_payment"] = receipt_proof(turn.get("session_id"), account)
     state["topic"] = "account"
     state["references"] = result["source_ids"][:]
     return result

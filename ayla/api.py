@@ -254,6 +254,8 @@ def process(turn, *, planner=None, observed_quote=None):
                 result = respond(turn, account, state, trace)
         if unresolved := result.pop("_unresolved", None):
             state.setdefault("unresolved", unresolved)
+        if result.pop("_unsent", False):
+            state["unsent_payment"] = True
         if transport.PRACTICE:
             result["wallet_allowed"] = state.get("wallet", True)
             result["wallet_limit"] = state.get("wallet_limit")

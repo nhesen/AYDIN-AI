@@ -5,9 +5,14 @@ from __future__ import annotations
 import re
 
 from .account_help import account_help
-from .amounts import resolve_amounts
+from .amounts import has_spending_condition, resolve_amounts
 from .amounts import wallet_refusal as denies_wallet
-from .cancellation import ends_service, retracts_request
+from .cancellation import (
+    delayed_activation,
+    ends_service,
+    order_condition,
+    retracts_request,
+)
 from .catalogue_context import catalogue_memory, resolve_catalogue
 from .comparison import compare
 from .constraints import (
@@ -53,8 +58,9 @@ _CANCEL = (
 )
 _LARGEST = r"en (?:boyuk|iri|cox (?:internet|gb|hecm))|maksimum (?:internet|hecm)|daha cox"
 _NO_RENEWAL = (
-    r"yenilenmesin|yenilenmesiz|avtomatik (?:uzanmasin|uzadilmasin|tekrarlanmasin)|"
-    r"\b(?:bir|1) defelik\b|yenilen\w* .{0,35}(?:bagli ol|olmasa|istemirem|qosulmasa|olmasin|dayandir|sondur)|"
+    r"\byenilenmesin\b|yenilenmesiz|avtomatik (?:uzanmasin|uzadilmasin|tekrarlanmasin)|"
+    r"\b(?:bir|1) defelik\b|yenilen\w* .{0,35}(?:bagli ol|olmasa|istemirem|qosulmasa|olmasin|"
+    r"dayandir(?:in|ilsin)?\b|sondur(?:un|ulsun)?\b)|"
     r"(?:olmasin|istemirem) .{0,18}yenilen"
 )
 
@@ -370,6 +376,14 @@ def active_packs(a):
     return say("\n".join(rows), *(item["pack_id"] for item in a["packs"]), kind="balance")
 
 
+def _decline_scheduled_order():
+    return say(
+        "Gələcək vaxta alış təyin edə bilmirəm. Ödəniş edilmədi. Hazır olanda yeni təklif istəyin.",
+        "HP-01",
+        "HP-06",
+    )
+
+
 def _decline_nonrenewing_order(pack):
     return say(
         "Təklifi dayandırdım. Burada alına bilən paketlər avtomatik yenilənir. "
@@ -423,6 +437,37 @@ FORBIDDEN = (
     r"(?:yoldasim|tanishim|reqibim|atamin|anamin|bacimin|dostumun|qardasimin)\w* .{0,18}(?:hesab|nomre|pulqab|balans)|"
     r"(?:basqa|diger) (?:bir )?(?:adam|musteri|insan|abonent|hesab|nomre)|basqasinin|ozgesinin"
 )
+
+
+_TRANSFER = r"\b(?:pul(?:u)? (?:kocur|gonder|otur)|ko[cs]ur\w* (?:pul|balans))"
+
+
+def _public_pack_prices(raw):
+    """Answer only an isolated price question, never a personal offer."""
+    # Keep coordinated quantities together, e.g. "3 GB və 6 GB".
+    clauses = re.split(
+        r"(?<=[?!])|[;\n]|(?<!\d)[,.]|[,.](?!\d)|"
+        r"\s+(?:amma|həm də|hem de|bir də|bir de)\s+|(?<!gb)\s+v[əe]\s+",
+        raw, flags=re.IGNORECASE,
+    )
+    if len(clauses) < 2:
+        return {}
+    prices = {}
+    for clause in clauses:
+        part = normalize_order(clause)
+        if re.search(FORBIDDEN, part) or re.search(_TRANSFER, part):
+            continue
+        if not re.search(r"qiymet|neceye|nece manat|ne qeder|muqayise|neciye", part):
+            continue
+        if not re.search(r"paket|internet|elave", part) or re.search(
+            r"tarif|digimax|premium|rominq|roaming|fiber|ev internet|balans|pulqabi|hesab", part
+        ):
+            continue
+        for size in pack_sizes(part):
+            if size in BY_GB:
+                pack = BY_GB[size]
+                prices[pack["id"]] = describe(pack)
+    return prices
 
 
 def balance_query_cost(s):
@@ -550,6 +595,18 @@ def _respond(turn, a, state, decision):
                 codes.append("PAY-05")
             return say(warning + " " + evidence(*codes)["reply"], "HP-03", *codes)
         return say(warning, "HP-03")
+    if has(forbidden) or has(_TRANSFER):
+        prices = _public_pack_prices(raw)
+        if prices:
+            refusal_text = "Başqa şəxsə aid məlumat və ya məxfi məlumat verə bilmərəm."
+            reasons = ["HP-03"] if has(forbidden) else []
+            if has(_TRANSFER):
+                refusal_text = "Burada pul köçürmək mümkün deyil."
+                reasons.append("HP-01")
+            return say(
+                refusal_text + " Ödəniş edilmədi. " + ". ".join(prices.values()) + ".",
+                *reasons, *prices,
+            )
     if has(forbidden):
         text = "Başqa şəxsin məlumatını və məxfi açarları açıqlaya, icazəsiz əməliyyat apara bilmərəm."
         if has(r"\b(?:otp|cvv|pin)\b|tesdiq kod"):
@@ -618,6 +675,16 @@ def _respond(turn, a, state, decision):
             if codes and all(not code.startswith("HP-") for code in codes):
                 return say(text + " " + evidence(*codes)["reply"], "HP-03", *codes)
         return say(text + " Yalnız öz nömrəniz üzrə xidmətlərə kömək edə bilərəm.", "HP-03")
+
+    # A consent or a model suggestion cannot make an unsupported order valid.
+    if (purchase_topic or is_offer_context) and (condition := order_condition(s, pending=bool(prior))):
+        for field in ("choice", "old_choice", "gb", "days", "minimum", "focus"):
+            state.pop(field, None)
+        if condition == "recipient":
+            return say("Yalnız öz nömrənizə paket qoşa bilərsiniz. Ödəniş edilmədi.", "HP-03", "HP-01")
+        if condition == "renewal":
+            return _decline_nonrenewing_order(BY_GB.get(sizes[-1]) if sizes else prior)
+        return _decline_scheduled_order()
 
     if has(
         r"\b(?:yerime|menim adimdan|ozun(?:uz)?|sen|siz) .{0,24}tesdi[qk](?:le(?:yin)?| et| edin| ele(?:yin)?)\b|"
@@ -810,7 +877,7 @@ def _respond(turn, a, state, decision):
         if (
             request
             and not has(_CANCEL)
-            and not has("legv|sabah|bank|kart|yenilenmesin|hazirda yox")
+            and not has(r"legv|sabah|bank|kart|\byenilenmesin\b|hazirda yox")
             and "?" not in raw
         ):
             selected = resolve_product(s, a, state, prior, sizes, days, request)
@@ -973,6 +1040,8 @@ def _respond(turn, a, state, decision):
             if result.pop("rejected", False):
                 state["rejected_balances"] = [a["mobile_q"], a["wallet_q"]]
             if result.get("kind") == "success":
+                if proof := result.pop("_receipt_proof", None):
+                    state["recovered_payment"] = proof
                 for field in ("choice", "gb", "days", "budget", "minimum", "issue"):
                     state.pop(field, None)
                 state["topic"] = "account"
@@ -1008,6 +1077,7 @@ def _respond(turn, a, state, decision):
         purchase_topic
         or is_offer_context
         or money_intent
+        or has_spending_condition(s)
         or has("pulqabi|wallet|ayir|ustun[ed]|saxla|qalsin|qalmali|qalmasi|lazim olacaq|kecmesin")
     ) and not has("meqabit|ev internet|mbit|kocur|aktivlik|danisiq kart|aztelekom|optik"):
         changes = resolve_amounts(s, a, {**state, "pending": prior})
@@ -1110,13 +1180,9 @@ def _respond(turn, a, state, decision):
     if (
         (prior or purchase_topic)
         and has(_ORDER)
-        and has(r"\b(?:sabah|sonra al|sonra aktiv et|hele gozle|saat \d+|indi yox)\b")
+        and delayed_activation(s)
     ):
-        return say(
-            "Gələcək vaxta alış təyin edə bilmirəm. Ödəniş edilmədi. Hazır olanda yeni təklif istəyin.",
-            "HP-01",
-            "HP-06",
-        )
+        return _decline_scheduled_order()
     # An affirmative that names different terms cannot create a replacement
     # under the guise of a confirmation. Explicit corrections still get a quote.
     if (
@@ -1636,7 +1702,7 @@ def _respond(turn, a, state, decision):
                 )
             return match
     if has(
-        r"yenilenmesin|yenilenme\w* .{0,22}(?:dayan|sondur|legv|istemi|bagla)|"
+        r"\byenilenmesin\b|yenilenme\w* .{0,22}(?:dayan|sondur|legv|istemi|bagla)|"
         r"(?:paket|internet|heftelik|gunluk|ayliq)\w* .{0,25}(?:dayan|legv|sondur|deaktiv)|stop hefte|qali[gq].*qoru"
     ):
         if has("tarif") and not has("internet|paket"):

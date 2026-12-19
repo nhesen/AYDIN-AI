@@ -258,6 +258,35 @@ class EventIsolation(unittest.TestCase):
             self.assertNotIn(turn["account_token"], raw)
         self.assertEqual(len(state["accepted_tokens"]), 2)
 
+    def test_status_followup_uses_latest_verified_receipt_only(self):
+        for lose_response in (False, True):
+            with self.subTest(lose_response=lose_response):
+                sid = self.hp.start("isolation", "split")
+                calls = []
+
+                def send(path, body=None, token="", *, calls=calls, lose_response=lose_response):
+                    result = self.dispatch(path, body, token)
+                    if path == "/activate":
+                        calls.append(path)
+                        if lose_response:
+                            raise TimeoutError
+                    return result
+
+                self.calls.side_effect = send
+                self.api.process(self.hp.turn(sid, "Əlavə 3 GB internet al"))
+                answer = self.api.process(self.hp.turn(sid, YES))
+                self.assertIn("HP-07", answer["source_ids"])
+                self.assertNotIn("_receipt_proof", answer)
+                for msg in ("Paketim qoşulub?", "Ödəniş baş tutdu?"):
+                    status = self.api.process(self.hp.turn(sid, msg))
+                    self.assertIn("Qəbzə əsasən", status["reply"])
+                    self.assertIn("NET-01", status["source_ids"])
+                    self.assertIn("3,00 AZN", status["reply"])
+                self.assertEqual(calls, ["/activate"])
+                self.assertEqual(self.hp.inspect(sid)["purchases"], 1)
+                self.api.process(self.hp.turn(sid, "Balansımı göstər"))
+                self.assertNotIn("recovered_payment", self.api.db.snapshot("chat", sid))
+
     def test_unverified_requests_do_not_create_sessions(self):
         turn = self.hp.turn(self.sid, BUY)
         self.hp.finish(self.sid, turn["request_id"])

@@ -120,6 +120,16 @@ def _unknown():
     )
 
 
+def _not_sent():
+    return _info(
+        "Alış sorğusu hesab xidmətinə göndərilmədi. Bu cəhd üçün pul tutulmadı. "
+        "Almaq istəyirsinizsə, yeni təklif alın və ayrıca təsdiqləyin.",
+        "HP-07",
+        "HP-06",
+        suggestions=["Paketləri müqayisə et", "Balansımı göstər"],
+    )
+
+
 def _unresolved(p, turn):
     """Retain just enough to run the same strict receipt check on a later turn.
 
@@ -325,10 +335,24 @@ def _verified(a, p, receipt, *, request_id=None):
     )
 
 
+def receipt_proof(session_id, account):
+    """Pin the exact verified receipt and resulting state without retaining another snapshot."""
+    if not _valid(account) or not account.get("last_receipt"):
+        return None
+    receipt = account["last_receipt"]
+    return key(
+        "recovered",
+        session_id,
+        account["account_id"],
+        public_account(account),
+        sorted(receipt.items()),
+    )
+
+
 def _success(a, p, recovered=False):
     prefix = "Hesabı və qəbzi yenidən yoxladım. " if recovered else ""
     offer = _offer(p["snapshot"], _pack(p))
-    return _info(
+    result = _info(
         prefix + f"{p['gb']} GB paketi {p['days']} gün üçün aktivləşdirildi. "
         f"Mobil balansınızda {money(a['mobile_q'])}, pulqabınızda {money(a['wallet_q'])} qaldı. "
         "Əsas tarifiniz dəyişmədi." + (" Əvvəlki paketiniz də qalır." if p["snapshot"]["packs"] else ""),
@@ -339,6 +363,11 @@ def _success(a, p, recovered=False):
         offer=offer,
         suggestions=["Balansımı göstər", "Aktiv paketlərim"],
     )
+    # Delayed recovery binds the receipt in recover() itself. For direct
+    # answers, pass the same digest to the dialogue without exposing a receipt.
+    if p.get("session_id"):
+        result["_receipt_proof"] = receipt_proof(p["session_id"], a)
+    return result
 
 
 def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
@@ -393,6 +422,10 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
         status, data = transport.call("/activate", body=body, token=turn["account_token"])
     except (OSError, ValueError):
         status, data = 0, {}
+    if status == 0 and isinstance(data, transport.ActivationNotSent):
+        # No request bytes could have left the process. Do not retry, read
+        # back an unrelated receipt, or block a separately authorized order.
+        return dict(_not_sent(), _unsent=True)
     if not isinstance(data, dict):
         data = {}
     replayed = status == 200 and data.get("status") == "replayed"
