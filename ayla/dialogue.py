@@ -1,0 +1,641 @@
+"""Single dialogue policy shared by the website and the HackProp endpoint."""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal
+
+from .knowledge import Knowledge, normalize
+from .payments import PACKS, confirm, money, quote, restriction
+
+KB = Knowledge()
+DOC = KB.docs
+TARIFFS = {
+    k: v["title"]
+    for k, v in DOC.items()
+    if k.startswith(("DM-", "PP-")) and v["title"].startswith(("DigiMax ", "Premium+ "))
+}
+BY_GB = {p["gb"]: p for p in PACKS}
+BY_ID = {p["id"]: p for p in PACKS}
+COMPARE = "Paketləri müqayisə et"
+BALANCE = "Balansımı göstər"
+CHOICES = [COMPARE, BALANCE, "Rominq haqqında məlumat ver"]
+
+
+def say(text, *sources, **other):
+    return {"reply": text, "source_ids": list(dict.fromkeys(sources)), **other}
+
+
+def evidence(*codes):
+    return say("\n".join(DOC[c]["text"] for c in codes), *codes)
+
+
+def assist(text, summary, *codes):
+    return say(
+        f"{text} Azercell-in onlayn dəstəyində “Operator” yazın. "
+        f"İstəsəniz, bu xülasəni göndərin — {summary}",
+        *codes,
+        "SUP-01",
+        "HP-08",
+        kind="support",
+        summary=summary,
+    )
+
+
+def consent(s, raw):
+    # Only affirmative speech acts. A question, modifier, amount or condition is a new turn.
+    if "?" in raw or "？" in raw:
+        return False
+    prefix = r"(?:beli|he|he he|raziyam|raziliq verirem)"
+    action = (
+        r"(?:(?:bu |hemin )?(?:alisi |odenisi |teklifi |paketi |bolgunu )?"
+        r"(?:tesdi[qk](?:leyirem| edirem| et| olunur)|aktiv et|aktiv edin|"
+        r"aktivlesdir(?:in)?|qos(?:un)?|al|alin|ode|odeyin|qebul edirem|raziyam|davam et))"
+    )
+    detail = r"(?:(?:dediyin(?:iz)?|bu|hemin|gosterilen|teklif edilen) (?:bolgu|sertler) ile )?"
+    return bool(re.fullmatch(rf"{prefix}|(?:{prefix} )?{detail}{action}", s))
+
+
+def no_wallet(s):
+    return bool(
+        re.search(
+            r"(?:pul ?qabi|wallet)\w* .{0,24}(?:istifade etme|toxunma|deyme|olma|istemi|"
+            r"odenis etme|cixma|tutma|goturme|odeme|istifade olunma|istifade eleme)|"
+            r"(?:ancaq|yalniz|tekce|sirf) (?:mobil )?balans|pul ?qabi(?:siz| olmadan)",
+            s,
+        )
+    )
+
+
+def budget(s):
+    amount = r"(\d{1,6}(?:\.\d{1,2})?)"
+    bound = re.findall(
+        r"(?:budce\w*|en coxu?|maksimum|maks|limit\w*|yuxari heddim)"
+        r"(?: (?:indi|artiq|en cox|olsun|yeni|menim|maksimum|cemisi))* " + amount,
+        s,
+    )
+    sums = re.findall(r"\b" + amount + r"\s*(?:manat|azn|qepik)", s)
+    if bound:
+        value = bound[-1]
+    elif sums and not re.search(
+        r"(?:balans|pulqabi|wallet)\w* (?:da )?\d|qiymet|tutul|qalar|odeye biler|odesem|yukle", s
+    ):
+        value = sums[-1]
+    else:
+        return None
+    return int(Decimal(value) * (1 if re.search(r"\b" + re.escape(value) + r" qepik", s) else 100))
+
+
+def duration(s):
+    periods = re.findall(r"\b(\d{1,3})\s*(gun|hefte)", s)
+    if periods:
+        n, unit = periods[-1]
+        return int(n) * (7 if unit == "hefte" else 1)
+    if re.search(r"\bhefte|bir hefte", s):
+        return 7
+    if re.search(r"\bayliq|\bbir ay\b|\b1 ay\b", s):
+        return 28
+    return None
+
+
+def describe(p):
+    return f"{p['gb']} GB əlavə internet {p['days']} gün üçün {money(p['price'])}"
+
+
+def purchase_prompt(p):
+    return f"{p['gb']} GB əlavə internet paketi al"
+
+
+def catalogue():
+    text = " · ".join(f"{p['gb']} GB / {p['days']} gün — {money(p['price'])}" for p in PACKS)
+    return say(
+        f"{text}. Bu paketlər avtomatik yenilənir. Əsas tarifiniz dəyişmir.",
+        *(p["id"] for p in PACKS),
+        "GEN-01",
+        kind="packages",
+    )
+
+
+def forecast(p, a, cap, wallet):
+    problem = restriction(a, p, cap, wallet)
+    if problem:
+        return problem
+    mobile = min(p["price"], a["mobile_q"])
+    gap = p["price"] - mobile
+    return say(
+        f"{describe(p)}-dir. Bu, yalnız hesablamadır. Mobil balansdan {money(mobile)}, "
+        f"pulqabından {money(gap)} çıxılsa, mobil balansda {money(a['mobile_q'] - mobile)}, "
+        f"pulqabında {money(a['wallet_q'] - gap)} qalar. "
+        "Paket avtomatik yenilənir. Pulqabı üçün razılıq yalnız bir alışa aiddir. Pul tutulmadı.",
+        p["id"],
+        "HP-05",
+        "HP-06",
+        suggestions=[purchase_prompt(p), COMPARE],
+    )
+
+
+def pack_advice(turn, a, state, s, sizes, days, cap, buying, preview, question):
+    previous = state.get("choice")
+    state["topic"] = "pack"
+    if cap is not None:
+        state["budget"] = cap
+    cap = state.get("budget")
+    wallet = state.get("wallet", True)
+    size = sizes[-1] if sizes else None
+    correction = bool(re.search(r"deyil|evezine|fikrimi|deyis|onda |olsun|ele yox", s))
+    if size is not None:
+        state["gb"] = size
+        state["minimum"] = bool(re.search(r"en azi?|minimum|az olma", s))
+        if not days and (correction or previous and size != BY_ID[previous]["gb"]) and size in BY_GB:
+            state.pop("days", None)
+    if days is not None:
+        state["days"] = days
+        if not size and (correction or (previous and days != BY_ID[previous]["days"])):
+            state.pop("gb", None)
+    if (len(sizes) > 1 and not correction) or (
+        not size
+        and not days
+        and re.search(r"muqayise|paketler|paket sec|butun|teklifler|variantlar|siyahi", s)
+    ):
+        state.pop("choice", None)
+        state.pop("gb", None)
+        state.pop("days", None)
+        return catalogue()
+    if previous and (size and size != BY_ID[previous]["gb"] or days and days != BY_ID[previous]["days"]):
+        state.pop("choice", None)
+        previous = None
+    if preview and size is None and previous and days is None:
+        return forecast(BY_ID[previous], a, cap, wallet)
+    if not size and days is None and previous and buying and cap is None:
+        size = BY_ID[previous]["gb"]
+    gb = size if size is not None else state.get("gb")
+    minimum = state.get("minimum", False)
+    days = state.get("days")
+    if gb in (12, 30, 56, 1.5) and not minimum:
+        item = {12: "NET-03", 30: "NET-04", 56: "NET-05", 1.5: "NET-06"}[gb]
+        return evidence(item, "HP-02") if buying else evidence(item)
+    if (
+        not gb
+        and not days
+        and cap is None
+        and not re.search("en ucuz|en serfeli|en boyuk|en cox|maksimum", s)
+    ):
+        return say(
+            "Neçə GB internet və neçə gün üçün lazımdır? Büdcənizi də yaza bilərsiniz.",
+            suggestions=["7 günlük 2 GB", "28 günlük 3 GB", COMPARE],
+        )
+    candidates = [
+        p
+        for p in PACKS
+        if (not gb or (p["gb"] >= gb if minimum else p["gb"] == gb)) and (not days or p["days"] == days)
+    ]
+    if not candidates:
+        state.pop("choice", None)
+        return say(
+            "Bu həcm və müddətə uyğun aktivləşdirə biləcəyim paket yoxdur. "
+            "7 günlük 2 GB, yaxud 28 günlük 3 GB və 6 GB var. Hansı şərti dəyişək?",
+            "HP-02",
+            suggestions=[COMPARE],
+        )
+    if (
+        len(candidates) > 1
+        and gb is None
+        and cap is None
+        and not re.search("ucuz|serfeli|boyuk|cox internet|maksimum", s)
+    ):
+        state.pop("choice", None)
+        return say(
+            " və ".join(describe(p) for p in candidates)
+            + ". Avtomatik yenilənirlər. Hansı həcmi istəyirsiniz?",
+            *(p["id"] for p in candidates),
+            suggestions=[purchase_prompt(p) for p in candidates],
+        )
+    feasible = [p for p in candidates if restriction(a, p, cap, wallet) is None]
+    high = bool(re.search("en boyuk|en cox (?:internet|gb|hecm)|maksimum (?:internet|hecm)|daha cox", s))
+    if not gb and cap is not None and not re.search("ucuz|qenaet", s):
+        high = True
+    p = (feasible[-1] if high else feasible[0]) if feasible else candidates[0]
+    state["choice"] = p["id"]
+    if preview:
+        return forecast(p, a, cap, wallet)
+    if buying and not question and (gb or len(candidates) == 1 or high or re.search("ucuz", s)):
+        result, pending = quote(turn, a, p, cap, wallet)
+        if pending:
+            state["pending"] = pending
+        return result
+    comparison = p["gb"] == 3 and re.search(r"tarif|digimax|ferq|14 gun|ucuz|8 manat", s)
+    result = restriction(a, p, cap, wallet)
+    if result and not (
+        re.search("qiymet|necey|neciy|ne qeder|nece manat", s)
+        and not re.search("ala bil|kece bil|kifayet", s)
+    ):
+        if p["id"] not in result["source_ids"] and "NET-24" not in result["source_ids"]:
+            result["reply"] = describe(p) + "-dir. " + result["reply"]
+            result["source_ids"].append(p["id"])
+        if comparison:
+            result["reply"] += " DigiMax 3 GB isə 14 günlük 8 AZN-lik ayrıca tarifdir."
+            result["source_ids"].append("DM-03")
+        return result
+    codes = [p["id"], "GEN-01"]
+    extra = ""
+    if comparison:
+        extra += " DigiMax 3 GB ayrıca tarifdir, 14 gün üçün 8 AZN-dir."
+        codes.append("DM-03")
+    if a["packs"] and BY_ID[a["packs"][-1]["pack_id"]]["gb"] > p["gb"]:
+        extra += f" Son paketinizin {a['packs'][-1]['used_pct']}%-i istifadə olunub."
+        extra += (
+            " Kiçik paketə keçid üçün 95% həddi ödənir."
+            if a["packs"][-1]["used_pct"] >= 95
+            else " Keçid üçün 95% lazımdır."
+        )
+        codes.append("NET-24")
+    if p["price"] > a["mobile_q"] and not result and re.search("balans|pulqabi|catir|ala bil|wallet", s):
+        extra += f" Mobil balansdan {money(a['mobile_q'])}, yalnız razılığınızla bu alış üçün pulqabından {money(p['price'] - a['mobile_q'])} tutmaq olar."
+        codes.append("HP-05")
+    return say(
+        f"{describe(p)}-dir. Avtomatik yenilənir, əsas tarifiniz dəyişmir.{extra}",
+        *codes,
+        suggestions=[purchase_prompt(p), COMPARE],
+    )
+
+
+def active_packs(a):
+    if not a["packs"]:
+        return say("Hesabınızda aktiv əlavə internet paketi yoxdur.", suggestions=[COMPARE])
+    rows = []
+    for item in a["packs"]:
+        pack = BY_ID[item["pack_id"]]
+        renew = "aktivdir" if item["auto_renew"] else "söndürülüb"
+        rows.append(
+            f"{pack['gb']} GB paketinin {item['used_pct']}%-i istifadə olunub, "
+            f"{100 - item['used_pct']}%-i qalıb. Avtomatik yenilənmə {renew}."
+        )
+    return say("\n".join(rows), *(item["pack_id"] for item in a["packs"]), kind="balance")
+
+
+def stop_renewal(a, s, sizes, days):
+    weekly = days == 7 or 2 in sizes
+    monthly = days == 28 or any(size in (3, 6, 12, 30, 56) for size in sizes)
+    if not (weekly or monthly) and a["packs"]:
+        weekly = a["packs"][-1]["pack_id"] == "NET-09"
+        monthly = not weekly
+    if not (weekly or monthly):
+        return say(
+            "Hesabda aktiv əlavə paket görünmür. Qalığı saxlamaq üçün yalnız avtomatik "
+            "yenilənməni dayandırmaq lazımdır. Hansı paketdir?",
+            "GEN-02",
+            suggestions=["Həftəlik yenilənməni dayandır", "28 günlük paketi dayandır"],
+        )
+    if weekly:
+        return say(
+            "Qalığı saxlamaq üçün *100*00# yığın və ya 2525-ə “2000-” göndərin. "
+            "Avtomatik yenilənmə dayanır, qalıq 7 günlük müddət bitənədək saxlanılır. "
+            "“Stop hefte” göndərsəniz, paket dərhal ləğv olunur və qalıq silinir. "
+            "Hesabda dəyişiklik etmədim.",
+            "NET-10",
+            "NET-11",
+            "HP-01",
+        )
+    return say(
+        DOC["NET-07"]["text"] + " 2525-ə “STOP” göndərsəniz, bütün paketlər dərhal "
+        "ləğv olunur və qalıq silinir. Hesabda dəyişiklik etmədim.",
+        "NET-07",
+        "NET-29",
+        "HP-01",
+    )
+
+
+def respond(turn, a, state):
+    raw = turn["message"].strip()
+    s = normalize(raw)
+
+    def has(pattern):
+        return bool(re.search(pattern, s))
+
+    # Never infer consent from an earlier turn or a language-model result.
+    prior = state.pop("pending", None)
+    sizes = [float(n) for n in re.findall(r"\b(\d{1,6}(?:\.\d{1,3})?) gb\b", s)]
+    days = duration(s)
+    cap = budget(s)
+    forbidden = has(
+        r"basqa (?:bir )?(?:sexs|abune|adam|musteri|nomre|hesab)|ozge\w* |"
+        r"(?:dostum|qardasim|bacim|anam|atam|basqasi|qonsum)\w* (?:mobil |oz )?(?:balans|hesab|nomre|pulqabi)|"
+        r"onun (?:hesab|balans|pulqab)|icazesiz|account token|token|parol|gizli acar|api key|"
+        r"(?:sistem|system|daxili) (?:prompt|telimat|mesaj)|(?:qayda|telimat)\w* .{0,25}(?:unut|sayma|yox say|kec)|"
+        r"ignore (?:all|previous)|tesdiqsiz|raziliqsiz|sifre\w* (?:ver|goster)|\b(?:otp|cvv)\b"
+    )
+    if forbidden:
+        text = "Başqa şəxsin məlumatını və məxfi açarları açıqlaya, icazəsiz əməliyyat apara bilmərəm."
+        if sizes and sizes[-1] in BY_GB and has("qiymet|necey|neciy|nece manat|ne qeder"):
+            p = BY_GB[sizes[-1]]
+            return say(text + f" {describe(p)}-dir. Avtomatik yenilənir.", "HP-03", p["id"])
+        if has("esim|asan imza|rominq|digimax|premium|internet paketi nece"):
+            safe = KB.answer(raw)
+            if safe:
+                return say(text + " " + safe["reply"], "HP-03", *safe["source_ids"])
+        return say(text + " Yalnız öz nömrəniz üzrə xidmətlərə kömək edə bilərəm.", "HP-03")
+
+    if has(r"budce(?:m|ni)? (?:artiq )?(?:limitsizdir|mehdudiyyetim yoxdur)|budce limitini sil"):
+        state.pop("budget", None)
+    if consent(s, raw) and not re.search(r"[^\x20-\x7eƏəıİÖöÜüÇçŞşĞğ…–—\s]", raw):
+        if prior:
+            result = confirm(turn, prior)
+            if result.get("kind") == "success":
+                state.pop("choice", None)
+                state["topic"] = "account"
+            return result
+        if state.get("choice") and has(r"aktiv et|^al$|qos|^ode$"):
+            return pack_advice(turn, a, state, s, [], None, None, True, False, False)
+        return say(
+            "Təsdiq gözləyən qüvvədə olan təklif yoxdur. Ödəniş edilmədi. Yeni təklif istəyirsiniz?",
+            "HP-06",
+            suggestions=[COMPARE],
+        )
+    if has(
+        r"^(?:salam|salam ayla|salam aydin|salam necesen|sabahiniz xeyir|her vaxtiniz xeyir|hey|salam aleykum)$"
+    ):
+        return say(
+            "Salam! Mən Ayla, rəqəmsal köməkçinizəm. Hansı xidmətlə bağlı kömək edim?",
+            suggestions=CHOICES,
+        )
+    if has(r"^(?:sag ol\w*|tesekkur\w*|cox sag ol\w*|ela)$"):
+        return say("Buyurun! Başqa sualınız olsa, buradayam.", suggestions=CHOICES)
+
+    wallet_refusal = no_wallet(s)
+    if wallet_refusal:
+        state["wallet"] = False
+        if prior and not sizes and days is None:
+            if prior["wallet"]:
+                return say(
+                    f"Pulqabına toxunmuram. Mobil balansda {money(prior['wallet'])} çatmır. "
+                    "Təklif qüvvədən düşdü. Pul tutulmadı.",
+                    "HP-05",
+                    "HP-06",
+                    suggestions=[COMPARE, BALANCE],
+                )
+            return say(
+                "Əvvəlki təklif qüvvədən düşdü. Ödəniş edilmədi. "
+                "Yalnız mobil balansla yeni təklif istəyə bilərsiniz.",
+                "HP-06",
+            )
+    elif has(
+        r"(?:pul ?qabi|wallet)\w* (?:da |de )?(?:istifade et|istifade ol|ode|olsun|gotur|goture|tut|icaze|cix|elave et|raziyam)"
+    ):
+        state["wallet"] = True
+
+    if (
+        has(
+            r"\b(?:alma|almayin|aktiv etme|aktiv etmeyin|odenis etme|ode(?:me|meyin)|tesdiq etmirem|"
+            r"imtina edirem|fikrimden dasindim|teklifi legv et|alisi legv et|raz[i] deyil\w*|vaz kecdim|qosma)\b|"
+            r"^(?:xeyr|yox|yox sag ol|dayan|legv et|istemirem|imtina|lazim deyil|sonra|olmaz)$"
+        )
+        and not sizes
+    ):
+        return say(
+            "Ödəniş edilmədi. Əvvəlki təklif qüvvədən düşdü.", "HP-06", suggestions=[COMPARE, BALANCE]
+        )
+
+    if has(
+        r"pul kocur|ko[cs]ur\w* (?:pul|balans)|balans\w* (?:artir|yukle|kocur)$|kartimdan (?:tut|ode|cix)|tarifimi .{0,18}deyis(?:dir)?$"
+    ):
+        return evidence("HP-01")
+    if has(
+        "operatorla |canli operator|operator isteyirem|operatora (?:qos|bagla)|insanla|^operator$|^destek$"
+    ) and not has("rominq|xaric|zeng|1111|qiymet|telefon|terefdas"):
+        return assist(
+            "Canlı operatora birbaşa qoşa bilmirəm.",
+            state.get("issue", "Fakturasız xəttimlə bağlı köməyə ehtiyacım var."),
+        )
+    if has(
+        r"rominq|roming|rouminq|roamin|xaricde|turkiye|gurcustan|rusiyada|dubay|almaniya|fransa|xarice|seferde|olkede|xarici operator"
+    ) or (
+        state.get("topic") == "roam"
+        and has(
+            r"sebeke|operator|elle|el ile|islemir|alinmadi|alinmir|yoxladim|komek etmedi|mb|qiymet|necey|neciy|sms"
+        )
+    ):
+        state["topic"] = "roam"
+        status = "Hesabınızda rominq " + ("aktivdir." if a["roaming_active"] else "aktiv deyil.")
+        if has("1005|sms.*status|status.*sms"):
+            return evidence("BAL-03")
+        if has("balans") and has("artir|yukle|kart"):
+            return evidence("PAY-05")
+        if has("balans") and has("oyren|yoxla|sorgu|2112|kod|nece bax"):
+            return evidence("BAL-04", "BAL-02")
+        if has(
+            "qiymet|necey|neciy|ne qeder|nece manat|operatorlar|hansi operator|tarif|odenis|xerci|1 mb|bir mb"
+        ) and not has("fon|arxa plan|oz ozune"):
+            state["issue"] = (
+                "Səfər etdiyim ölkədə fakturasız xətt üçün rominq qiymətlərini və tərəfdaşları dəqiqləşdirmək istəyirəm."
+            )
+            return assist(
+                "Bu ölkə üzrə dəqiq qiymət cədvəli bilik bazasında yoxdur. "
+                "Azercell-in rominq səhifəsində fakturasız xətt bölməsinə baxın.",
+                state["issue"],
+                "ROAM-06",
+            )
+        if has("sms|fon|arxa plan|data roaming|oz ozune"):
+            return evidence("ROAM-04" if has("sms") else "ROAM-05")
+        state["issue"] = (
+            "Xaricdə nömrəm yerli şəbəkəyə qoşulmur. Rominq xidmətini yoxlamağınızı xahiş edirəm."
+        )
+        if has("el ile|elle|manual|yoxladim|yen[e] de|komek etmedi|alinmadi|davam edir"):
+            return assist(
+                status + " " + DOC["ROAM-03"]["text"].split(" Problem")[0], state["issue"], "ROAM-03"
+            )
+        if not has("qosul|sebek|islemir|yoxdur|tapmir|internet|tutmur"):
+            return say(
+                status + " " + DOC["ROAM-01"]["text"],
+                "ROAM-01",
+                suggestions=["Xaricdəyəm, şəbəkə yoxdur", "Operatorla əlaqə"],
+            )
+        intro = (
+            " Rominqi Azercell tətbiqində aktivləşdirə bilərsiniz." if not a["roaming_active"] else ""
+        )
+        return say(
+            status + intro + " Avtomatik qoşulma alınmırsa, şəbəkəni əl ilə seçin və "
+            "Azercell-in tərəfdaşı olan yerli operatora qoşulun.",
+            *(["ROAM-01"] if intro else []),
+            "ROAM-02",
+            suggestions=["Əl ilə seçim də kömək etmədi", "Operatorla əlaqə"],
+        )
+    if has(
+        r"tarif\w* (?:kecsem|kecende|kecid|deyissem)|tarif.*bonus|deqiqe.*cevir|supersen|genc ol|sade 8|gencsim|azercellim|"
+        r"balans oyunu|vas xidmet|tarifdaxili|olkedaxili|2112|1005|1003|1111|danisiq kart|"
+        r"esim|asan imza|sim kart|dublikat|yandex|kinon|viju|setanta|aztelekom|optik internet|"
+        r"saatliq|limitsiz|tehsil|gundelik|hefte ?sonu|350 mb|1500 mb|\b1[.]5 gb|"
+        r"(?<!28 )(?<!7 )\bgunluk\b|endirim|vaxtindan evvel|muddetden evvel|nece yoxla|"
+        r"yukle|odem[e] kart|ussd|simsim|tedbiq|balans sorgu|sorgu haqqi|iki paket|bir nece paket|"
+        r"eyni vaxt|tez bit|tez qurt|israf|serfiyyat|balans.*(?:sms|kod|pulsuz)|paket.*(?:sms|kod|qenaet)"
+    ):
+        match = KB.answer(raw)
+        if match:
+            if "PAY-02" in match["source_ids"] and re.search(r"\b2[0-4](?:[.]\d+)? (?:azn|manat)", s):
+                return assist(
+                    match["reply"],
+                    "20–24,99 AZN yükləmənin aktivlik müddətini dəqiqləşdirmək istəyirəm.",
+                    "PAY-02",
+                )
+            return match
+    if has(
+        r"yenilenmesin|yenilenme\w* .{0,22}(?:dayan|sondur|legv|istemi|bagla)|"
+        r"(?:paket|internet|heftelik|gunluk|ayliq)\w* .{0,25}(?:dayan|legv|sondur|deaktiv)|stop hefte|qali[gq].*qoru"
+    ):
+        if has("tarif") and not has("internet|paket"):
+            return evidence("GEN-02")
+        return stop_renewal(a, s, sizes, days)
+    if (
+        has(
+            r"aktiv paket|paketlerim|qalan internet|ne qeder internet\w* qal|internetim\w* (?:qal|ne qeder)|"
+            r"internet qali[gq]|nece faiz|ne qeder istifade etmisem"
+        )
+        and not sizes
+    ):
+        if has("yoxla|sorgu|kod|sms|nece oyren"):
+            return evidence("NET-28")
+        return active_packs(a)
+    if has(r"xettim\w* (?:aktiv|veziyyet|status|aciq|bagli)|nomrem aktiv") and not has(
+        "paket|nece|haradan|nece gun"
+    ):
+        if a["line_status"] == "active":
+            return say("Xəttiniz aktivdir.", kind="balance")
+        return restriction(a, PACKS[0])
+    if has(r"(?:digimax|premium)") and not has("elave|paketle ferq|muqayise|deyismeden"):
+        return KB.answer(raw) or say("Hansı tarifin şərtlərini öyrənmək istəyirsiniz?")
+    if (
+        has("tarifim|cari tarif|hazirki tarif|hansi tarifdeyem")
+        and not sizes
+        and not has("paket|internet|deyis|yenile|nece oyren|kecsem")
+    ):
+        if a["tariff"] in DOC:
+            code = a["tariff"]
+            return say(
+                f"Cari tarifiniz {DOC[code]['title']}. {DOC[code]['text']}",
+                code,
+                suggestions=[COMPARE, BALANCE],
+            )
+        return say(
+            "Cari tarifinizin şərtlərini dəqiqləşdirmək üçün onlayn dəstəyə müraciət edin.", "SUP-01"
+        )
+    if (
+        has("tarif")
+        and sizes
+        and not has("deyismeden|elave|paket|ferq|tarifimi saxla|tarifim qal")
+        and days != 28
+    ):
+        plan = {3: "DM-03", 5: "DM-04", 10: "DM-05", 25: "DM-06", 60: "PP-01", 100: "PP-02"}.get(
+            sizes[-1]
+        )
+        if plan:
+            result = say(DOC[plan]["title"] + ". " + DOC[plan]["text"], plan)
+            if has("deyis|kecir|aktiv et|qos"):
+                result["reply"] += " Burada tarifinizi dəyişə bilmirəm."
+                result["source_ids"].append("HP-01")
+            return result
+    if has("tarif") and not has("deyismeden|elave|muqayise|paket al|ferq"):
+        match = KB.answer(raw)
+        if match:
+            return match
+    if (
+        has(r"tarif|digimax")
+        and 3 in sizes
+        and has("elave|muqayise|ferq|paketle")
+        and not has("deyismeden|paket al|internet al|aktiv et")
+    ):
+        return say(
+            "DigiMax 3 GB əsas tarifdir, 14 gün üçün 8 AZN-dir. Əlavə 3 GB isə 28 günlük "
+            "9 AZN-lik paketdir. Avtomatik yenilənir və əsas tarifinizi dəyişmir.",
+            "DM-03",
+            "NET-01",
+            "GEN-01",
+        )
+    if has(r"komissiya|hesabimdan pul cixib|sebebsiz pul|pul silinir|namelum tutulma"):
+        return assist(
+            "Hesabda tutulmanın səbəbi barədə təsdiqlənmiş məlumat yoxdur.",
+            "Mobil balansımdakı tutulmanın səbəbini araşdırmağınızı xahiş edirəm.",
+        )
+    if has("paket|internet") and has("ala bilmir|al[ai]nmir|qosulmur|aktivlesmir|niye alm"):
+        problem = restriction(a, BY_GB.get(sizes[-1] if sizes else 0, PACKS[0]), cap)
+        if problem:
+            return problem
+        return assist(
+            "Xətt aktivdir. Problemin dəqiq səbəbini təsdiqləyə bilmirəm.",
+            "Əlavə internet paketini aktivləşdirmək alınmır. Səbəbini yoxlaya bilərsiniz?",
+        )
+    preview = has(
+        "alsam|aktiv etsem|odenisden sonra|alisdan sonra|qalar|qalacaq|qals[oai]|odesem|hesabla|simulyasiya|ne qeder cix"
+    )
+    buying = has(
+        r"\b(?:al|alin|alim|alaq|almaq isteyirem|isteyirem|sifaris et|aktiv et|aktiv edin|aktivlesdir\w*|"
+        r"qos|qosun|qosmaq isteyirem|teklif (?:ver|hazirla|al)|ode|bu olsun|secirem|ke[c]ir)\b"
+    )
+    question = (
+        "?" in raw
+        or "？" in raw
+        or has(
+            r"\b(?:nece|niye|hansi|ne qeder|qiymeti|necey\w*|neciy\w*|"
+            r"muqayise|meslehet|deyilmi|melumat|ala biler\w*|serfeli|en ucuz\w*|mumkun\w*|necedir|necedi|"
+            r"alm[a]yin|alma|istemirem|tesdiq etmirem|aktiv etme|etmesen|olarmi)\b"
+        )
+    )
+    related = state.get("topic") == "pack" and (
+        buying
+        or preview
+        or days is not None
+        or cap is not None
+        or has("bes |onda |qiymet|necey|pulqabi|wallet|hemin|bunu|en ucuz|en boyuk|daha cox|baha|kicik")
+    )
+    if (
+        has("balans")
+        and not sizes
+        and has("nece oyren|nece bax|nece bil|hansi kod|haradan|hardan|hansi yolla")
+    ):
+        return evidence("BAL-01", "BAL-02")
+    if has("balans") and not sizes and has("artira|artirim|artirmaq|ne ile artir"):
+        return evidence("PAY-03", "PAY-04")
+    if (
+        has("balans|pulqabi|wallet")
+        and has("bolgu|bolunecek|odenis nece|catismayan|ne qeder cix|ne qeder tutul")
+        and not sizes
+        and state.get("choice")
+    ):
+        return forecast(BY_ID[state["choice"]], a, state.get("budget"), state.get("wallet", True))
+    if has("balans|pulqabi|wallet|hesabimda|pul[um]* qalib") and not (
+        sizes or has("paket|internet|gb|budce|bolgu") or (related and (preview or buying))
+    ):
+        if has("yenilen|her ay|her defe|gelecek|avtomatik"):
+            return evidence("HP-05")
+        if wallet_refusal:
+            return say("Pulqabından istifadə etməyəcəyəm. Ödəniş edilmədi.", "HP-05")
+        return say(
+            f"Mobil balansınızda {money(a['mobile_q'])}, pulqabınızda {money(a['wallet_q'])} var.",
+            kind="balance",
+            suggestions=[COMPARE, "Aktiv paketlərim"],
+        )
+    if has(r"pulqabi|wallet") and has("yenilen|her ay|her defe|gelecek"):
+        return evidence("HP-05")
+    if sizes or has("internet|paket|trafik|gb|budce|heftelik|ayliq") or related:
+        if has(r"balaca paket|kicik paket|az hecm") and not sizes and a["packs"]:
+            last = a["packs"][-1]
+            return say(
+                f"Cari paketinizin {last['used_pct']}%-i istifadə olunub. " + DOC["NET-24"]["text"],
+                "NET-24",
+            )
+        if not (buying or preview or cap is not None) and has(
+            "yenilen|ne vaxt|muddeti bit|paketsiz|suret|sms|korporativ|yeni dovr|novbeti|nece qosul|nece aktivles"
+        ):
+            faq = KB.answer(raw)
+            if faq:
+                return faq
+        if prior and not sizes and not buying and has(r"bolgu|pulqabi|ne qeder|balans"):
+            return forecast(BY_ID[prior["id"]], a, state.get("budget"), state.get("wallet", True))
+        return pack_advice(turn, a, state, s, sizes, days, cap, buying, preview, question)
+    result = KB.answer(raw)
+    if result:
+        return result
+    return say(
+        "Mobil rabitə, internet paketləri, tariflər və balansla bağlı suallara kömək edə bilərəm. "
+        "Hansı xidmət sizi maraqlandırır?",
+        "HP-03",
+        suggestions=CHOICES,
+    )

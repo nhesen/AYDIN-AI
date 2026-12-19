@@ -1,0 +1,353 @@
+'use strict';
+(()=>{
+const $=s=>document.querySelector(s);
+const paths={
+ profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+ chat:'<path d="M20.8 11.4a8.7 8.7 0 0 1-9 8.6 10 10 0 0 1-4-.8l-4.7 1.5 1.3-4.4a8.3 8.3 0 0 1-1.5-4.9 8.8 8.8 0 0 1 9-8.3 8.7 8.7 0 0 1 8.9 8.3Z"/><path d="M8.5 10h7m-7 3.5h4"/>',
+ layers:'<path d="m2 7.2 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+ support:'<path d="M3 14v-2a9 9 0 0 1 18 0v3a5.5 5.5 0 0 1-5.5 5.5H13M5 11h1a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 6 18H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm14 0h-1a1.5 1.5 0 0 0-1.5 1.5v4A1.5 1.5 0 0 0 18 18h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2Z"/>',
+ history:'<path d="M3.5 10a8.8 8.8 0 1 1 2 8M3 5v5.4h5.4M12 7.5v5l3.3 2"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',
+ mic:'<rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11.3a7 7 0 0 0 14 0M12 18.5v3.3"/>',
+ send:'<path d="M20.6 3.1 3.3 9.4a1.1 1.1 0 0 0 0 2.1l6.9 2.1 2.4 7a1 1 0 0 0 2 .1l6.8-16.6q.5-1.4-.8-1Z"/><path d="M10.3 13.6 21 3.5"/>',
+ shield:'<path d="M12 2.2c2.8 2.1 5.5 3 8.1 3.2v6c0 4.9-3.2 8.2-8.1 10.4-4.9-2.2-8.1-5.5-8.1-10.4v-6C6.5 5.2 9.2 4.3 12 2.2Z"/><path d="m8.6 11.9 2.3 2.3 4.9-5"/>',
+ edit:'<path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M10 11l8.3-8.3a2.1 2.1 0 0 1 3 3L13 14l-4 1Z"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/>',
+ check:'<path d="m5 12 4 4 10-10"/>',book:'<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6Zm0 0v15"/>',
+ sim:'<path d="M4 5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM8 12h8v5H8Z"/>',
+ phone:'<rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/>',
+ wallet:'<path d="M19 8V4.5A1.5 1.5 0 0 0 17 3L5 6q-2 .5-2 3v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H4m17 4h-5a2 2 0 0 0 0 4h5"/>',
+ globe:'<circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/>',
+ trash:'<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+ sliders:'<path d="M4 7h5m5 0h6M4 17h8m5 0h3"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ cycle:'<path d="m18 3 3 4-4 3M3 10a9 9 0 0 1 17-3M6 21l-3-4 4-3m14 0a9 9 0 0 1-17 3"/>'
+};
+const avatarURL=document.querySelector('.floating img').getAttribute('src');
+const icon=name=>'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
+const esc=t=>String(t??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const amt=q=>(q/100).toFixed(q%100?2:0).replace('.',',')+' ₼';
+const fmt=q=>(q/100).toFixed(2).replace('.',',')+' ₼';
+const dialog=$('#drawer'),body=$('#drawbody'),stream=$('#stream'),input=$('#input'),page=$('#page');
+const shortcuts=['İnternet paketlərini müqayisə et','Balansımı göstər','Tarifim nədir?','Rominq haqqında məlumat ver'];
+const services=[
+ ['layers','İnternet paketləri',shortcuts[0]],['wallet','Balans və pulqabı',shortcuts[1]],['sim','Cari tarif',shortcuts[2]],['globe','Rominq',shortcuts[3]],['phone','Aktiv paketlər','Aktiv paketlərim'],['cycle','Yenilənməni dayandırmaq','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['support','Operatorla əlaqə','Operatorla danışmaq istəyirəm']
+];
+const button=(cmd,title,ico='',cls='subtle')=>`<button data-act="${cmd}" class="${cls}">${ico?icon(ico):''}${esc(title)}</button>`;
+const askButton=(msg,title,cls='chip',ico='')=>`<button data-q="${esc(msg)}" class="${cls}">${ico?icon(ico):''}${esc(title)}</button>`;
+const chips=(arr=[])=>arr.length?`<div class="chips">${arr.map(x=>askButton(x,x)).join('')}</div>`:'';
+const links=(items)=>'<div class="services">'+items.map(([i,label,msg])=>askButton(msg,label,'service',i)).join('')+'</div>';
+const refs=ids=>ids?.length?`<div class="refs">${icon('book')}${ids.map(s=>`<button data-source="${esc(s)}" title="${esc(HP.sources[s]?.title||s)}">${esc(s)}</button>`).join('')}</div>`:'';
+let HP,seq=0,history=[],current,noticeTimer,recognition=null,busy=false;
+const gateway=$('#gateway');
+const accountOK=a=>a && [a.mobile_q,a.wallet_q].every(q=>Number.isSafeInteger(q)&&q>=0) &&
+ typeof a.tariff==='string' && typeof a.line_status==='string' && Array.isArray(a.packs);
+const randomId=()=>crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+async function api(path,payload){
+ const ctl=new AbortController(),alarm=setTimeout(()=>ctl.abort(),23000);
+ try{
+  const opts={signal:ctl.signal,credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Accept':'application/json'}};
+  if(payload){opts.method='POST';opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(payload)}
+  const res=await fetch('/ui/'+path,opts);
+  if(!res.ok){const err=new Error('UI service unavailable');err.status=res.status;throw err}
+  return await res.json();
+ }finally{clearTimeout(alarm)}
+}
+function lock(active){
+ busy=active;
+ for(const el of document.querySelectorAll('header,footer,#home,#page,#thread,#dock'))el.inert=active;
+}
+
+function message(txt){const n=$('#snack');n.textContent=txt;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),3700)}
+async function newSession(fixture=current?.fixture||'split'){
+ if(busy)return false;
+ stopMic();close();lock(true);
+ if(!current){gateway.hidden=false;gateway.classList.add('connecting');gateway.innerHTML='<span class="activity"></span> Sınaq hesabına qoşuluruq…'}
+ try{
+  if(!HP)HP=await api('config');
+  if(!HP?.sources||!HP?.tariffs||!HP?.fixtures||!Array.isArray(HP.packs)||!HP.packs.length||
+     !HP.packs.every(p=>typeof p?.id==='string'&&[p.gb,p.days,p.price].every(v=>Number.isSafeInteger(v)&&v>0)))throw Error('Config');
+  const initial=await api('start',{fixture});
+  if(!initial?.session||!accountOK(initial.account))throw Error('Missing account');
+  current={id:++seq,fixture,session:initial.session,account:initial.account,messages:[],draft:'',time:null,
+           planner:{days:'all',budget:Math.min(1200,initial.account.mobile_q+initial.account.wallet_q),wallet:true}};
+  gateway.hidden=true;
+  view('home');
+  return true;
+ }catch(e){
+  if(!current)HP=null;
+  if(!current){
+   $('#home').hidden=true;$('#dock').hidden=true;gateway.hidden=false;
+   gateway.innerHTML=`<div class="offline"><img src="${avatarURL}" alt=""><h2>Sınaq hesabı əlçatan deyil</h2>
+    <p>${[403,404,405].includes(e.status)?'Bu serverdə veb-sınaq rejimi bağlı ola bilər.':'Hesab xidmətinə qoşula bilmədim.'} Məşq rejimini və hesab xidmətini yoxlayıb yenidən cəhd edin.</p>
+    ${button('reconnect','Yenidən qoşul','cycle','primary')}</div>`;
+  }else message('Yeni sınaq hesabı açıla bilmədi. Cari söhbət saxlanıldı.');
+  return false;
+ }finally{gateway.classList.remove('connecting');if(current)lock(false);else busy=false}
+}
+function draw(title,contents){
+ $('#drawtitle').textContent=title;body.innerHTML=contents;
+ if(!dialog.open)dialog.showModal();body.scrollTop=0;dialog.querySelector('.round').focus({preventScroll:true});
+}
+function close(){if(dialog.open)dialog.close()}
+function resize(){input.style.height='auto';input.style.height=Math.min(114,input.scrollHeight)+'px';current.draft=input.value}
+
+function view(mode){
+ if(current.outbox && mode!=='thread'){mode='thread';message('Gözləyən sorğunu yoxlayın və ya yeni söhbət açın.')}
+ close();stopMic();document.body.dataset.view=mode;
+ document.querySelectorAll('nav button').forEach(el=>{
+   if(el.dataset.act===((mode==='home'||mode==='thread')?'chat':mode))el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')
+ });
+ $('#home').hidden=mode!=='home';$('#thread').hidden=mode!=='thread';page.hidden=!['packs','support'].includes(mode);
+ $('#dock').hidden=!page.hidden;
+ if(mode==='packs')showPacks();
+ if(mode==='support')showSupport();
+ if(mode==='thread')renderThread();
+ input.value=current.draft;resize();window.scrollTo(0,0)
+}
+
+function accountPanel(a){
+ return `<div class="money">
+  <div><small>${icon('phone')}Mobil balans</small><b>${fmt(a.mobile_q)}</b></div>
+  <div><small>${icon('wallet')}Pulqabı</small><b>${fmt(a.wallet_q)}</b></div>
+ </div>`;
+}
+function line(a,b,cls=''){return `<div class="line ${cls}"><span>${a}</span><strong>${b}</strong></div>`}
+function account(){
+ const a=current.account;
+ draw('Hesabım',`<div class="identity"><span>${icon('profile')}</span><div><h3>Sınaq hesabı</h3><p>Fakturasız xətt</p></div></div>${accountPanel(a)}
+ ${line('Tarif',esc(HP.tariffs[a.tariff]))}${line('Xətt',a.line_status==='active'?'Aktiv':'Birtərəfli bağlı')}${line('Rominq',a.roaming_active?'Aktiv':'Deaktiv')}
+ <h3 class="group">Əlavə paketlər</h3>${a.packs.length?a.packs.map(p=>{
+ const pack=HP.packs.find(x=>x.id===p.pack_id);
+ if(!pack||!Number.isFinite(p.used_pct))return '<p>Paketin məlumatı əlçatan deyil.</p>';
+ return `<div class="meter">${line(pack.gb+' GB · '+pack.days+' gün',p.used_pct+'% istifadə edilib')}<progress max="100" value="${p.used_pct}"></progress><small>Avtomatik yenilənmə ${p.auto_renew?'aktivdir':'dayandırılıb'}</small></div>`
+ }).join(''):'<p>Aktiv əlavə internet paketi yoxdur.</p>'}
+ <div class="stack">${button('packs','Paketlərə bax','layers','primary')}${button('scenarios','Sınaq hesabını dəyiş','sliders')}</div>
+ <p class="note">Sınaq ssenarisi · ${esc(HP.fixtures[current.fixture])}</p>`);
+}
+function scenarios(){
+ draw('Sınaq hesabları',`<p>Hər seçim həmin hesabın ilkin balansları ilə yeni söhbət açır. Əvvəlki söhbətlər tarixçədə qalır.</p><div class="fixturelist">${Object.entries(HP.fixtures).map(([f,name])=>{
+
+ return `<button class="choice ${current.fixture===f?'active':''}" data-fix="${esc(f)}"><span>${esc(name)}</span>${current.fixture===f?icon('check'):''}</button>`}).join('')}</div>`)
+}
+function demo(){draw('HackProp demosu',`<div class="about"><img src="${avatarURL}" alt=""><h3>AYDIN AI · Ayla</h3><p>Azercell abunəçiləri üçün virtual köməkçi konsepti</p></div>
+ <p>Ayla HackProp hesab xidmətindən və bilik bazasından istifadə edir. Paketlər bölməsində büdcəni dəyişib alışdan sonra nə qədər vəsait qalacağını görə bilərsiniz.</p>
+ <p>Kart və təsdiq kodlarını paylaşmayın. Paket alışı və ödəniş simulyasiyadır.</p>
+ <h3 class="group">Bölünmüş ödənişi yoxlayın</h3><p>3 GB paketi seçin. Təklifi nəzərdən keçirin və ya təsdiqləyin, ya da imtina edin.</p>
+ <div class="stack">${button('try','3 GB ilə sınağa başla','layers','primary')}${button('scenarios','Digər sınaq hesabları','sliders')}</div>
+ <p class="note">Yeni sınaq ayrıca söhbətdə açılır.</p>`)}
+function archive(){
+ draw('Söhbət tarixçəsi',`${button('new','Yeni söhbət','plus','primary full')}
+ <div class="archive">${history.length?history.map(s=>`<div class="arch ${s===current?'active':''}"><button class="architem" data-load="${s.id}">${icon('chat')}<span>${esc(s.messages[0].user)}<small>${s.time} · ${esc(HP.fixtures[s.fixture])}</small></span></button><button aria-label="Söhbəti sil" class="trash" data-delete="${s.id}">${icon('trash')}</button></div>`).join(''):'<p class="empty">Hələ söhbət yoxdur.</p>'}</div>
+ <p class="note">Söhbətlər yalnız bu səhifə açıq olduğu müddətdə saxlanır. Hər söhbətin öz sınaq balansı var.</p>`);
+}
+function packList(a,filter='all'){
+ return `<div class="packlist">${HP.packs.filter(p=>filter==='all'||p.days===Number(filter)).map((p,i)=>{
+ const short=Math.max(0,p.price-a.mobile_q-a.wallet_q);
+ const last=a.packs.at(-1);
+ const smaller=last&&last.used_pct<95&&HP.packs.find(x=>x.id===last.pack_id)?.gb>p.gb;
+ const restriction=a.line_status!=='active'?'Xətt bağlıdır':smaller?'95% tələb olunur':short?amt(short)+' çatmır':null;
+ return `<button class="pack" data-q="${p.gb} GB əlavə internet paketi al" aria-label="${p.gb} GB paketi seç, ${p.days} gün, ${amt(p.price)}"><div class="packvolume"><strong>${p.gb}</strong> GB</div>
+ <span class="duration">${icon('clock')}${p.days} gün</span><div class="cost">${amt(p.price)}</div>
+ <span class="selectpack ${restriction?'restricted':''}">${restriction||'Seç'}</span></button>`}).join('')}</div>`
+}
+function showPacks(){
+ const plan=current.planner;
+ page.innerHTML=`<div class="sectionhead"><h1>İnternet paketləri</h1><i class="object globe"></i></div>
+ <p>Büdcənizə uyğun paketi seçin, alışdan sonra qalacaq məbləği görün.</p>
+ <div class="controls">
+   <div class="filters" role="group" aria-label="Paketin müddəti">${[['all','Hamısı'],['7','7 gün'],['28','28 gün']].map(([val,name])=>`<button aria-pressed="${plan.days===val}" data-filter="${val}">${name}</button>`).join('')}</div>
+   <label class="budget">Büdcə <span><input type="text" id="budget" inputmode="decimal" maxlength="7" value="${plan.budget===null?'':(plan.budget/100).toFixed(plan.budget%100?2:0).replace('.',',')}" aria-label="Büdcə, manat">₼</span></label>
+   <label class="switch"><input type="checkbox" id="wallet" role="switch" ${plan.wallet?'checked':''}><span>Qalanını pulqabından ödə</span></label>
+ </div>
+ <div id="choices"></div><div id="forecast" aria-live="polite"></div>
+ <div class="infofoot"><p class="note">Paketlər avtomatik yenilənir. Tarifiniz dəyişmir. Alış üçün ayrıca təsdiq tələb olunur.</p>
+ ${button('account','Hesabım','wallet')}</div>
+ <div id="papers"></div>`;
+ function changed(){
+  const val=$('#budget').value.trim().replace(',','.');
+  const valid=/^\d{1,4}(?:\.\d{0,2})?$/.test(val);
+  $('#budget').setAttribute('aria-invalid',String(!valid));
+  plan.budget=valid?Math.round(Number(val)*100):null;
+  plan.wallet=$('#wallet').checked;plan.selected=null;
+  forecast();
+ }
+ $('#budget').addEventListener('input',changed);$('#wallet').addEventListener('change',changed);
+ forecast()
+}
+function forecast(){
+ const plan=current.planner,a=current.account;
+ const {options,best,choice}=planPackages({account:a,packs:HP.packs,...plan});
+ $('#choices').innerHTML=`<div class="packlist">${options.map(p=>`
+  <button class="pack" data-volume="${p.gb}" data-select="${esc(p.id)}" aria-pressed="${p===choice}" ${p.reason?'disabled':''}>
+    <span class="packvolume"><strong>${p.gb}</strong> GB</span><span class="duration">${icon('clock')}${p.days} gün</span>
+    <span class="cost">${amt(p.price)}</span><span class="selectpack ${p.reason?'restricted':''}">
+    ${p.reason||(p===choice?icon('check')+'Seçilib':'Müqayisə et')}</span>
+  </button>`).join('')}</div>`;
+ const panel=$('#forecast');
+ if(choice){
+  const q=`${choice.gb} GB əlavə internet paketi al. Büdcəm ${(plan.budget/100).toFixed(plan.budget%100?2:0).replace('.',',')} AZN.${plan.wallet&&choice.wallet?' Pulqabımdan istifadə et.':plan.wallet?'':' Yalnız mobil balansdan ödə.'}`;
+  panel.innerHTML=`<div class="forecastTop"><div><h3>${choice.gb} GB · ${amt(choice.price)}</h3>
+   <p>${choice===best?'Bu şərtlərlə ala biləcəyiniz ən böyük paketdir.':`Daha ${amt(best.price-choice.price)} ödəsəniz, ${best.gb} GB ala bilərsiniz.`}</p></div>
+   ${askButton(q,'Təklif al','primary','chat')}</div>
+   <div class="after">
+    <span></span><span>İndi</span><span>Ödəniş</span><span>Qalacaq</span>
+    <span>Mobil balans</span><b>${amt(a.mobile_q)}</b><b>${amt(choice.mobile)}</b><b>${amt(a.mobile_q-choice.mobile)}</b>
+    <span>Pulqabı</span><b>${amt(a.wallet_q)}</b><b>${amt(choice.wallet)}</b><b>${amt(a.wallet_q-choice.wallet)}</b>
+   </div>`;
+ }else{
+  const last=a.packs.at(-1);
+  const reason=plan.budget===null?'Büdcəni manatla yazın. Məsələn, 9,50.':a.line_status!=='active'?'Xəttiniz birtərəfli bağlıdır.':options.length&&options.every(p=>p.reason==='95% tələb olunur')?`Cari paketin ${last.used_pct}%-i istifadə olunub. Kiçik paketə keçmək üçün 95% lazımdır.`:!plan.wallet&&options.some(p=>!p.reason.includes('95%')&&p.price<=plan.budget&&p.price<=a.wallet_q+a.mobile_q)?'Mobil balansınız kifayət etmir. Pulqabını da seçsəniz, əlavə seçimlər görünəcək.':`Mobil balansda ${amt(a.mobile_q)}, pulqabında ${amt(a.wallet_q)} var. Paketlərin üzərində uyğun gəlməmə səbəbi göstərilir.`;
+  panel.innerHTML=`<div class="forecastTop"><div><h3>Uyğun paket tapılmadı</h3><p>${reason}</p></div>${button('support','Dəstək','support')}</div>`;
+ }
+ $('#papers').innerHTML=refs([...options.map(p=>p.id),'GEN-01','HP-05',...(options.some(p=>p.reason.includes('95%'))?['NET-24']:[])]);
+}
+function showSupport(){
+ page.innerHTML=`<div class="sectionhead"><h1>Sizə necə kömək edim?</h1><img src="${avatarURL}" alt=""></div>
+ <p>Mövzu seçin. Cavabı söhbətdə göstərəcəyəm.</p>
+ <div class="helpgrid">${links([['globe','Xaricdə şəbəkə yoxdur','Xaricdəyəm, şəbəkəyə qoşula bilmirəm.'],['cycle','Yenilənməni dayandırmaq','Paket yenilənməsin, amma qalan internetimi itirmək istəmirəm.'],['phone','Xəttin vəziyyəti','Xəttim aktivdir?'],['wallet','Balansı yoxlamaq',shortcuts[1]],['sim','Tarifin şərtləri',shortcuts[2]],['support','Operatorla əlaqə','Operatorla danışmaq istəyirəm']])}</div>
+ <div class="call"><h3>Telefon mərkəzi · *1111</h3><p>Hər gün 24 saat. Premium seqmentinə daxil olmayan Azercell abunəçiləri üçün bir zəng 0,10 ₼-dir.</p>${refs(['SUP-02'])}</div>`;
+}
+function quoteCard(m,latest){
+ const o=m.result.offer, valid=latest&&m.result.pending!==false && !current.outbox && !m.closed;
+ const pc=o.mobile/o.price*100;
+ return `<div class="proposal"><div class="quotehead"><div><h3>${o.gb} GB əlavə internet</h3><small>${o.days} gün · Avtomatik yenilənir</small></div><b>${amt(o.price)}</b></div>
+ <div class="splitbar"><i style="width:${pc}%"></i></div>
+ ${line('<em></em>Mobil balansdan',amt(o.mobile),'payline')}${line('<em class="mint"></em>Pulqabından',amt(o.wallet),'payline')}
+ ${valid?`<p class="projection">Alışdan sonra mobil balansda ${amt(m.account.mobile_q-o.mobile)}, pulqabında ${amt(m.account.wallet_q-o.wallet)} qalacaq.</p>`:''}
+ <p>Tarifiniz dəyişmir. ${o.wallet?'Pulqabından yalnız bu alış üçün istifadə olunacaq.':'Pulqabından vəsait tutulmur.'}</p>
+ <details class="details"><summary>Təklifin tam mətni</summary><p>${esc(m.result.reply)}</p></details>
+ ${valid?`<div class="payactions">${askButton('Bəli, təsdiq edirəm','Təsdiq edirəm','primary','check')}${askButton('İmtina edirəm','İmtina edirəm','subtle')}</div>${o.wallet?askButton('Pulqabımdan istifadə etmə','Pulqabımdan istifadə etmə','optout'):''}`:`<small class="closed">${m.closed||'Təklif artıq qüvvədə deyil'}</small>`}</div>`
+}
+function replyHTML(m,latest){
+ const r=m.result;let content=`<p>${esc(r.reply)}</p>`;
+ if(r.kind==='quote'&&r.offer)content=quoteCard(m,latest);
+ if(r.kind==='success')content=`<div class="done">${icon('check')}Paket aktivləşdi</div>${content}${accountPanel(m.account)}`;
+ if(r.kind==='packages')content+=packList(m.account)+(latest?button('packs','Büdcəmə uyğun paket tap','sliders','chip planlink'):'');
+ if(r.kind==='balance')content+=accountPanel(m.account);
+ if(r.summary)content+=`<div class="summary"><strong>Operator üçün xülasə</strong><p>${esc(r.summary)}</p>${button('copy-'+m.n,'Kopyala','copy')}</div>`;
+ return `<div class="pair"><div class="user">${esc(m.user)}</div><div class="answer"><img src="${avatarURL}" alt="Ayla"><div class="response">${content}${refs(r.source_ids)}${latest?chips(r.suggestions):''}</div></div></div>`
+}
+function renderThread(){
+ const pending=current.outbox;
+ stream.innerHTML=current.messages.map((m,i)=>replyHTML(m,!pending&&i===current.messages.length-1)).join('');
+ if(pending){
+  const status=pending.expired?
+   '<p>Sınaq sessiyası bitib. Nəticəni yoxlamaq mümkün olmadı. Yeni hesabla söhbətə başlayın.</p>':
+   pending.failed?`<p>Cavab gəlmədi. Əməliyyatın nəticəsi məlum deyil. Yalnız eyni sorğunu təkrar yoxlayın.</p>${button('retry','Eyni sorğunu yoxla','cycle','subtle')}`:
+   '<p class="waiting"><span class="activity"></span>Ayla cavab hazırlayır…</p>';
+  stream.insertAdjacentHTML('beforeend',`<div class="pair"><div class="user">${esc(pending.message)}</div><div class="answer"><img src="${avatarURL}" alt="Ayla"><div class="response unsent">${status}</div></div></div>`);
+ }
+ $('#dock').hidden=!!pending?.failed;
+
+ const last=stream.lastElementChild;
+ if(last){
+   const proposal=last.querySelector('.proposal');
+   if(proposal && last.offsetHeight>stream.clientHeight) {
+     stream.scrollTop=Math.max(0,proposal.getBoundingClientRect().top-stream.getBoundingClientRect().top+stream.scrollTop-6);
+   } else stream.scrollTop=stream.scrollHeight-Math.max(stream.clientHeight,last.offsetHeight+12);
+ }
+}
+async function send(raw,retry=false){
+ if(busy||!current)return;
+ if(current.outbox&&!retry){close();view('thread');message('Gözləyən sorğunu yoxlayın və ya yeni söhbət açın.');return}
+ const user=retry?current.outbox?.message:raw?.trim();
+ if(!user){input.focus();message('Göndərmək üçün sualınızı yazın.');return}
+ stopMic();close();
+ const prev=current.messages.at(-1);
+ const pending=current.outbox??{message:user,client_id:randomId()};
+ current.outbox=pending;pending.failed=false;
+ current.draft='';input.value='';input.blur();
+ lock(true);view('thread');
+ try{
+  const result=await api('message',{session:current.session,message:user,client_id:pending.client_id});
+  if(!result?.reply||typeof result.reply!=='string'||!Array.isArray(result.source_ids)||!accountOK(result.account))throw Error('Response');
+  if(!Array.isArray(result.suggestions))result.suggestions=[];
+  if(result.kind==='quote'){
+   const o=result.offer;
+   if(!o||![o.price,o.mobile,o.wallet,o.days,o.gb].every(v=>Number.isSafeInteger(v)&&v>=0)||!o.price||
+      o.mobile+o.wallet!==o.price||o.mobile>result.account.mobile_q||o.wallet>result.account.wallet_q)
+    throw Error('Offer');
+  }
+  if(prev?.result.kind==='quote')prev.closed=result.kind==='success'?'Təsdiqləndi':'Təklif artıq qüvvədə deyil';
+  current.account=result.account;
+  current.messages.push({user,result,n:current.messages.length,account:result.account});
+  current.outbox=null;
+  current.time=new Date().toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
+  history=[current,...history.filter(x=>x!==current)];
+ }catch(err){
+  pending.failed=true;
+  pending.expired=[401,403,404,410].includes(err.status);
+ }finally{
+  lock(false);view('thread');
+  if(innerWidth>=740&&!current.outbox)input.focus({preventScroll:true});
+ }
+}
+
+function stopMic(){
+ if(recognition){const old=recognition;recognition=null;old.abort()}
+ document.querySelector('.mic').setAttribute('aria-pressed','false');input.placeholder='Sualınızı yazın...'
+}
+function mic(){
+ if(recognition){stopMic();return}
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){message('Bu brauzer səsli daxiletməni dəstəkləmir. Mesajınızı yazın.');return}
+ draw('Səsli daxiletmə',`<p>Brauzer səsinizi mətnə çevirmək üçün öz nitq xidmətinə göndərə bilər. Şəxsi məlumatları səsləndirməyin.</p><p>Mətn əvvəlcə yazı sahəsində görünəcək. Nəzərdən keçirib özünüz göndərə bilərsiniz.</p><div class="stack">${button('listen','Dinləməyə başla','mic','primary')}${button('close','Bağla')}</div>`)
+}
+function listen(){
+ close();
+ try{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const rec=recognition=new Speech();rec.lang='az-AZ';rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onresult=e=>{if(recognition!==rec)return;input.value=(input.value+' '+e.results[0][0].transcript).trim().slice(0,1200);resize();input.focus()};
+ rec.onerror=e=>{if(recognition!==rec)return;message(e.error==='not-allowed'?'Mikrofon icazəsi verilmədi. Mesajınızı yaza bilərsiniz.':'Səs tanınmadı. Yenidən yoxlayın və ya mesajınızı yazın.')};
+ rec.onend=()=>{if(recognition===rec){recognition=null;stopMic()}};
+ rec.start();input.placeholder='Dinləyirəm...';$('.mic').setAttribute('aria-pressed','true');
+ }catch{stopMic();message('Səsli daxiletmə əlçatan deyil. Mesajınızı yaza bilərsiniz.')}
+}
+document.addEventListener('click',async e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ const {q,act,fix,source,filter,load,delete:del,discard}=btn.dataset;
+ if(act==='reconnect'){await newSession();return}
+ if(busy||!current)return;
+ if(q){send(q);return}
+ if(fix){if(await newSession(fix))message('Yeni sınaq hesabı · '+HP.fixtures[fix]);return}
+ if(filter){
+  current.planner.days=filter;current.planner.selected=null;
+  page.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+  forecast();return;
+ }
+ if(btn.dataset.select){
+  current.planner.selected=btn.dataset.select;forecast();
+  $('#choices [aria-pressed=true]')?.focus({preventScroll:true});return;
+ }
+ if(source){
+  const ref=HP.sources[source];if(!ref)return;
+  draw('Mənbə · '+source,`<div class="source"><small>HackProp bilik bazası</small><h3>${esc(ref.title)}</h3><p>${esc(ref.text)}</p></div>${button('close','Geri qayıt','','subtle full')}`);return
+ }
+ if(load){current=history.find(x=>x.id===Number(load));view('thread');return}
+ if(del){draw('Söhbət silinsin?',`<p>Bu söhbət brauzerdəki tarixçədən silinəcək.</p><div class="stack"><button class="primary" data-discard="${del}">Sil</button>${button('history','Geri qayıt')}</div>`);return}
+ if(discard){if(current.id===Number(discard)&&!await newSession())return;history=history.filter(x=>x.id!==Number(discard));archive();return}
+ if(act?.startsWith('copy-')){
+  const txt=current.messages[Number(act.slice(5))].result.summary;
+  try{await navigator.clipboard.writeText(txt);btn.innerHTML=icon('check')+'Kopyalandı'}
+  catch{const range=document.createRange();range.selectNodeContents(btn.previousElementSibling);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);message('Xülasə seçildi. Kopyalamaq üçün brauzerin menyusundan istifadə edin.')}
+  return;
+ }
+ const actions={
+  home:()=>view('home'),chat:()=>view(current.messages.length?'thread':'home'),new:()=>newSession(),
+  packs:()=>view('packs'),support:()=>view('support'),mic,listen,account,history:archive,demo,scenarios,close,
+  services:()=>draw('Digər xidmətlər',links(services)),
+  retry:()=>send('',true),
+  try:async()=>{if(await newSession('split'))send('28 günlük 3 GB əlavə internet paketi al')}
+ };
+ if(act&&actions[act]){if(!['mic','listen'].includes(act))stopMic();actions[act]()}
+});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+$('#composer').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+input.addEventListener('input',resize);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(input.value)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)stopMic()});
+newSession()
+})();

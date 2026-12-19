@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!requirements.txt
+!ayla/
+!ayla/*.py
+!kit/
+!kit/kb/
+!kit/kb/jsonl/
+!kit/kb/jsonl/*.jsonl
+**/.env*
+**/*.db*
+**/*.sqlite*
+**/*.pyc
+**/__pycache__

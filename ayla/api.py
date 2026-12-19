@@ -1,0 +1,180 @@
+"""HackProp evaluation endpoint and optional local-only practice adapter."""
+
+from __future__ import annotations
+
+import secrets
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+
+from . import transport
+from .dialogue import DOC, TARIFFS, assist, respond, say
+from .payments import PACKS, get_account, public_account
+from .state import Store, key, remember
+
+STATIC = Path(__file__).resolve().parents[1] / "static"
+app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
+db = Store()
+FIXTURES = {
+    "split": "Bölünmüş ödəniş · 6 + 5 ₼",
+    "standard": "Mobil balans · 15 ₼",
+    "exact": "Dəqiq məbləğ · 4 ₼",
+    "wallet": "Yalnız pulqabı · 12 ₼",
+    "low": "Çatışmayan 1 qəpik",
+    "blocked": "Birtərəfli bağlı xətt",
+    "used94": "6 GB · 94% istifadə",
+    "used95": "6 GB · 95% istifadə",
+    "weekly": "Həftəlik paket · 42% istifadə",
+    "offline": "Rominq bağlıdır",
+    "reject_once": "İlk alış rədd edilir",
+    "lost_once": "Alışdan sonra cavab itir",
+}
+
+
+class Payload(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        str_strip_whitespace=True,
+        str_min_length=1,
+        str_max_length=4096,
+        hide_input_in_errors=True,
+    )
+
+
+class Turn(Payload):
+    session_id: str = Field(max_length=256)
+    request_id: str = Field(max_length=256)
+    message: str
+    account_token: str = Field(repr=False)
+
+
+class Start(Payload):
+    fixture: str
+
+
+class Message(Payload):
+    session: str = Field(max_length=128)
+    client_id: str = Field(max_length=128)
+    message: str
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(_request, _exc):
+    return JSONResponse({"detail": "Sorğu sahələrini yoxlayın."}, status_code=400)
+
+
+@app.middleware("http")
+async def headers(request: Request, call_next):
+    if request.method == "POST":
+        size = request.headers.get("content-length", "0")
+        if not size.isdigit() or len(size) > 8 or int(size) > 65536:
+            return JSONResponse({"detail": "Sorğu çox böyükdür."}, status_code=413)
+        if request.headers.get("content-type", "").split(";")[0].lower().strip() != "application/json":
+            return JSONResponse({"detail": "JSON tələb olunur."}, status_code=415)
+    try:
+        res = await call_next(request)
+    except Exception:
+        # Never forward request payloads or exception details to clients or access logs.
+        return JSONResponse({"detail": "Xidmət müvəqqəti əlçatan deyil."}, status_code=503)
+    res.headers["Cache-Control"] = "no-store"
+    res.headers["X-Content-Type-Options"] = "nosniff"
+    res.headers["Referrer-Policy"] = "no-referrer"
+    res.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data:; "
+        "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    )
+    return res
+
+
+def process(turn):
+    rid = turn["request_id"]
+    fp = key(turn["account_token"], turn["message"])
+    with db.update("chat", turn["session_id"]) as state:
+        cached = state.get("cache", {}).get(rid)
+        if cached:
+            if cached[0] != fp:
+                return say("Sorğunun məlumatları uyğun gəlmir. Yeni mesaj göndərin.", "HP-03")
+            return cached[1]
+        account = get_account(turn)
+        if account is None:
+            state.pop("pending", None)
+            return assist(
+                "Hesabı yoxlaya bilmədim. Alış sorğusu göndərilmədi.",
+                "Hesab məlumatlarımı yoxlamaq mümkün olmur.",
+                "HP-04",
+            )
+        account_key = key(account["account_id"])
+        if state.setdefault("account_key", account_key) != account_key:
+            return say("Hesab bu dialoqa aid deyil. Əməliyyat edilmədi.", "HP-03")
+        result = respond(turn, account, state)
+        result.setdefault("account", public_account(account))
+        result["pending"] = bool(state.get("pending"))
+        result.setdefault("kind", "info")
+        remember(state, rid, fp, result)
+        return result
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "practice": transport.PRACTICE, "sources": len(DOC)}
+
+
+@app.post("/chat")
+def chat(body: Turn):
+    result = process(body.model_dump())
+    return {k: result[k] for k in ("reply", "source_ids")}
+
+
+if transport.PRACTICE:
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.get("/")
+    def home():
+        return FileResponse(STATIC / "index.html")
+
+    @app.get("/ui/config")
+    def config():
+        refs = {k: {f: row[f] for f in ("title", "text")} for k, row in DOC.items()}
+        return {"fixtures": FIXTURES, "packs": PACKS, "tariffs": TARIFFS, "sources": refs}
+
+    def practice_turn(payload):
+        status, turn = transport.call("/practice/turn", payload)
+        if status != 200 or not all(isinstance(turn.get(f), str) and turn[f] for f in Turn.model_fields):
+            raise HTTPException(410 if status == 404 else 503, "Sınaq hesabına qoşulmaq alınmadı.")
+        return turn
+
+    @app.post("/ui/start")
+    def start(body: Start):
+        if body.fixture not in FIXTURES:
+            raise HTTPException(400, "Hesab növünü yoxlayın.")
+        turn = practice_turn({"fixture": body.fixture, "message": "Salam"})
+        account = get_account(turn)
+        if not account:
+            raise HTTPException(503, "Hesab əlçatan deyil.")
+        handle = secrets.token_urlsafe(24)
+        with db.update("ui", handle) as data:
+            data["sid"] = turn["session_id"]
+        return {"session": handle, "account": public_account(account)}
+
+    @app.post("/ui/message")
+    def message(body: Message):
+        with db.update("ui", body.session) as data:
+            if not data.get("sid"):
+                raise HTTPException(410, "Yeni söhbət başladın.")
+            fp = key(body.message)
+            cached = data.get("cache", {}).get(body.client_id)
+            if cached:
+                if cached[0] != fp:
+                    raise HTTPException(409, "Təkrar sorğu uyğun gəlmir.")
+                return cached[1]
+            turn = practice_turn({"session_id": data["sid"], "message": body.message})
+            result = process(turn)
+            if not result.get("account"):
+                raise HTTPException(503, "Hesab əlçatan deyil.")
+            remember(data, body.client_id, fp, result)
+            return result
