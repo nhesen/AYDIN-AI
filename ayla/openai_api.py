@@ -12,6 +12,8 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import contextmanager
 from contextvars import ContextVar
 
+from .deadline import available
+
 DEFAULT_TIER = "fast"
 PROFILES = {"fast": "gpt-6.3-astra", "ultrafast": "gpt-6.2-astra"}
 DEFAULT_EFFORTS = {"fast": "low", "ultrafast": "medium"}
@@ -51,7 +53,11 @@ class _CallPool:
         # Reject overload before submit. ThreadPoolExecutor alone has an unbounded queue.
         if not self._slots.acquire(blocking=False):
             return None, "busy", None
-        deadline = time.monotonic() + CHAT_LIMIT
+        left = available(CHAT_LIMIT)
+        if left <= 0:
+            self._slots.release()
+            return None, "slow", None
+        deadline = time.monotonic() + left
 
         def execute():
             # Never start a paid call if a delayed worker missed its deadline.

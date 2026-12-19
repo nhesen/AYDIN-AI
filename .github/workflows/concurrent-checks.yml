@@ -1,7 +1,7 @@
 name: Verify multi-user isolation and public retrieval
 on:
   push:
-    branches: [feature/concurrent-rag]
+    branches: [feature/concurrent-rag, feature/api-latency]
   pull_request:
     branches: [main]
   workflow_dispatch:

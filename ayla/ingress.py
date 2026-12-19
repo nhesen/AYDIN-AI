@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 import threading
+from dataclasses import dataclass, field
 
 import anyio
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from .deadline import available, turn_budget
 
 _ERRORS = {
     400: "Sorğu sahələrini yoxlayın.",
@@ -21,6 +25,12 @@ _ERRORS = {
 class _Rejected(Exception):
     def __init__(self, status: int):
         self.status = status
+
+
+@dataclass
+class _ChatQueue:
+    lock: anyio.Lock = field(default_factory=anyio.Lock)
+    users: int = 0
 
 
 def _declared_size(scope: Scope, limit: int) -> int | None:
@@ -66,6 +76,7 @@ class IngressMiddleware:
         max_bytes: int = 65536,
         body_timeout: float = 5.0,
         max_active: int = 128,
+        duplicate_timeout: float = 6.0,
     ):
         if (
             type(max_active) is not int
@@ -73,10 +84,15 @@ class IngressMiddleware:
             or type(max_bytes) is not int
             or max_bytes < 1
             or not (0 < body_timeout < math.inf)
+            or not (0 < duplicate_timeout < math.inf)
         ):
             raise ValueError("Invalid request limits")
         self.app = app
         self._slots = threading.BoundedSemaphore(max_active)
+        self._queues: dict[tuple[object, bytes], _ChatQueue] = {}
+        self._guard = threading.Lock()
+        self._per_body = min(max_active, 64)
+        self.duplicate_timeout = duplicate_timeout
         self.max_bytes = max_bytes
         self.body_timeout = body_timeout
 
@@ -112,7 +128,8 @@ class IngressMiddleware:
             await self._reject(scope, receive, send, 503)
             return
         try:
-            await self._post(scope, receive, send)
+            with turn_budget():
+                await self._post(scope, receive, send)
         finally:
             self._slots.release()
 
@@ -120,7 +137,7 @@ class IngressMiddleware:
         try:
             declared = _declared_size(scope, self.max_bytes)
             # One deadline for the complete upload. It never wraps a payment.
-            with anyio.fail_after(self.body_timeout):
+            with anyio.fail_after(available(self.body_timeout)):
                 body = await self._read(receive, declared)
         except _Rejected as exc:
             status = exc.status
@@ -139,10 +156,50 @@ class IngressMiddleware:
                 payload, body = body, None
                 return {"type": "http.request", "body": payload, "more_body": False}
 
-            await self.app(scope, replay, send)
+            if scope.get("path") == "/chat":
+                await self._chat(scope, replay, send, hashlib.sha256(body).digest())
+            else:
+                await self.app(scope, replay, send)
             return
 
         await self._reject(scope, receive, send, status)
+
+    async def _chat(
+        self, scope: Scope, receive: Receive, send: Send, digest: bytes
+    ) -> None:
+        # Queue byte-identical requests before FastAPI allocates a worker thread.
+        # The token is part of the digest. No payload or response is shared and
+        # each caller still runs validation and the authoritative replay check.
+        key = (anyio.lowlevel.current_token(), digest)
+        with self._guard:
+            queue = self._queues.get(key)
+            if queue is None:
+                queue = self._queues[key] = _ChatQueue()
+            admitted = queue.users < self._per_body
+            if admitted:
+                queue.users += 1
+        if not admitted:
+            await self._reject(scope, receive, send, 503)
+            return
+
+        acquired = False
+        try:
+            # Stop waiting before entering the application. Never cancel a
+            # payment or reinterpret an application timeout as a queue timeout.
+            with anyio.move_on_after(available(self.duplicate_timeout)):
+                await queue.lock.acquire()
+                acquired = True
+            if acquired:
+                await self.app(scope, receive, send)
+            else:
+                await self._reject(scope, receive, send, 503)
+        finally:
+            if acquired:
+                queue.lock.release()
+            with self._guard:
+                queue.users -= 1
+                if queue.users == 0:
+                    del self._queues[key]
 
     @staticmethod
     async def _reject(scope: Scope, receive: Receive, send: Send, status: int) -> None:
@@ -152,5 +209,7 @@ class IngressMiddleware:
         if scope.get("http_version") in ("1.0", "1.1"):
             # Unread bytes from an early rejection must not survive on a reused socket.
             headers["Connection"] = "close"
-        reply = JSONResponse({"detail": _ERRORS[status]}, status_code=status, headers=headers)
+        reply = JSONResponse(
+            {"detail": _ERRORS[status]}, status_code=status, headers=headers
+        )
         await reply(scope, receive, send)
