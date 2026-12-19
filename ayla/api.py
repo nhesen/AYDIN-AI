@@ -9,7 +9,9 @@ import threading
 import time
 from pathlib import Path
 
+import anyio
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -109,6 +111,13 @@ app.add_middleware(IngressMiddleware)
 # Even a loopback account read can finish before the adjacent withdrawal gets
 # CPU time to claim its gate. Count the read itself against this short window.
 _CONSENT_WINDOW = 0.075
+# Admission wait is asynchronous so confirmations never monopolize the worker
+# pool while overlapping withdrawals are waiting to reach a session's gate.
+_HTTP_CONSENT_WINDOW = 0.25
+_BURST_WINDOW = 1.5
+_admission_lock = threading.Lock()
+_approvals = 0
+_last_burst = float("-inf")
 
 
 def _approval(raw, pending):
@@ -151,12 +160,12 @@ def _hold_withdrawal(turn, token_digest):
     return quote, status, account
 
 
-def _held_confirmation(turn, state, started):
+def _held_confirmation(turn, state, started, observed_quote):
     pending = state.get("pending")
     if not pending or not _approval(turn["message"], pending):
         return False
     remaining = _CONSENT_WINDOW - (time.monotonic() - started)
-    if remaining > 0:
+    if remaining > 0 and not observed_quote:
         time.sleep(remaining)
     # Wait for any overlapping refusal to finish validating, even across workers.
     with db.update("hold", key(turn["session_id"], pending["quote_request_id"])) as gate:
@@ -167,7 +176,7 @@ def _held_confirmation(turn, state, started):
     return True
 
 
-def process(turn, *, planner=None):
+def process(turn, *, planner=None, observed_quote=None):
     started = time.monotonic()
     rid = turn["request_id"]
     fp = key(turn["account_token"], turn["message"])
@@ -228,7 +237,14 @@ def process(turn, *, planner=None):
                 state["budget"] = planner.budget
         with observe_selection() as trace:
             result = recover(turn, account, state)
-            if result is None and _held_confirmation(turn, state, started):
+            if result is None and observed_quote and quote != observed_quote:
+                state.pop("pending", None)
+                result = say(
+                    "Təklif dəyişib və ya ləğv olunub. Yeni alış sorğusu göndərilmədi. "
+                    "Almaq istəyirsinizsə, paketi yenidən seçin.",
+                    "HP-06",
+                )
+            if result is None and _held_confirmation(turn, state, started, observed_quote):
                 result = say(
                     "Təsdiqdən əvvəlki mesajı dəqiqləşdirə bilmədim. Əvvəlki təklif qüvvədən düşdü. "
                     "Ödəniş edilmədi. Almaq istəyirsinizsə, paketi yenidən seçin.",
@@ -286,10 +302,52 @@ def readiness():
     return {"status": "ready"}
 
 
-@app.post("/chat")
-def chat(body: Turn):
-    result = process(body.model_dump())
+def chat(body: Turn, observed_quote=None):
+    result = process(body.model_dump(), observed_quote=observed_quote)
     return {k: result[k] for k in ("reply", "source_ids")}
+
+
+def _observed_quote(body):
+    # Admission can only delay or disallow an approval. All authorization still
+    # happens with fresh account data under the session lease inside process().
+    if withdraws_order(body.message):
+        return None
+    state = db.snapshot("chat", body.session_id)
+    if body.request_id in state.get("cache", {}):
+        return None
+    pending = state.get("pending")
+    if pending and _approval(body.message, pending):
+        return pending["quote_request_id"]
+    return None
+
+
+async def _admit_approval():
+    """Leave workers free to process reversals before accepting a burst of debits."""
+    global _approvals, _last_burst
+    began = time.monotonic()
+    with _admission_lock:
+        _approvals += 1
+        # With a large synchronized burst, a connection or queue delay can
+        # exceed the ordinary grace period. Extend the whole overlapping group.
+        if _approvals >= 8:
+            _last_burst = began
+    try:
+        await anyio.sleep(_HTTP_CONSENT_WINDOW)
+        with _admission_lock:
+            burst = _last_burst >= began or _approvals >= 8
+        if burst:
+            await anyio.sleep(max(0, began + _BURST_WINDOW - time.monotonic()))
+    finally:
+        with _admission_lock:
+            _approvals -= 1
+
+
+@app.post("/chat")
+async def receive_chat(body: Turn):
+    observed = await run_in_threadpool(_observed_quote, body)
+    if observed:
+        await _admit_approval()
+    return await run_in_threadpool(chat, body, observed)
 
 
 if transport.PRACTICE:

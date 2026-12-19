@@ -141,6 +141,18 @@ class EventIsolation(unittest.TestCase):
         self.api.process(self.hp.turn(self.sid, YES))
         self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
 
+    def test_waiting_confirmation_is_bound_to_the_observed_quote(self):
+        first, _ = self.quote()
+        self.api.process(self.hp.turn(self.sid, "Fikrimi dəyişdim. 2 GB al."))
+        self.calls.reset_mock()
+        answer = self.api.chat(
+            self.api.Turn(**self.hp.turn(self.sid, YES)), observed_quote=first["request_id"]
+        )
+        self.assertIn("HP-06", answer["source_ids"])
+        self.assertNotIn("HP-07", answer["source_ids"])
+        self.assertEqual([c.args[0] for c in self.calls.call_args_list], ["/account"])
+        self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
+
     def test_overlapping_cost_or_package_changes_require_fresh_terms(self):
         for text in ("Pulqabıma toxunma.", "Pulqabımdan maksimum 2 manat götür.",
                      "Yalnız mobil balansdan ödə.", "Büdcəmi iki manat azaltdım.", "2 GB al."):

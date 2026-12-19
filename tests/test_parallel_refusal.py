@@ -8,7 +8,7 @@ from tests import e2e
 from tests.load_chat import burst, cluster
 
 
-def exercise_refusals(backend, rounds=2):
+def exercise_refusals(backend, rounds=2, users=4):
     phrases = (
         "Yox, sifarişi ləğv et.",
         "Pulqabımdan maksimum 2 manat götür.",
@@ -19,7 +19,8 @@ def exercise_refusals(backend, rounds=2):
     with cluster(backend) as (hp, urls):
         for i in range(rounds):
             jobs, sessions, private = [], [], set()
-            for j, phrase in enumerate(phrases):
+            for j in range(users):
+                phrase = phrases[j % len(phrases)]
                 sid = hp.start("test", "split")
                 sessions.append(sid)
                 quote = hp.turn(sid, e2e.BUY)
@@ -49,6 +50,13 @@ class ParallelRefusalTests(unittest.TestCase):
     def test_sqlite(self):
         self.assertFalse(exercise_refusals("sqlite"))
 
+    def test_sqlite_approval_burst(self):
+        self.assertFalse(exercise_refusals("sqlite", rounds=1, users=50))
+
     @unittest.skipUnless(shutil.which("redis-server"), "requires redis-server")
     def test_redis(self):
         self.assertFalse(exercise_refusals("redis"))
+
+    @unittest.skipUnless(shutil.which("redis-server"), "requires redis-server")
+    def test_redis_approval_burst(self):
+        self.assertFalse(exercise_refusals("redis", rounds=1, users=50))
