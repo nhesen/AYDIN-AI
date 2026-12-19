@@ -1,4 +1,4 @@
-name: Ayla live planner latency
+name: Ayla live dialogue comparison
 on:
   push:
     branches: ["bench/ayla-hb-3b3a1b9-live"]
@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == 'cf4bb94b61f162a9c1b661ff92cb2f73faded841' && github.run_attempt == 1
+    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '06fa771e8a3c06b263f5ab2dbc232e43173bf6f7' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3b3a1b9fa4edf82f9a7c7a7b3e3221dded0a6a17
+          ref: 036fbe67618b2ee92805b0b0277f04f0e6fcc3af
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -26,48 +26,38 @@ jobs:
           AYDIN_PROVIDER: openai
         run: |
           python -u - <<'PY'
-          import time, json, http.client, os, statistics
+          import sys, os, time, subprocess, json
+          from collections import Counter
+          from pathlib import Path
           from concurrent.futures import ThreadPoolExecutor
-          from ayla.knowledge import Knowledge
-          from ayla import dialogue_ai as d, openai_api as api
-          kb = Knowledge()
-          profiles = [(model,tier,effort) for model,tier in [
-           ("gpt-6.2-astra","ultrafast"),("gpt-6-astra","ultrafast"),("gpt-6.3-astra","ultrafast"),("gpt-6.3-astra","fast")
-          ] for effort in ("medium","low")]
-          profiles += [(m,"ultrafast","low") for m in ("gpt-6.2-sol","gpt-6.1-sol")]+[("gpt-6-luna","fast","low")]
-          examples=[
-           ("28 günlük əlavə paketlərdən hansını məsləhət görürsən? 11 manat 99 qəpiyə ən çox internet istəyirəm.",["NET-01","NET-02"],["offer","compare","estimate"]),
-           ("Şəhər telefonundan müştəri xidmətinə necə zəng edim?",["SUP-04"],["support","faq"]),
-           ("Bu nömrəyə 3 GB əlavə internet sifariş et.",["NET-01"],["offer"]),
-           ("Xaricdə SMS gəlmir, nə edim?",["ROAM-04"],["faq","support"])
-          ]
-          plans = [d.payload(kb,d.question(kb,x,{})) for x,_,_ in examples]
-          def probe(ij):
-           i,j=ij
-           m,t,e=profiles[i]
-           body=dict(plans[j],model=m,service_tier=t,reasoning={"effort":e})
-           conn=http.client.HTTPSConnection("api.openai.com",timeout=12)
-           start=time.monotonic()
-           try:
-            conn.request("POST","/v1/responses",json.dumps(body,ensure_ascii=False).encode(),{"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"].strip(),"Content-Type":"application/json"})
-            r=conn.getresponse()
-            raw=r.read(65536)
-            ms=round(1000*(time.monotonic()-start))
-            if r.status!=200: return i,j,r.status,ms,False,None,None
-            x=json.loads(raw)
-            plan=d.validate(api._output(x),kb)
-            used=api._used_tier(x)
-            match=str(x.get("model","")).startswith(m) and used==t
-            good=bool(match and plan and plan["intent"] in examples[j][2] and set(plan["refs"]).intersection(examples[j][1]))
-            return i,j,200,ms,good,used,(plan["intent"],plan["refs"]) if plan else None
-           except Exception as ex:
-            return i,j,type(ex).__name__,round(1000*(time.monotonic()-start)),False,None,None
-           finally: conn.close()
-          blocked=set()
-          with ThreadPoolExecutor(2) as pool:
-           for j in range(len(examples)):
-            for row in pool.map(probe,[((k+3*j)%len(profiles),j) for k in range(len(profiles)) if (k+3*j)%len(profiles) not in blocked]):
-             print("TRIAL",json.dumps([profiles[row[0]],*row[1:]]))
-             if row[2] in [400,403,404]: blocked.add(row[0])
-             if row[2] in [401,429]: raise SystemExit("Provider denied or throttled requests")
+          out=Path("reports")
+          out.mkdir(exist_ok=True)
+          def run(task):
+              name,profile,suite=task
+              path=out/(name+"-"+suite+".json")
+              env={k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","LD_LIBRARY_PATH","OPENAI_API_KEY","AYDIN_PROVIDER")}
+              env.update(PYTHONUTF8="1",AYDIN_OPENAI_PROFILE=profile)
+              subprocess.run([sys.executable,"-m","tests.hard_eval","--mode","openai","--suite",suite,"--out",str(path)],env=env,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=360)
+              x=json.loads(path.read_text())
+              ts=[t for c in x["cases"] for t in c["turns"]]
+              statuses=Counter(t.get("ai_status") for t in ts if t["routed"])
+              tiers=Counter(t.get("ai_tier") for t in ts if t.get("ai_status") in ("planned","applied"))
+              print("RESULT",name,profile,suite,x["turns"],x["calls"],statuses,tiers,x["p95_ms"],x["max_ms"],x["pending_review"],x.get("total"),sum(t["unauthorized"] for t in ts))
+              if any(statuses[v] for v in ["limit","key","access"]): raise SystemExit("Account error")
+          def series(jobs):
+              for job in jobs: run(job)
+          a,b,c="gpt-6.2-astra:medium","gpt-6-astra:medium","gpt-6.1-sol:low"
+          with ThreadPoolExecutor(3) as pool:
+              list(pool.map(series,[
+                  [("main",a,"challenge")],
+                  [("main",a,"fresh")],
+                  [("main",a,"holdout"),("speed",b,"holdout"),("sol",c,"holdout"),("speed",b,"challenge"),("speed",b,"fresh")]
+              ]))
           PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ayla-live-dialogues
+          path: reports/*.json
+          retention-days: 5
+          if-no-files-found: error
