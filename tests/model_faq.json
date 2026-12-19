@@ -1,0 +1,354 @@
+[
+  {
+    "id": 1,
+    "keywords": "tarif dəyişəndə ayrıca alınmış internet paketi qalır",
+    "choices": [
+      "TAR-06",
+      "TAR-03",
+      "TAR-02",
+      "GEN-01"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 2,
+    "keywords": "gündəlik interneti saxla yenilənməni dayandır",
+    "choices": [
+      "NET-15",
+      "NET-10",
+      "NET-14",
+      "NET-07"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 3,
+    "keywords": "ilk eSIM dublikatı qiyməti güzəşt",
+    "choices": [
+      "ESIM-06",
+      "ESIM-05",
+      "ESIM-04",
+      "ESIM-08"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 4,
+    "keywords": "tarif bonusları növbədən əvvəl yenilə sıfırlanır",
+    "choices": [
+      "TAR-06",
+      "TAR-05",
+      "NET-26",
+      "TAR-03"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 5,
+    "keywords": "şəhər telefonundan fakturasız xətt üçün müştəri xidməti",
+    "choices": [
+      "SUP-03",
+      "SUP-05",
+      "SUP-04",
+      "SUP-02"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 6,
+    "keywords": "mobil nömrə ilə Bluetooth qulaqlığın əlaqələndirilməsi",
+    "choices": [
+      "BAL-01",
+      "ESIM-01",
+      "GEN-04",
+      "NET-25"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 7,
+    "keywords": "həftəlik 2 GB ləğv edəndə qalıq silinir dərhal",
+    "choices": [
+      "NET-07",
+      "NET-10",
+      "NET-09",
+      "NET-11"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 8,
+    "keywords": "rominq gələn qısa mesajlar çatmır yaddaş",
+    "choices": [
+      "ROAM-02",
+      "BAL-03",
+      "ROAM-03",
+      "ROAM-04"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 9,
+    "keywords": "mobil balansı xaricdən SMS ilə soruşmaq",
+    "choices": [
+      "PAY-05",
+      "BAL-02",
+      "ROAM-04",
+      "BAL-04"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 10,
+    "keywords": "tarifdaxili dəqiqə başqa tarif Azercell",
+    "choices": [
+      "TAR-01",
+      "DM-05",
+      "GEN-03",
+      "TAR-08"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 11,
+    "keywords": "şəxsi nömrədə Yandex Plus ilk pulsuz ayı təkrar istifadə",
+    "choices": [
+      "YAN-01",
+      "KIN-02",
+      "YAN-02",
+      "KIN-04"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 12,
+    "keywords": "bir həftəlik mobil internet şirkət nömrəsi 2 GB",
+    "choices": [
+      "NET-10",
+      "NET-24",
+      "NET-09",
+      "DM-02"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 13,
+    "keywords": "Gürcüstan rouminqində 1 GB üçün bu gün dəqiq qiymət",
+    "choices": [
+      "ROAM-04",
+      "ROAM-03",
+      "NET-01",
+      "ROAM-02"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 14,
+    "keywords": "eyni vaxtda saatlıq limitsiz internet və aylıq paket",
+    "choices": [
+      "NET-17",
+      "NET-25",
+      "NET-18",
+      "NET-16"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 15,
+    "keywords": "mənim adıma olmayan nömrə dublikat etibarnamə",
+    "choices": [
+      "SIM-01",
+      "ESIM-05",
+      "SIM-03",
+      "MIG-01"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 16,
+    "keywords": "nömrə bağlanandan sonra deaktivasiyaya qədər vaxt",
+    "choices": [
+      "LINE-04",
+      "LINE-01",
+      "LINE-05",
+      "LINE-03"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 17,
+    "keywords": "DigiMax 3 GB açar sözü tarif 14 gün",
+    "choices": [
+      "NET-01",
+      "DM-03",
+      "NET-24",
+      "DM-07"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 18,
+    "keywords": "danışıq kartından istifadə edilib yoxla seriya nömrəsi",
+    "choices": [
+      "PAY-06",
+      "BAL-02",
+      "BAL-05",
+      "PAY-04"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 19,
+    "keywords": "bir aylıq internetdə avtomatik yenilənməni ləğv et qalıq itməsin",
+    "choices": [
+      "NET-29",
+      "NET-14",
+      "NET-07",
+      "NET-10"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 20,
+    "keywords": "başqa cihazda eSIM itmiş QR kod profil silinməsin",
+    "choices": [
+      "ESIM-10",
+      "ESIM-05",
+      "ESIM-06",
+      "ESIM-04"
+    ],
+    "answer": 2
+  },
+  {
+    "id": 21,
+    "keywords": "nömrənin operatoru prefiksə görə bilinir",
+    "choices": [
+      "BAL-03",
+      "SUP-03",
+      "GEN-04",
+      "GEN-03"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 22,
+    "keywords": "təhsil paketində Teams fayl göndərmək",
+    "choices": [
+      "NET-20",
+      "NET-22",
+      "NET-19",
+      "NET-21"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 23,
+    "keywords": "xaricdə arxa planda internet işləməsi əlavə pul",
+    "choices": [
+      "ROAM-06",
+      "ROAM-01",
+      "ROAM-05",
+      "NET-30"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 24,
+    "keywords": "telefon zəmanət müddəti ekran sındı təmir",
+    "choices": [
+      "NET-30",
+      "SUP-04",
+      "ESIM-01",
+      "SIM-01"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 25,
+    "keywords": "abunəçi dəstəyinə elektron məktub ünvanı",
+    "choices": [
+      "SUP-01",
+      "SUP-02",
+      "SUP-05",
+      "SUP-06"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 26,
+    "keywords": "eyni anda iki internet paketi hansı avtomatik yenilənir",
+    "choices": [
+      "NET-25",
+      "NET-24",
+      "NET-26",
+      "NET-18"
+    ],
+    "answer": 1
+  },
+  {
+    "id": 27,
+    "keywords": "paketdən kiçiyinə keçid istifadə edilən faiz həddi",
+    "choices": [
+      "NET-25",
+      "NET-08",
+      "NET-01",
+      "NET-24"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 28,
+    "keywords": "tarif DigiMax Günlük əl ilə təzələmə",
+    "choices": [
+      "DM-01",
+      "TAR-06",
+      "NET-14",
+      "TAR-07"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 29,
+    "keywords": "kinoteatr biletlərinin geri qaytarılması",
+    "choices": [
+      "KIN-01",
+      "KIN-04",
+      "KIN-02",
+      "VAS-08"
+    ],
+    "answer": 0
+  },
+  {
+    "id": 30,
+    "keywords": "ASAN İmza eSIM PIN səhv PUK kod",
+    "choices": [
+      "ESIM-05",
+      "PAY-06",
+      "ESIM-10",
+      "ID-02"
+    ],
+    "answer": 3
+  },
+  {
+    "id": 31,
+    "keywords": "SMS Balans oyununa gündəlik ödəniş cavab haqqı",
+    "choices": [
+      "BAL-04",
+      "BAL-07",
+      "BAL-02",
+      "VAS-08"
+    ],
+    "answer": 4
+  },
+  {
+    "id": 32,
+    "keywords": "mobil nömrədən zəng etmədən balansı pulsuz öyrənmək",
+    "choices": [
+      "BAL-05",
+      "SUP-03",
+      "BAL-02",
+      "BAL-01"
+    ],
+    "answer": 4
+  }
+]

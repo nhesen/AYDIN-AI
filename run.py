@@ -228,14 +228,30 @@ def main():
     parser.add_argument("--service-port", type=port_number, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--openai", action="store_true", help="OpenAI ilə başlat")
-    parser.add_argument("--check-openai", action="store_true", help="Bir OpenAI sorğusu ilə yoxla və çıx")
+    parser.add_argument(
+        "--check-openai", action="store_true", help="Bir OpenAI sorğusu ilə yoxla və çıx"
+    )
+    parser.add_argument(
+        "--best-measured",
+        action="store_true",
+        help="Yerli canlı sınağın nəticəsinə görə OpenAI profilini seç",
+    )
     args = parser.parse_args()
     if hasattr(signal, "SIGTERM"):
         signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
-        if args.check_openai:
-            return check_openai()
-        start(args)
+        profile = os.getenv("AYDIN_OPENAI_PROFILE")
+        if args.best_measured:
+            from tools.compare_openai import measured_winner
+
+            model, tier, effort = measured_winner()
+            profile = f"{model}:{effort}"
+            args.openai = True
+            print(f"Canlı sınaq üzrə seçim · {model} · {tier} · {effort}", flush=True)
+        with temporary_environment(AYDIN_OPENAI_PROFILE=profile):
+            if args.check_openai:
+                return check_openai()
+            start(args)
     except KeyboardInterrupt:
         return 0
     except (RuntimeError, OSError, ValueError) as exc:

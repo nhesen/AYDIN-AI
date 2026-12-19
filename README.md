@@ -16,7 +16,7 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 | `OPENAI.cmd` və ya `ULTRAFAST.cmd` | GPT-6.2 Astra | [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) | `.\OPENAI.cmd --check-openai` |
 | `FAST.cmd` | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | [Fast](https://developers.openai.com/api/docs/guides/fast-mode) | `.\FAST.cmd --check-openai` |
 
-`BASLA.cmd` mühitdə verdiyin seçimləri saxlayır. Cədvəldəki skriptlər isə göstərilən modeli və rejimi seçir. Hər iki rejimdə `reasoning.effort=low` tətbiq olunur. Rejimi dəyişmək üçün serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejim avtomatik dəyişmir.
+`BASLA.cmd` mühitdə verdiyin seçimləri saxlayır. Cədvəldəki skriptlər isə göstərilən modeli və rejimi seçir. Standart düşünmə səviyyəsi `low`-dur. Mühitdə `AYDIN_OPENAI_PROFILE` verildikdə həmin profilin modeli, rejimi və səviyyəsi üstünlük qazanır. Rejimi dəyişmək üçün serveri Ctrl+C ilə bağla və uyğun faylı aç. Rejim avtomatik dəyişmir.
 
 Tətbiq açılarkən OpenAI-yə sorğu göndərilmir. [OpenAI API istifadəsi](https://developers.openai.com/api/docs/quickstart) ayrıca ödənişlidir. Cədvəldəki yoxlama əmrlərinin hər biri serveri başlatmadan və keşdən istifadə etmədən bir sorğu göndərir. Nəticədə model, tələb edilən rejim, API-nin bildirdiyi faktiki rejim və gözləmə vaxtı görünür. API rejimi bildirməyibsə, nəticədə bu da qeyd olunur.
 
@@ -25,6 +25,39 @@ Aylanın mənbəni necə seçdiyini tətbiqdə də yoxlaya bilərsən.
 1. Ana səhifənin aşağısında **OpenAI sınağı** düyməsini aç.
 2. **DigiMax sualını sına** düyməsinə bas. Yeni söhbətdə “DigiMax tarifini yeniləmək istəyirəm” mesajı göndərilir.
 3. Model uyğun bölməni tapanda cavabın altında **Mənbəni OpenAI seçdi** qeydi, bölmənin kodu, gözləmə vaxtı və API-nin bildirdiyi rejim görünür. Əvvəlki seçim keşdən götürülübsə, bu ayrıca göstərilir. Mövzu aydın olmayanda Ayla əlavə sual verə bilər.
+
+### Modellərin və düşünmə səviyyələrinin müqayisəsi
+
+`MODEL_TEST.cmd` pəncərəsində üç əsas seçim var.
+
+1. Qısa sınaq 4 sualı 12 fərqli parametrlə yoxlayır. Ən çox 48 ödənişli sorğu gedir.
+2. Tam sınaq 32 sualla ən çox 384 ödənişli sorğu göndərir. Nəticəni müqayisə etmək üçün bu seçim daha etibarlıdır.
+3. Ayla-nı yerli ölçmədə ən yaxşı nəticəni göstərən parametrlərlə açır. Əvvəlcə bitmiş tam sınağa, o yoxdursa, bitmiş qısa sınağa baxır. Heç bir uyğun nəticə yoxdursa, tətbiq açılmır. Bu seçim adi işəsalma parametrlərini dəyişmir.
+
+Müqayisə yalnız əvvəlcədən hazırlanmış açıq suallardan və bilik bazasının ümumi bölmələrindən istifadə edir. API açarını gizli terminal sahəsinə daxil et və ya `OPENAI_API_KEY` dəyişənində saxla. Cavabların yalnız seçdiyi nömrə, sorğu statusu, rejim və vaxt ölçmələri yerli hesabatda saxlanılır. REST sorğuları bir-bir göndərilir. Tətbiqdəki kimi hər sorğu üçün yeni HTTPS bağlantısı açılır. Hər sualda modellərin sırası dəyişir.
+
+Sıralama üçün bütün sualları etibarlı formatda və tələb olunan faktiki rejimdə cavablandırmaq lazımdır. Əsas meyar 2,4 saniyə ərzində düzgün seçim sayıdır. Sonra ümumi düzgün cavab sayı, P95 və median vaxt müqayisə olunur. Bu hədd 3 saniyəlik yarış hədəfi daxilində tətbiq və hesab xidməti üçün 0,6 saniyə saxlayır. Tətbiqin özünü və hesab xidmətini də ayrıca ölçmək lazımdır.
+
+- Planı ödənişsiz görmək üçün `python tools/compare_openai.py` işlət.
+- Qısa sınağı `python tools/compare_openai.py --live`, tam sınağı `python tools/compare_openai.py --live --full` başlayır.
+- Nəticələr `.runtime/compare_openai.html` və `.runtime/compare_openai_full.html` fayllarında, həmçinin eyniadlı JSON fayllarında olur. Təkrar işəsalma həmin sınağın fayllarını yeniləyir.
+- Yerli ölçmədə seçilmiş model üçün `python run.py --best-measured` işlət. Dəqiq model seçimi üçün `AYDIN_OPENAI_PROFILE` verilə bilər. Məsələn, PowerShell-də `$env:AYDIN_OPENAI_PROFILE="gpt-6.2-astra:medium"` yazıb `python run.py --openai` işlət. Sonra `Remove-Item Env:AYDIN_OPENAI_PROFILE` ilə bu seçimi sil.
+
+#### İlkin keyfiyyət sınağı
+
+Hər model və düşünmə səviyyəsi 16 suallıq 5 bloku cavablandırıb. İlk 32 tapşırıq mənbə seçimi, qalan 48 tapşırıq isə paket, büdcə, razılıq və təhlükəsizlik üzrə variantlı suallardır. `tests/model_faq.json` mənbə seçimlərini, `tests/model_runs.json` isə digər sualları, cavab açarını, model cavablarını və vaxtları saxlayır. Bu fayllar işləyən tətbiqin cavablarına təsir etmir.
+
+| Model | Uyğun API rejimi | Low | Medium | High |
+| --- | --- | ---: | ---: | ---: |
+| GPT-6 Astra | Ultrafast | 11,54 s | 17,25 s | 15,29 s |
+| GPT-6.2 Astra | Ultrafast | 12,51 s | 10,01 s | 14,32 s |
+| GPT-6.3 Astra | Fast | 14,98 s | 12,51 s | 13,41 s |
+| GPT-6.1 Sol | Ultrafast | 9,50 s | — | — |
+| GPT-6.2 Sol | Ultrafast | 9,74 s | — | — |
+| GPT-6 Luna | Fast | 10,06 s | — | — |
+
+Cədvəldə hər seçim üzrə beş blokun ümumi iş müddəti göstərilir. Agentlərin vaxtına alət və növbə müddəti də daxildir. Hər seçim bir dəfə sınaqdan keçirilib. Luna 44/80, qalan 11 seçim hərəsi 80/80 düzgün cavab verib. Canlı OpenAI API və tək sorğunun müddəti burada ölçülməyib. Göstərilən rejimlər API ilə ayrıca sınaq üçündür. [Ultrafast](https://developers.openai.com/api/docs/guides/ultrafast-mode) və [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) sənədlərində dəstəklənən seçimlər göstərilir. Nəticələrdən HackProp balı hesablamaq olmur.
+
 
 ### Qwen ilə lokal iş
 
@@ -141,7 +174,7 @@ Eyni suallar, eyni HackProp simulyatoru və söndürülmüş Ollama ilə [ilk ve
 
 Əlavə sınaqlar kodun təkmilləşdirilməsində istifadə olunub. Bu nəticələr gizli yarış balını ölçmür. Ssenariləri köhnə versiya ilə təkrarlamaq üçün `python tests/scenarios.py --root ../old-release` işlət. Uğursuz sınaqda çıxış kodu sıfırdan fərqli olur.
 
-Linux-da Python 3.10, 3.11 və 3.12 ilə 118 modul və 14 inteqrasiya testi keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
+Linux-da Python 3.10, 3.11 və 3.12 ilə 128 modul və 14 inteqrasiya testi keçdi. OpenAI bağlantısının formatını, cavab seçimini və xəta hallarını süni API cavabları ilə yoxladıq. Canlı API üçün şəxsi açarla ayrıca sınaq lazımdır. SQLite və ayrıca Redis ilə hesab nəticələri eyni oldu. İnterfeys sınağı 12 hesabı, paket seçimi 10 080 kombinasiyanı və 6 ayrıca halı əhatə edir. Chromium-da 1440×900, 390×844, 320×640 və 844×390 ölçülərində alış və imtina axınları yoxlanıldı.
 
 ### Modelləri ayrıca ölçmək
 
@@ -165,6 +198,7 @@ Təşkilatçıdan verilmiş hesab xidmətinin baza ünvanını `HP_URL` kimi tə
 | `AYDIN_STATE_DIR` | Tək prosesdə yazıla bilən SQLite qovluğu |
 | `AYDIN_PROVIDER` | `openai` və ya `qwen`. Birbaşa Uvicorn ilə işə salanda seçim verilməyibsə, açar olduqda OpenAI, əks halda Qwen seçilir. |
 | `AYDIN_OPENAI_MODE` | Standart `ultrafast` rejimi `gpt-6.2-astra` modelini seçir. `fast` rejimi `gpt-6.3-astra` modelini seçir. |
+| `AYDIN_OPENAI_PROFILE` | Könüllü seçim, məsələn `gpt-6.2-astra:medium`. Rejim modelə uyğun seçilir. |
 | `OPENAI_API_KEY` | Serverdə OpenAI sorğuları üçün istifadə olunur. `run.py` açarı interaktiv terminalda gizli qəbul edə bilir. |
 | `AYDIN_OLLAMA` | Qwen rejimində `auto` lokal modeli yoxlayır. `off` seçildikdə yalnız qaydalar və mətn axtarışı işləyir. |
 | `AYDIN_WARMUP=1` | Qwen-i arxa planda hazırlayır. `MODEL.cmd` bunu özü təyin edir |

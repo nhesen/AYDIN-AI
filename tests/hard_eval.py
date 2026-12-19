@@ -177,6 +177,8 @@ def run(mode, suite="challenge"):
             )
         )
         os.environ.pop("REDIS_URL", None)
+        if mode == "offline":
+            os.environ.pop("AYDIN_OPENAI_PROFILE", None)
         if mode == "openai":
             from run import openai_key
 

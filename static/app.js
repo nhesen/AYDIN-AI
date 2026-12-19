@@ -167,7 +167,7 @@ function scenarios(){
  return `<button class="choice ${current.fixture===f?'active':''}" aria-pressed="${current.fixture===f}" data-fix="${esc(f)}"><span>${esc(name)}</span>${current.fixture===f?icon('check'):''}</button>`}).join('')}</div>`)
 }
 function demo(){draw('HackProp demosu',`<div class="about"><img src="${avatarURL}" alt=""><h3>AYDIN AI · Ayla</h3><p>Azercell abunəçiləri üçün virtual köməkçi konsepti</p></div>
- ${HP.provider==='openai'?`<h3 class="group">${esc(HP.ai_model)} · ${HP.ai_mode==='ultrafast'?'Ultrafast':'Fast'}</h3>
+ ${HP.provider==='openai'?`<h3 class="group">${esc(HP.ai_model)} · ${HP.ai_mode==='ultrafast'?'Ultrafast':'Fast'} · ${esc(HP.ai_effort||'low')}</h3>
  <p>Bir neçə mənbə uyğun gələndə OpenAI mövzuya ən yaxın bölməni seçir. Nümunəni ayrıca söhbətdə sınayın. İlk sorğu API balansından ödəniş tələb edə bilər. Eyni mənbə seçimi beş dəqiqə yadda saxlanır.</p>
  <div class="stack">${button('tryOpenAI','DigiMax sualını sına','chat','primary')}</div>`:''}
  <p>Ayla HackProp hesab xidmətindən və bilik bazasından istifadə edir. Paketlər bölməsində büdcəni dəyişib alışdan sonra nə qədər vəsait qalacağını görə bilərsiniz.</p>

@@ -170,7 +170,11 @@ if transport.PRACTICE:
             "tariffs": TARIFFS,
             "sources": refs,
             "provider": KB.ai.provider,
-            **({"ai_model": KB.ai.model, "ai_mode": KB.ai.tier} if KB.ai.provider == "openai" else {}),
+            **(
+                {"ai_model": KB.ai.model, "ai_mode": KB.ai.tier, "ai_effort": KB.ai.effort}
+                if KB.ai.provider == "openai"
+                else {}
+            ),
         }
 
     def practice_turn(payload):

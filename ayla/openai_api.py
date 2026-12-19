@@ -19,6 +19,20 @@ from contextvars import ContextVar
 DEFAULT_TIER = "ultrafast"
 PROFILES = {"fast": "gpt-6.3-astra", "ultrafast": "gpt-6.2-astra"}
 MODEL = PROFILES[DEFAULT_TIER]
+MEASURED_PROFILES = tuple(
+    (model, tier, effort)
+    for effort in ("low", "medium", "high")
+    for model, tier in (
+        ("gpt-6-astra", "ultrafast"),
+        ("gpt-6.2-astra", "ultrafast"),
+        ("gpt-6.3-astra", "fast"),
+    )
+) + (
+    ("gpt-6.2-sol", "ultrafast", "low"),
+    ("gpt-6.1-sol", "ultrafast", "low"),
+    ("gpt-6-luna", "fast", "low"),
+)
+
 CHAT_LIMIT = 2.4
 _POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="faq")
 
@@ -28,6 +42,18 @@ def configured_tier():
     if tier not in PROFILES:
         raise ValueError("AYDIN_OPENAI_MODE üçün fast və ya ultrafast seçin.")
     return tier
+
+
+def configured_profile():
+    # Explicit benchmark selection is scoped to the child process. No implicit switching.
+    selected = os.getenv("AYDIN_OPENAI_PROFILE", "").strip().lower()
+    if selected:
+        for model, tier, effort in MEASURED_PROFILES:
+            if selected == f"{model}:{effort}":
+                return model, tier, effort
+        raise ValueError("AYDIN_OPENAI_PROFILE üçün dəstəklənən model və səviyyə seçin.")
+    tier = configured_tier()
+    return PROFILES[tier], tier, "low"
 
 
 def _used_tier(data):
@@ -56,13 +82,13 @@ def observe_selection():
         _attempt.reset(token)
 
 
-def _body(keywords, excerpts, tier):
+def _body(keywords, excerpts, tier, model=None, effort="low"):
     options = [{"number": i, "excerpt": s[:260]} for i, s in enumerate(excerpts, 1)]
     return {
-        "model": PROFILES[tier],
+        "model": model or PROFILES[tier],
         "service_tier": tier,
         "store": False,
-        "reasoning": {"effort": "low"},
+        "reasoning": {"effort": effort},
         "max_output_tokens": 768,  # Includes reasoning tokens. The visible answer is one number in JSON.
         "instructions": _INSTRUCTIONS,
         "input": json.dumps({"keywords": keywords[:280], "options": options}, ensure_ascii=False),
@@ -111,7 +137,7 @@ def _parse(data, count):
     return i if type(i) is int and 0 <= i <= count else None
 
 
-def _request(keywords, excerpts, tier, timeout):
+def _request(keywords, excerpts, tier, timeout, model=None, effort="low"):
     key = os.getenv("OPENAI_API_KEY", "").strip()
     if not key or not key.isascii() or not key.isprintable() or " " in key:
         return None, "key", None
@@ -119,7 +145,9 @@ def _request(keywords, excerpts, tier, timeout):
     conn = None
     try:
         conn = http.client.HTTPSConnection("api.openai.com", timeout=timeout)
-        payload = json.dumps(_body(keywords, excerpts, tier), ensure_ascii=False).encode("utf-8")
+        payload = json.dumps(_body(keywords, excerpts, tier, model, effort), ensure_ascii=False).encode(
+            "utf-8"
+        )
         conn.request(
             "POST",
             "/v1/responses",
@@ -158,8 +186,7 @@ class OpenAISelector:
     embed_model = ""
 
     def __init__(self):
-        self.tier = configured_tier()
-        self.model = PROFILES[self.tier]
+        self.model, self.tier, self.effort = configured_profile()
         self.enabled = True
         self._cache = {}
         self._lock = threading.Lock()
@@ -193,7 +220,15 @@ class OpenAISelector:
         # A socket timeout alone does not limit DNS + TLS + read time together.
         # Keep the slot occupied until the worker exits, even on a late response.
         try:
-            work = _POOL.submit(_request, query, list(candidates.values()), self.tier, CHAT_LIMIT)
+            work = _POOL.submit(
+                _request,
+                query,
+                list(candidates.values()),
+                self.tier,
+                CHAT_LIMIT,
+                self.model,
+                self.effort,
+            )
         except RuntimeError:
             self._gate.release()
             if trace is not None:
@@ -224,17 +259,19 @@ class OpenAISelector:
 
 def smoke_test() -> tuple[bool, str]:
     """One un-cached control question. Report observed timing and service tier."""
-    tier = configured_tier()
+    model, tier, effort = configured_profile()
     start = time.monotonic()
     choice, status, used = _request(
         "şəhər telefonu müştəri xidməti",
         ["Rominqdə SMS qəbulu", "Şəhər telefonundan müştəri xidmətinə zəng", "Balans bildirişinin dili"],
         tier,
         timeout=12,
+        model=model,
+        effort=effort,
     )
     elapsed = time.monotonic() - start
     metrics = (
-        f"{PROFILES[tier]} · tələb edilən rejim {tier} · "
+        f"{model} · {effort} · tələb edilən rejim {tier} · "
         f"API-nin bildirdiyi rejim {used or 'göstərilməyib'} · {elapsed:.2f} s"
     )
     if choice == 2:
