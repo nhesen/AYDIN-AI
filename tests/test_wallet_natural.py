@@ -35,6 +35,19 @@ class WalletNaturalTests(unittest.TestCase):
         self.ask("Bəli.")
         self.charge.assert_not_called()
 
+    def test_mobile_reserve_gets_a_relevant_acknowledgement(self):
+        answer = self.ask("Mobil balansımda 2 manat saxla.")
+        self.assertIn("2,00 AZN qalması şərtini qeyd etdim", answer["reply"])
+        self.assertIn("HP-06", answer["source_ids"])
+        self.assertEqual(self.state["reserve_mobile"], 200)
+        self.assertNotIn("pending", self.state)
+        self.charge.assert_not_called()
+        answer = self.ask("Dörd manat konturumu saxla, pulqabıma toxunma.")
+        self.assertIn("4,00 AZN", answer["reply"])
+        self.assertIn("Pulqabından istifadə bağlıdır", answer["reply"])
+        self.assertIs(self.state["wallet"], False)
+        self.assertNotIn("offer", self.ask("3 GB paket al."))
+
     def test_qualified_wallet_permission_across_word_orders(self):
         for question, limit in (
             ("Yalnız 2 manat pulqabımdan çıx.", 200),

@@ -1098,6 +1098,7 @@ def _respond(turn, a, state, decision):
         r"(?:vere|odeye|xercleye) bilerem|(?:[ae] )?(?:qeder|kimi)\b)"
     )
     cap = wallet_limit = None
+    changes = {}
     if (
         purchase_topic
         or is_offer_context
@@ -1208,6 +1209,19 @@ def _respond(turn, a, state, decision):
             )
     elif wallet_permission(s, raw):
         state["wallet"] = True
+
+    if "reserve_mobile" in changes and not (prior or purchase_topic or has(_ORDER)):
+        detail = ""
+        if not state.get("wallet", True):
+            detail = " Pulqabından istifadə bağlıdır."
+        elif state.get("wallet_limit") is not None:
+            detail = f" Pulqabından ən çox {money(state['wallet_limit'])} istifadə oluna bilər."
+        return say(
+            f"Mobil balansda ən azı {money(state['reserve_mobile'])} qalması şərtini qeyd etdim."
+            + detail + " Hansı paketi istəyirsiniz?",
+            "HP-05", "HP-06",
+            suggestions=[COMPARE],
+        )
 
     if (
         (prior or purchase_topic)
