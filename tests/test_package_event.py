@@ -33,7 +33,7 @@ class PackageEventTests(unittest.TestCase):
             "tests/hard/plans.json",
             ".github/build.yml",
             "ayla/temp.py",
-            "static/dev.log",
+            "NEBZ_App/dev.log",
         ):
             path = self.source / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -80,7 +80,7 @@ class PackageEventTests(unittest.TestCase):
 
     def test_missing_secret_or_unreviewed_snapshot_is_not_published(self):
         for name, payload in (
-            ("static/index.html", None),
+            ("NEBZ_App/index.html", None),
             (".env.example", b"OPENAI_API_KEY=secret"),
             ("data/knowledge.sqlite3", b"other database"),
         ):

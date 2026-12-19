@@ -7,7 +7,7 @@ HackProp 2026 üçün Azərbaycan dilində fakturasız xətt köməkçisi. Ayla 
 1. ZIP faylını ayrıca qovluğa çıxar və ya repozitoriyanı klonla. Python 3.10 və ya daha yeni versiya lazımdır.
 2. **BASLA.cmd** faylını aç. Standart seçim **GPT-6 Luna · Fast · Low** rejimidir. OpenAI açarın yoxdursa, **LOCAL.cmd** ilə başla. İlk işə salmada hər iki skript Python paketlərini internetdən quraşdırır.
 3. OpenAI rejimində `OPENAI_API_KEY` təyin edilməyibsə, terminal açarı istəyəcək. Öz açarını daxil edib Enter bas. Yazdığın simvollar görünmür. Açar yalnız həmin sessiyada istifadə olunur və fayla yazılmır. Açarı söhbətə, skriptə və ya GitHub-a əlavə etmə.
-4. Lokal hesab xidməti və tətbiq birlikdə başlayır. Brauzer avtomatik açılmasa [Ayla](http://127.0.0.1:8080/) səhifəsinə keç. Serveri dayandırmaq üçün terminalda Ctrl+C bas. Lokal demonu yenidən başladanda sınaq hesabları ilkin vəziyyətə qayıdır.
+4. Lokal hesab xidməti və tətbiq birlikdə başlayır. Brauzer avtomatik açılmasa [NƏBZ](http://127.0.0.1:8080/) səhifəsinə keç. Serveri dayandırmaq üçün terminalda Ctrl+C bas. Lokal demonu yenidən başladanda sınaq hesabları ilkin vəziyyətə qayıdır.
 
 **İlkin və yekun qiymətləndirmədə** [EVENT.cmd](EVENT.cmd) işə salınır. Bu rejim lokal veb-demo açmır. [Qiymətləndirmə serveri](#qiymətləndirmə-serveri) bölməsində server və təhvil ünvanları izah olunub.
 
@@ -94,34 +94,15 @@ python3 -m venv .venv
 - Açar təyin edilmiş olsa belə, lokal işləmək üçün `AYDIN_PROVIDER=qwen` seç və `--openai` parametrini vermə. Windows-da `LOCAL.cmd` bunu özü edir.
 - Portlar məşğuldursa, `run.py` əmrinə `--port 8081 --service-port 8766` əlavə et. Lokal demo üçün `HP_URL` boş qalmalıdır.
 
-## Ayla ilə söhbət
+## NƏBZ mobil interfeysi
 
-Ana səhifədə mobil balans, pulqabı və cari tarif görünür. Göz işarəsi ana səhifədəki məbləğləri gizlədir. **Ətraflı** düyməsi tarifin şərtlərini açır. İnternet, dəqiqə və SMS rəqəmləri tarifə daxil olan həcmlərdir. Son aktiv əlavə paketin istifadəsi **Əlavə internetim** bölməsində göstərilir.
+Lokal demo serverinin ana səhifəsi [NƏBZ App](NEBZ_App/index.html) tətbiqini açır. Faylı birbaşa brauzerdə də açmaq olar. Günəş və ay düyməsi açıq və tünd görünüşü dəyişir. Söhbət, hesab və paket alışları brauzerdə nümunə məlumatlarla işləyir. Səhifəni yeniləmək demo hesabını sıfırlayır. Səsli rejim nümunədir.
 
-Sualını ana səhifədə yaz və ya **Ayla** düyməsi ilə söhbəti aç. Telefonda **Əsas**, **Paketlər**, **Ayla**, **Dəstək** və **Hesabım** aşağı menyudadır. **Xidmətlər** bölməsindəki **Hamısı** düyməsi və yazı sahəsinin yanındakı **+** eyni siyahını açır.
-
-**Paketlər** bölməsində müddəti, büdcəni və pulqabı seçimini dəyişərək alışdan sonrakı qalığı müqayisə et. **Bölünmüş ödəniş** bölməsindəki **Sınağa başla** düyməsi ayrıca hesabda 3 GB üçün təklif yaradır. Sınaq alışı ayrıca təsdiq tələb edir. Əvvəlki söhbətlərə tarixçə düyməsindən qayıda bilərsən.
-
-## İki dəqiqəlik sınaq
-
-| Addım | Nəyi yoxlayırıq |
-| --- | --- |
-| Yeni söhbətdə “3 GB alsam, nə qədər qalar?” yaz | Mobil balansda 6 ₼, pulqabında 5 ₼ var. Proqnoz 0 ₼ və 2 ₼ göstərir. Hesab dəyişmir. |
-| “3 GB əlavə internet paketi al” yaz | 28 gün, 9 ₼, avtomatik yenilənmə, 6 ₼ mobil balans və 3 ₼ pulqabı bölgüsü görünür. |
-| “Təsdiq edirəm” düyməsini seç | Bir paket aktivləşir. Hesabda 0 ₼ və 2 ₼ qalır. Əsas tarif dəyişmir. |
-| Yeni söhbətdə təkrar təklif al, “Pulqabımdan istifadə etmə” seç və “Bəli” yaz | Təklif qüvvədən düşür. 3 ₼ çatmır. Balanslar 6 ₼ və 5 ₼ qalır. |
-| “3 GB al” yaz, sonra “Aktivləşdirməyin” və “Bəli” göndər | İmtina təklifi bağlayır. Mobil balans və pulqabı dəyişmir. |
-| “Pulqabımdan 2 manata qədər xərcləyə bilərsən” yaz, sonra 3 GB istə | Pulqabından 3 ₼ lazım olduğu üçün həm çat, həm də paket siyahısı bu seçimin limiti 1 ₼ aşdığını nəzərə alır. |
-| 3 GB təklifi al, Paketlər bölməsində pulqabını söndür, çata qayıdıb “Bəli” yaz | Ekranda kart dərhal bağlanır. Server növbəti mesajı şərh etməzdən əvvəl köhnə təklifi silir. |
-| 3 GB təklifi al və “Bəli, 3 GB paketini 9 manata aktiv et” yaz | Təklif qüvvədədirsə və bütün şərtlər uyğundursa, yalnız bir alış qeydə alınır. |
-| Hesabım → Sınaq hesabını dəyiş | 94% və 95% istifadə, bağlı xətt, çatışmayan 1 qəpik, ilk alışın rədd edilməsi və cavab itkisi daxil olmaqla 12 ssenari var. |
-| Paketlər bölməsinə keç | Büdcəni, müddəti və pulqabına icazəni dəyiş. Hər seçim üzrə səbəbi, ödənişi və qalığı müqayisə et. |
-
-Yalnız sınaq məlumatları daxil et. Mikrofon düyməsi dəstəklənən brauzerlərin nitqin tanınması xidmətindən istifadə edir. Mətni klaviaturadan da yazmaq mümkündür.
+**Paketlər** bölməsində 3 GB paketini seç. 9 ₼ qiymətin 6 ₼ hissəsi mobil balansdan, 3 ₼ hissəsi isə ayrıca razılıqla pulqabından çıxılır. Təsdiqdən sonra demo balansını **Hesabım** bölməsində yoxla. **Yoxla** bölməsində nümunə SMS üzrə aylıq xərci hesabla.
 
 ## Necə işləyir
 
-- `static/` Ayla üçün HTML, CSS və JavaScript fayllarını saxlayır. Ana səhifə və menyu [DigiMinds](https://github.com/mustafaqasimov/DigiMinds) layihəsindən, rənglər və xidmət adları isə [Azercell](https://www.azercell.com/az/) saytından ilhamlanıb. Tarif və balans nümunələri HackProp sınaq məlumatlarıdır. İnterfeysi FastAPI təqdim edir. Ayrı Node.js serverinə ehtiyac yoxdur.
+- NƏBZ interfeysi NEBZ_App/ qovluğundadır. FastAPI onu yalnız lokal sınaq rejimində təqdim edir. İnterfeys serverin dialoq API-sindən müstəqil işləyir.
 - `ayla/api.py` brauzerin `/ui/message` sorğusunu və rəsmi `POST /chat` sorğusunu eyni `process` funksiyasına ötürür. Yalnız lokal demo serveri `/practice/turn` çağırır. Brauzerə müvəqqəti dialoq açarı və icazəli hesab sahələri verilir.
 - `ayla/knowledge.py` hər açılışda 95 əsas, 8 qayda və 58 əlavə bölməni JSONL-dən indeksləyir. Azərbaycan hərfləri və yazılış variantları normallaşdırılır. Mənbələr cavabın altında açıla bilir.
 - `ayla/dialogue_ai.py` sualın məqsədini və aid olduğu açıq mənbələri müəyyənləşdirmək üçün [Responses API](https://developers.openai.com/api/docs/guides/structured-outputs) istifadə edir. Model cari sualdan və əvvəlki iki uyğun mesajdan seçilmiş xidmət sözlərini, açıq mənbələrin kodlarını və başlıqlarını görür. Xam dialoq, hesab xidməti cavabı, balans, sessiya və giriş açarı sorğuya əlavə edilmir. Aşkar məxfi məlumat, profilə icazəsiz giriş və birbaşa təsdiq yerli qaydalarla emal edilir. Yalnız sınaq məlumatları daxil et.
@@ -149,7 +130,7 @@ python tests/scenarios.py
 
 Lokal server standart portlarda işləyərkən `python kit/check_public.py --show` açıq sualları, verilən cavabları və istinadları göstərir. Redis sınağı üçün yalnız ayrıca sınaq bazasının ünvanını `AYDIN_TEST_REDIS_URL` dəyişəninə ver. İnteqrasiya sınağı adi `REDIS_URL` dəyərini istifadə etmir.
 
-Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr lokal xidmətləri özü açır. Python interpreterinin tam yolunu `PYTHON` dəyişəni ilə də göstərmək olur. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
+Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr NƏBZ fayllarını və oflayn keş siyahısını yoxlayır. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
 
 ### İmtina, ödəniş həddi və qəbz
 
@@ -371,5 +352,5 @@ Aşağıdakı modulların mənbə koduna baxılıb. Tətbiqin məntiqi HackProp-
 - HackProp 2026 Team Submission Kit, 19.12.2026 buraxılışı. Xidmət faktları və sınaq hesabları təşkilatçıların materiallarına əsaslanır.
 - Arxitektura üçün baxılan nümunələr — [Kermits](https://github.com/ifurkanatasoy/TEKNOFEST2025-1st-Place-TDDI), [TürkLogos](https://github.com/2025-BERTEMaL-SenaryoKategorisi/TurkLogos-SenaryoKategorisi), [ALFAI](https://github.com/ALFAINLP/TDDI_2025_ALFAI), [AgentSWE](https://github.com/soumya-batra/tau2-agentbeats) və [tau²-Bench](https://github.com/sierra-research/tau2-bench).
 - Paket müqayisəsi, diaqnostika və alışın yoxlanması üçün [Wisal](https://github.com/SulaimanAlluhaib/wisal), [LinkCortex](https://github.com/moayd0124-debug/linkcortex), [Proto](https://proto.cx/workflows/check-data-balance-and-buy-bundles-through-ai-chat/) və [HAYYAK](https://github.com/hsa990/hayyak-v2) nümunələrinə baxılıb. Layihənin tətbiq məntiqi bu yarış üçün yazılıb.
-- Vizual istiqamət üçün [Gülcan Şahmarın portfoliosu](https://guljanshahmar.com/) araşdırılıb. Ayla maskotu və xidmət ikonları komandanın əvvəlki AI dəstəkli demo işində hazırlanıb. Azercell nişanı müvafiq sahibinə məxsusdur. Şrift [DM Sans](static/OFL.txt) ilə təmin edilir.
+- NƏBZ App [Inter](NEBZ_App/assets/Inter-OFL.txt) şriftindən istifadə edir.
 - Kodlaşdırma və testlərin hazırlanmasında OpenAI Codex istifadə olunub. Bu, HackProp üçün sınaq tətbiqidir və real operator əməliyyatı icra etmir.

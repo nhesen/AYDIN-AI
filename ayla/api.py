@@ -13,7 +13,7 @@ import anyio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -29,7 +29,7 @@ from .payments import PACKS, get_account, public_account, read_account
 from .reconciliation import recover
 from .state import Store, key, remember
 
-STATIC = Path(__file__).resolve().parents[1] / "static"
+STATIC = Path(__file__).resolve().parents[1] / "NEBZ_App"
 app = FastAPI(title="AYDIN AI", docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
 if KB.ai.provider == "qwen" and os.getenv("AYDIN_WARMUP") == "1":
@@ -365,7 +365,7 @@ if transport.PRACTICE:
 
     @app.get("/")
     def home():
-        return FileResponse(STATIC / "index.html")
+        return RedirectResponse(url="/static/index.html")
 
     @app.get("/ui/config")
     def config():

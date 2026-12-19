@@ -16,9 +16,24 @@ ULTRAFAST.cmd LOCAL.cmd MODEL.cmd data/knowledge.sqlite3
 kit/API.md kit/accounts.json kit/check_public.py kit/hp_client.py kit/practice.py
 kit/practice_cases.json kit/public.json kit/service.py kit/kb/jsonl/core.jsonl
 kit/kb/jsonl/optional.jsonl kit/kb/jsonl/policy.jsonl
-static/OFL.txt static/app.js static/ayla.webp static/azercell.svg static/dm.ttf
-static/index.html static/optimizer.js static/ribbons.svg static/services.webp
-static/signal.js static/style.css
+NEBZ_App/OXU_MENI.txt
+NEBZ_App/app.css
+NEBZ_App/app.js
+NEBZ_App/assets/Inter-OFL.txt
+NEBZ_App/assets/favicon.svg
+NEBZ_App/assets/font-inter-latin-ext.woff2
+NEBZ_App/assets/font-inter-latin.woff2
+NEBZ_App/assets/icon-192.png
+NEBZ_App/assets/icon-512.png
+NEBZ_App/assets/mascot.png
+NEBZ_App/index.html
+NEBZ_App/manifest.webmanifest
+NEBZ_App/motion.css
+NEBZ_App/start.js
+NEBZ_App/style.css
+NEBZ_App/sw.js
+NEBZ_App/theme.css
+NEBZ_App/theme.js
 ayla/__init__.py ayla/account_help.py ayla/amounts.py ayla/api.py ayla/cancellation.py
 ayla/catalogue_context.py ayla/comparison.py ayla/constraints.py ayla/deadline.py ayla/dialogue.py
 ayla/dialogue_ai.py ayla/event.py ayla/ingress.py ayla/knowledge.py ayla/local_ai.py

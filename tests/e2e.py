@@ -312,18 +312,25 @@ class Integration(unittest.TestCase):
         client = request.build_opener(request.ProxyHandler({}))
         for path in (
             "",
-            "static/optimizer.js",
+            "static/index.html",
             "static/app.js",
+            "static/app.css",
             "static/style.css",
-            "static/dm.ttf",
-            "static/ayla.webp",
-            "static/services.webp",
-            "static/azercell.svg",
-            "static/signal.js",
+            "static/motion.css",
+            "static/theme.css",
+            "static/theme.js",
+            "static/start.js",
+            "static/manifest.webmanifest",
+            "static/sw.js",
+            "static/assets/font-inter-latin.woff2",
+            "static/assets/mascot.png",
         ):
             with client.open(self.app + "/" + path, timeout=3) as reply:
                 self.assertEqual(reply.status, 200)
-                self.assertGreater(len(reply.read()), 100)
+                content = reply.read()
+                self.assertGreater(len(content), 100)
+                if not path:
+                    self.assertIn("NƏBZ App".encode(), content)
         cfg = fetch(self.app + "/ui/config")
         self.assertEqual(len(cfg["fixtures"]), 12)
         self.assertEqual(len(cfg["packs"]), 3)
