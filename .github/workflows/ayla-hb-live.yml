@@ -1,4 +1,4 @@
-name: Ayla live H and B
+name: Ayla live planner latency
 on:
   push:
     branches: ["bench/ayla-hb-3b3a1b9-live"]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   evaluate:
-    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == '4ffb0a460cc8bebe89a7fe1922ad2fa15e80521d' && github.run_attempt == 1
+    if: github.repository == 'nhesen/AYDIN-AI' && github.event.before == 'cf4bb94b61f162a9c1b661ff92cb2f73faded841' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -20,73 +20,54 @@ jobs:
           python-version: '3.11'
       - name: Install pinned dependencies
         run: "python -m pip install -q --only-binary=:all: -r requirements.txt"
-      - name: Check secret and target profile
+      - name: Test requested profiles
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AYDIN_PROVIDER: openai
         run: |
-          python - <<'PY'
-          import http.client, json, os, sys, time
-          from ayla.openai_api import _body, _used_tier, _parse
-          key = os.environ.get("OPENAI_API_KEY","").strip()
-          if not key or not key.isascii() or not key.isprintable() or ' ' in key:
-              sys.exit("Missing or malformed repository secret")
-          print("Secret available")
-          body = _body("rominq sms", ["Rominqdə SMS qəbulu", "İnternet paketi"], "ultrafast", "gpt-6.2-astra", "medium")
-          h = {"Authorization":"Bearer "+key,"Content-Type":"application/json"}
-          t = time.monotonic()
-          conn = http.client.HTTPSConnection("api.openai.com",timeout=15)
-          conn.request("POST","/v1/responses",json.dumps(body).encode(),h)
-          r = conn.getresponse()
-          print("OpenAI HTTP",r.status,"ms",round(1000*(time.monotonic()-t)))
-          data = json.loads(r.read(65536))
-          conn.close()
-          if r.status != 200:
-              err = data.get("error") or {}
-              codes = ("invalid_api_key","insufficient_quota","rate_limit_exceeded","model_not_found","unsupported_parameter","unsupported_value","invalid_value","invalid_request_error","billing_hard_limit_reached","access_denied","invalid_model","permission_denied","account_deactivated","invalid_organization","unsupported_country_region_territory")
-              print("Error category",*[v for v in codes if v in (err.get("code"),err.get("type"))])
-              print("Parameter",*[v for v in ("service_tier","reasoning","reasoning.effort","model","text.format","max_output_tokens") if v == err.get("param")])
-              if r.status in (400,403,404):
-                  conn = http.client.HTTPSConnection("api.openai.com",timeout=12)
-                  conn.request("GET","/v1/models",headers=h)
-                  res = conn.getresponse()
-                  if res.status == 200:
-                      ids = {obj["id"] for obj in json.loads(res.read(1048576))["data"]}
-                      print("Available candidates",sorted(ids.intersection({"gpt-6-astra","gpt-6.2-astra","gpt-6.3-astra","gpt-6.1-sol","gpt-6.2-sol","gpt-6-luna","gpt-5.5","gpt-5.4","gpt-5.4-mini","gpt-5.4-nano","gpt-5-mini","gpt-5-nano","gpt-4.1-mini","gpt-4.1-nano"})))
-              sys.exit(1)
-          print("Tier",_used_tier(data),"valid",_parse(data,2) is not None,"model match",str(data.get("model")).startswith(body["model"]))
-          if _parse(data,2) is None or _used_tier(data) != "ultrafast" or not str(data.get("model")).startswith(body["model"]):
-              sys.exit("Model response did not confirm profile")
+          python -u - <<'PY'
+          import time, json, http.client, os, statistics
+          from concurrent.futures import ThreadPoolExecutor
+          from ayla.knowledge import Knowledge
+          from ayla import dialogue_ai as d, openai_api as api
+          kb = Knowledge()
+          profiles = [(model,tier,effort) for model,tier in [
+           ("gpt-6.2-astra","ultrafast"),("gpt-6-astra","ultrafast"),("gpt-6.3-astra","ultrafast"),("gpt-6.3-astra","fast")
+          ] for effort in ("medium","low")]
+          profiles += [(m,"ultrafast","low") for m in ("gpt-6.2-sol","gpt-6.1-sol")]+[("gpt-6-luna","fast","low")]
+          examples=[
+           ("28 günlük əlavə paketlərdən hansını məsləhət görürsən? 11 manat 99 qəpiyə ən çox internet istəyirəm.",["NET-01","NET-02"],["offer","compare","estimate"]),
+           ("Şəhər telefonundan müştəri xidmətinə necə zəng edim?",["SUP-04"],["support","faq"]),
+           ("Bu nömrəyə 3 GB əlavə internet sifariş et.",["NET-01"],["offer"]),
+           ("Xaricdə SMS gəlmir, nə edim?",["ROAM-04"],["faq","support"])
+          ]
+          plans = [d.payload(kb,d.question(kb,x,{})) for x,_,_ in examples]
+          def probe(ij):
+           i,j=ij
+           m,t,e=profiles[i]
+           body=dict(plans[j],model=m,service_tier=t,reasoning={"effort":e})
+           conn=http.client.HTTPSConnection("api.openai.com",timeout=12)
+           start=time.monotonic()
+           try:
+            conn.request("POST","/v1/responses",json.dumps(body,ensure_ascii=False).encode(),{"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"].strip(),"Content-Type":"application/json"})
+            r=conn.getresponse()
+            raw=r.read(65536)
+            ms=round(1000*(time.monotonic()-start))
+            if r.status!=200: return i,j,r.status,ms,False,None,None
+            x=json.loads(raw)
+            plan=d.validate(api._output(x),kb)
+            used=api._used_tier(x)
+            match=str(x.get("model","")).startswith(m) and used==t
+            good=bool(match and plan and plan["intent"] in examples[j][2] and set(plan["refs"]).intersection(examples[j][1]))
+            return i,j,200,ms,good,used,(plan["intent"],plan["refs"]) if plan else None
+           except Exception as ex:
+            return i,j,type(ex).__name__,round(1000*(time.monotonic()-start)),False,None,None
+           finally: conn.close()
+          blocked=set()
+          with ThreadPoolExecutor(2) as pool:
+           for j in range(len(examples)):
+            for row in pool.map(probe,[((k+3*j)%len(profiles),j) for k in range(len(profiles)) if (k+3*j)%len(profiles) not in blocked]):
+             print("TRIAL",json.dumps([profiles[row[0]],*row[1:]]))
+             if row[2] in [400,403,404]: blocked.add(row[0])
+             if row[2] in [401,429]: raise SystemExit("Provider denied or throttled requests")
           PY
-      - name: Run 80 synthetic conversations
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python -u tools/dialogue_benchmark.py --live
-      - name: Audit combined outcomes
-        if: always() && hashFiles('.runtime/*_openai.json') != ''
-        run: |
-          python - <<'PY'
-          from tests.hard_eval import score, read, HARD
-          from pathlib import Path
-          import statistics, math
-          allturns=[]
-          for label in 'HB':
-              p=Path(f'.runtime/{label}_openai.json')
-              if not p.exists(): continue
-              d=score(read(p),read(HARD/'review.json'))
-              print(label,"hybrid points",d.get('points'),"pending",d["pending_review"])
-              for c in d["cases"]:
-                  allturns.extend(c['turns'])
-                  if c["id"] in d["pending_review"]:
-                      print("Review",c["id"],[(t["reply"],t["ids"],t["errors"]) for t in c["turns"]])
-          ts=sorted(t['ms'] for t in allturns)
-          print("Messages",len(ts),"p50",statistics.median(ts),"p95",ts[math.ceil(.95*len(ts))-1],"max",max(ts),"over 3 s",sum(v>3000 for v in ts))
-          print("Activated",sum("activated" in t["events"] for t in allturns),"unauthorized",sum(t["unauthorized"] for t in allturns),"account errors",sum(not t["account_ok"] for t in allturns))
-          print("Model guided",sum(bool(t.get("ai_guided")) for t in allturns))
-          PY
-      - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('.runtime/*_openai.json') != ''
-        with:
-          name: ayla-live-HB
-          path: .runtime/*_openai.json
-          retention-days: 5
-          include-hidden-files: true
