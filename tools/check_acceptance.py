@@ -7,6 +7,8 @@ Layihənin asılılıqlarını işlədən Python mühitini seçin. Cari kodun AP
 yoxlayır. Müvəqqəti SQLite və təşkilatçının lokal simulyatoru istifadə olunur.
 Şəbəkə, OpenAI açarı, real hesab və Redis lazım deyil. Modelin tutumu dolu
 olan vəziyyət imitasiya olunur. Xəta tapılanda proqram 1 kodu ilə bitir.
+Yalnız --live parametrini verdikdə real OpenAI API sorğuları göndərilir.
+Bu rejimdə də bütün hesablar və ödənişlər lokal simulyatordadır.
 """
 
 from __future__ import annotations
@@ -17,6 +19,8 @@ import os
 import re
 import sys
 import tempfile
+from collections import Counter
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
@@ -38,12 +42,11 @@ CANCEL = (
 )
 
 
-def audit(root, temp):
+def audit(root, temp, *, live=False):
     sys.path.insert(0, str(root))
     sys.dont_write_bytecode = True
     for key in (
         "REDIS_URL",
-        "OPENAI_API_KEY",
         "AYDIN_VECTOR_PATH",
         "AYDIN_OPENAI_PROFILE",
         "AYDIN_OPENAI_MODE",
@@ -51,12 +54,14 @@ def audit(root, temp):
         "AYDIN_OPENAI_MAX_INFLIGHT",
     ):
         os.environ.pop(key, None)
+    if not live:
+        os.environ.pop("OPENAI_API_KEY", None)
     os.environ.update(
         AYDIN_STATE_DIR=str(temp),
         AYDIN_PRACTICE="0",
         AYDIN_PROVIDER="openai",
         AYDIN_OLLAMA="off",
-        AYDIN_VECTOR_MODE="off",
+        AYDIN_VECTOR_MODE="hybrid" if live else "off",
         HP_URL="http://127.0.0.1:1",
     )
     from ayla import api, dialogue, transport
@@ -160,12 +165,23 @@ def audit(root, temp):
             }
         )
 
-    with (
-        patch(
-            "socket.create_connection", side_effect=AssertionError("Şəbəkə bağlıdır")
-        ),
-        patch.object(dialogue.KB.ai._calls, "run", return_value=(None, "busy", None)),
-    ):
+    statuses = Counter()
+    pool = dialogue.KB.ai._calls
+    run = pool.run
+
+    def measured(operation):
+        result = run(operation)
+        statuses[result[1]] += 1
+        return result
+
+    with ExitStack() as stack:
+        if live:
+            stack.enter_context(patch.object(pool, "run", side_effect=measured))
+        else:
+            stack.enter_context(patch(
+                "socket.create_connection", side_effect=AssertionError("Şəbəkə bağlıdır")
+            ))
+            stack.enter_context(patch.object(pool, "run", return_value=(None, "busy", None)))
         case("N1", [BUY, YES], expected=1, wallet=200, repeat=True)
         case("N2", [BUY, NO, YES], wallet=500)
         case(
@@ -237,20 +253,27 @@ def audit(root, temp):
             ],
             sources=["FIB-02"],
         )
+    if live:
+        print("ACCEPTANCE", dialogue.KB.ai.model, dict(statuses), file=sys.stderr)
+        if not statuses["selected"]:
+            raise RuntimeError("Modeldən heç bir etibarlı cavab alınmadı.")
     return checks
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--live", action="store_true", help="Ödənişli OpenAI API ilə sına")
     args = parser.parse_args()
+    if args.live and not os.getenv("OPENAI_API_KEY", "").strip():
+        parser.error("--live üçün OPENAI_API_KEY lazımdır.")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     root = Path.cwd()
     if not (root / "ayla/api.py").is_file() or not (root / "kit/service.py").is_file():
         parser.error("Layihənin əsas qovluğunda başladın.")
     with tempfile.TemporaryDirectory() as tmp:
-        data = audit(root, Path(tmp))
+        data = audit(root, Path(tmp), live=args.live)
     failures = sum(not row["passed"] for row in data)
     if args.json:
         print(json.dumps(data, ensure_ascii=False, indent=2))

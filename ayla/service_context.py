@@ -7,7 +7,7 @@ import re
 from .amounts import currency_values
 from .catalogue_context import _answer, _fees, _number
 from .constraints import limits
-from .knowledge import Knowledge, fibre_promotion
+from .knowledge import Knowledge, fibre_promotion, without_commitment
 from .pack_status import _PACK, _usage
 from .payments import money
 
@@ -78,9 +78,9 @@ def _fibre(s, prior, hints, context, kb):
 
     if fibre_promotion(s):
         return kb.render(["FIB-01"])
-    if has("modem|adsl|standart muqavile|qosulma haqq"):
+    if without_commitment(s) or has("modem|adsl|standart muqavile|qosulma haqq"):
         result = kb.render(["FIB-02"])
-        if has("cem|birge|birlikde|umumi|toplam|butov"):
+        if has("cem|birge|birlikde|umumi|toplam|butov|ilkin xerc|ilk odenis") or without_commitment(s):
             amounts = re.findall(r"(\d+) AZN", result["reply"])
             if len(amounts) == 3 and amounts[1] == amounts[2]:
                 total = int(amounts[0]) + int(amounts[1])

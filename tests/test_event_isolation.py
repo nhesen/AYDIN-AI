@@ -4,9 +4,12 @@ import asyncio
 import json
 import os
 import runpy
+import shutil
 import sqlite3
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,6 +21,7 @@ from tests.e2e import BUY, YES
 
 class EventIsolation(unittest.TestCase):
     def setUp(self):
+        self.paths = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
         stack = ExitStack()
         self.addCleanup(stack.close)
         folder = stack.enter_context(
@@ -74,8 +78,8 @@ class EventIsolation(unittest.TestCase):
         self.assertIn("HP-06", reply["source_ids"])
         return turn, reply
 
-    def test_stale_turn_cannot_cancel_a_live_quote(self):
-        stale = self.hp.turn(self.sid, "Xeyr, istəmirəm.")
+    def test_stale_unrelated_turn_cannot_cancel_a_live_quote(self):
+        stale = self.hp.turn(self.sid, "Balansımı göstər.")
         quote, _ = self.quote()
         before = self.rows()
         self.assertIn("HP-04", self.api.process(stale)["source_ids"])
@@ -94,6 +98,109 @@ class EventIsolation(unittest.TestCase):
         self.assertEqual(
             report["state"]["last_receipt"]["quote_request_id"], quote["request_id"]
         )
+
+    def test_expired_refusal_has_no_ordering_proof_and_requires_new_quote(self):
+        stale = self.hp.turn(self.sid, "Xeyr, istəmirəm.")
+        self.quote()
+        before = self.api.db.snapshot("chat", self.sid)
+        self.assertIn("HP-04", self.api.process(stale)["source_ids"])
+        self.assertEqual(before, self.api.db.snapshot("chat", self.sid))
+        self.assertNotIn(stale["account_token"], str(self.rows()))
+        self.assertNotIn(stale["message"], str(self.rows()))
+        for text in (YES, "Təsdiq edirəm."):
+            reply = self.api.process(self.hp.turn(self.sid, text))
+            self.assertIn("HP-06", reply["source_ids"])
+        self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
+        fresh, _ = self.quote()
+        self.api.process(self.hp.turn(self.sid, YES))
+        report = self.hp.inspect(self.sid)
+        self.assertEqual(report["purchases"], 1)
+        self.assertEqual(report["state"]["last_receipt"]["quote_request_id"], fresh["request_id"])
+
+    def test_wrong_account_and_replayed_refusals_do_not_poison_new_quote(self):
+        cancel = self.hp.turn(self.sid, "İmtina edirəm.")
+        answer = self.api.process(cancel)
+        self.quote()
+        before = self.rows()
+        self.assertEqual(self.api.process(cancel), answer)
+        other = self.hp.start("isolation", "standard")
+        wrong = dict(self.hp.turn(other, "Yox, ləğv et."), session_id=self.sid)
+        self.assertEqual(self.api.process(wrong)["source_ids"], ["HP-03"])
+        with patch.object(self.api.transport, "call", return_value=(403, {})):
+            self.assertIn("HP-04", self.api.process(wrong)["source_ids"])
+        self.assertEqual(before, self.rows())
+        self.api.process(self.hp.turn(self.sid, YES))
+        self.assertEqual(self.hp.inspect(self.sid)["purchases"], 1)
+
+    def test_replayed_old_price_cannot_charge_a_different_active_quote(self):
+        first = self.hp.turn(self.sid, "2 GB al.")
+        original = self.api.process(first)
+        self.assertIn("NET-09", original["source_ids"])
+        self.quote()
+        self.assertEqual(self.api.process(first), original)
+        self.api.process(self.hp.turn(self.sid, YES))
+        self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
+
+    def test_overlapping_cost_or_package_changes_require_fresh_terms(self):
+        for text in ("Pulqabıma toxunma.", "Pulqabımdan maksimum 2 manat götür.",
+                     "Yalnız mobil balansdan ödə.", "Büdcəmi iki manat azaltdım.", "2 GB al."):
+            with self.subTest(text=text):
+                self.quote()
+                change = self.hp.turn(self.sid, text)
+                confirmation = self.hp.turn(self.sid, YES)
+                self.assertIn("HP-04", self.api.process(change)["source_ids"])
+                self.assertIn("HP-06", self.api.process(confirmation)["source_ids"])
+                self.assertEqual(self.hp.inspect(self.sid)["purchases"], 0)
+
+    def _overlap(self):
+        # Reverse worker scheduling deliberately. The confirmation obtains the
+        # chat lease first. Its authenticated account read remains in flight
+        # while the expired refusal reaches the independent quote gate.
+        self.quote()
+        cancel = self.hp.turn(self.sid, "Yox, sifarişi ləğv et.")
+        confirm = self.hp.turn(self.sid, YES)
+        reading, refused = threading.Event(), threading.Event()
+
+        def dispatch(path, body=None, token=""):
+            self.assertEqual(path, "/account")
+            if token == confirm["account_token"]:
+                reading.set()
+                self.assertTrue(refused.wait(3))
+            if token == cancel["account_token"]:
+                refused.set()
+            return self.hp.account(token)
+
+        self.calls.side_effect = dispatch
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            payment = workers.submit(self.api.process, confirm)
+            self.assertTrue(reading.wait(3))
+            refusal = workers.submit(self.api.process, cancel)
+            result = payment.result(timeout=5)
+            self.assertIn("HP-06", result["source_ids"])
+            self.assertIn("HP-04", refusal.result(timeout=5)["source_ids"])
+        self.assertEqual(self.api.process(confirm), result)
+        report = self.hp.inspect(self.sid)
+        self.assertEqual(report["purchases"], 0)
+        self.assertEqual((report["state"]["mobile_q"], report["state"]["wallet_q"]), (600, 500))
+
+    def test_concurrent_withdrawal_sqlite(self):
+        self._overlap()
+
+    @unittest.skipUnless(shutil.which("redis-server"), "requires redis-server")
+    def test_concurrent_withdrawal_redis(self):
+        from tests.load_chat import start_redis
+
+        class Server(unittest.TestCase):
+            pass
+
+        Server.env = self.paths
+        self.addCleanup(Server.doClassCleanups)
+        with patch.dict(os.environ, self.paths):
+            os.environ["REDIS_URL"] = start_redis(Server, os.environ["AYDIN_STATE_DIR"])
+            store = self.api.Store()
+            self.addCleanup(store.redis.close)
+            with patch.dict(self.api.process.__globals__, db=store):
+                self._overlap()
 
     def test_id_and_token_reuse_requires_an_exact_replay(self):
         quote, answer = self.quote()

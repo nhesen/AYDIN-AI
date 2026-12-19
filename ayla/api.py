@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import os
+import re
 import secrets
 import threading
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -14,11 +16,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import transport
+from .cancellation import withdraws_order
+from .constraints import consent, qualified_consent
 from .dialogue import DOC, KB, TARIFFS, assist, say
 from .dialogue_ai import respond
 from .ingress import IngressMiddleware
+from .knowledge import normalize, normalize_order
 from .openai_api import observe_selection
 from .payments import PACKS, get_account, public_account, read_account
+from .reconciliation import recover
 from .state import Store, key, remember
 
 STATIC = Path(__file__).resolve().parents[1] / "static"
@@ -100,27 +106,107 @@ async def headers(request: Request, call_next):
 
 app.add_middleware(IngressMiddleware)
 
+# Even a loopback account read can finish before the adjacent withdrawal gets
+# CPU time to claim its gate. Count the read itself against this short window.
+_CONSENT_WINDOW = 0.075
+
+
+def _approval(raw, pending):
+    s = normalize_order(raw)
+    return consent(s, raw) or qualified_consent(s, raw, pending) is True
+
+
+def _interrupts_quote(raw):
+    # An intervening cap or a different quantity also breaks continuity.
+    return withdraws_order(raw) or bool(re.search(
+        r"\b(?:pul ?qabi\w*|wallet\w*|budce\w*|limit\w*|yalniz|ancaq|tekce|"
+        r"manat\w*|qepi[ky]\w*|azn|gb|giqa\w*|evezine|yerine)\b", normalize(raw)
+    ))
+
+
+def _hold_withdrawal(turn, token_digest):
+    """Let a refusal reach the payment gate even while a confirmation reads /account.
+
+    A new turn invalidates the previous bearer. The service supplies no sequence
+    number, so an expired refusal cannot be safely classified as old or new.
+    It can only put a hold on the already published quote, never authorize
+    anything or overwrite chat state. Never acquire the chat lock inside a hold.
+    """
+    if not _interrupts_quote(turn["message"]):
+        return None
+    sid = turn["session_id"]
+    previous = db.snapshot("chat", sid)
+    quote = previous.get("pending", {}).get("quote_request_id")
+    if (
+        not quote
+        or turn["request_id"] in previous.get("cache", {})
+        or token_digest in previous.get("accepted_tokens", [])
+        or _approval(turn["message"], previous["pending"])
+    ):
+        return None
+    with db.update("hold", key(sid, quote)) as gate:
+        status, account = read_account(turn)
+        if status != 403 and (account is None or key(account["account_id"]) == previous["account_key"]):
+            gate["held"] = True
+    return quote, status, account
+
+
+def _held_confirmation(turn, state, started):
+    pending = state.get("pending")
+    if not pending or not _approval(turn["message"], pending):
+        return False
+    remaining = _CONSENT_WINDOW - (time.monotonic() - started)
+    if remaining > 0:
+        time.sleep(remaining)
+    # Wait for any overlapping refusal to finish validating, even across workers.
+    with db.update("hold", key(turn["session_id"], pending["quote_request_id"])) as gate:
+        if not gate.get("held"):
+            return False
+    for field in ("pending", "choice", "gb", "days", "minimum"):
+        state.pop(field, None)
+    return True
+
 
 def process(turn, *, planner=None):
+    started = time.monotonic()
     rid = turn["request_id"]
     fp = key(turn["account_token"], turn["message"])
     if planner is not None:
         fp = key(fp, planner.model_dump())
+    token_digest = key("turn", turn["account_token"])
+    check = _hold_withdrawal(turn, token_digest)
     with db.update("chat", turn["session_id"]) as state:
         cached = state.get("cache", {}).get(rid)
         if cached:
             if cached[0] != fp:
                 return say("Sorğunun məlumatları uyğun gəlmir. Yeni mesaj göndərin.", "HP-03")
+            active = state.get("pending", {}).get("quote_request_id")
+            if active and active != rid and rid in state.get("quoted_ids", ()):
+                # The exact old answer may be displayed after a newer price.
+                # A bare "yes" can no longer identify which quote was seen.
+                with db.update("hold", key(turn["session_id"], active)) as gate:
+                    gate["held"] = True
             return cached[1]
         # A turn token is single-use across request IDs. Keep only a digest,
         # bounded by the same 80-turn window as response replay.
-        token_digest = key("turn", turn["account_token"])
         if token_digest in state.get("accepted_tokens", []):
             return say("Sorğunun məlumatları uyğun gəlmir. Yeni mesaj göndərin.", "HP-03")
-        status, account = read_account(turn)
+        quote = state.get("pending", {}).get("quote_request_id")
+        if check and check[0] == quote:
+            _, status, account = check
+        else:
+            status, account = read_account(turn)
         if account is None:
-            # A delayed packet must not erase another turn's valid quote.
-            # For unknown upstream failures invalidate stale consent instead.
+            # The quote might have been issued while this turn was queued.
+            if (
+                status == 401
+                and quote
+                and (not check or check[0] != quote)
+                and _interrupts_quote(turn["message"])
+                and not _approval(turn["message"], state["pending"])
+            ):
+                with db.update("hold", key(turn["session_id"], quote)) as gate:
+                    gate["held"] = True
             if status not in (401, 403):
                 state.pop("pending", None)
             return assist(
@@ -141,7 +227,17 @@ def process(turn, *, planner=None):
             if planner.budget is not None:
                 state["budget"] = planner.budget
         with observe_selection() as trace:
-            result = respond(turn, account, state, trace)
+            result = recover(turn, account, state)
+            if result is None and _held_confirmation(turn, state, started):
+                result = say(
+                    "Təsdiqdən əvvəlki mesajı dəqiqləşdirə bilmədim. Əvvəlki təklif qüvvədən düşdü. "
+                    "Ödəniş edilmədi. Almaq istəyirsinizsə, paketi yenidən seçin.",
+                    "HP-06",
+                )
+            if result is None:
+                result = respond(turn, account, state, trace)
+        if unresolved := result.pop("_unresolved", None):
+            state.setdefault("unresolved", unresolved)
         if transport.PRACTICE:
             result["wallet_allowed"] = state.get("wallet", True)
             result["wallet_limit"] = state.get("wallet_limit")
@@ -162,6 +258,8 @@ def process(turn, *, planner=None):
         result.setdefault("account", public_account(account))
         result["pending"] = bool(state.get("pending"))
         result.setdefault("kind", "info")
+        if result["kind"] == "quote" and result["pending"]:
+            state["quoted_ids"] = [*state.get("quoted_ids", [])[-79:], rid]
         state["accepted_tokens"] = [*state.get("accepted_tokens", [])[-79:], token_digest]
         # The public event contract has no UI fields. Do not retain a separate
         # balance snapshot and an entire pack list for each replayable turn.

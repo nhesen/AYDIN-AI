@@ -19,11 +19,11 @@ kit/kb/jsonl/optional.jsonl kit/kb/jsonl/policy.jsonl
 static/OFL.txt static/app.js static/ayla.webp static/azercell.svg static/dm.ttf
 static/index.html static/optimizer.js static/ribbons.svg static/services.webp
 static/signal.js static/style.css
-ayla/__init__.py ayla/account_help.py ayla/amounts.py ayla/api.py
+ayla/__init__.py ayla/account_help.py ayla/amounts.py ayla/api.py ayla/cancellation.py
 ayla/catalogue_context.py ayla/comparison.py ayla/constraints.py ayla/deadline.py ayla/dialogue.py
 ayla/dialogue_ai.py ayla/event.py ayla/ingress.py ayla/knowledge.py ayla/local_ai.py
 ayla/local_plan.py ayla/openai_api.py ayla/pack_status.py ayla/payments.py
-ayla/roaming.py ayla/selection.py ayla/service_context.py ayla/service_help.py
+ayla/reconciliation.py ayla/roaming.py ayla/selection.py ayla/service_context.py ayla/service_help.py
 ayla/shopping.py ayla/state.py ayla/transport.py ayla/vector_store.py
 """
 FILES = tuple(sorted(_MANIFEST.split()))

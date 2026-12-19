@@ -33,6 +33,11 @@ def normalize(text: str) -> str:
     return " ".join(re.findall(r"\d+(?:\.\d+)?|[a-z]+\+?", text))
 
 
+def normalize_order(raw):
+    """Use identical wording for confirmation, refusal and receipt guards."""
+    return re.sub(r"\bnet(?:i|e|im|imden|den)?\b", "internet", normalize(raw))
+
+
 _STOP = set(
     """men sen o biz siz onlar menim sizin mene mende de da ve ya bu idi ile
 ucun ne kim kimi hansi duz olar var yox amma bir iki haqqinda haqda nerede salam zehmet
@@ -180,10 +185,24 @@ def _off_topic(s):
     )
 
 
+def without_commitment(s):
+    """A declined commitment is different from breaching an existing contract."""
+    return bool(
+        re.search(
+            r"\bohdeliksiz|(?:ohdeli[ky]\w*|12 ayliq muqavile\w*) "
+            r"(?:(?:goturmek|baglamaq|imzalamaq|qebul etmek) )?"
+            r"(?:olmadan|olmasa|istemir|yoxdur|"
+            r"(?:gotur|qebul et)(?:mir|meden|mesem|meyece|medim)|"
+            r"(?:bagla|imzala)(?:mir|madan|masam|mayaca|madim))",
+            s,
+        )
+    )
+
+
 def fibre_promotion(s):
     """A free modem is conditional on a commitment, not on migrating from ADSL."""
-    return bool(
-        re.search(r"ohdelik|12 ay|bir illik|muqavile.*poz", s)
+    return not without_commitment(s) and bool(
+        re.search(r"ohdeli[ky]|12 ay|bir illik|muqavile.*poz", s)
         or ("pulsuz" in s and not re.search(r"adsl|standart", s))
     )
 
@@ -291,7 +310,7 @@ def _facet(s: str) -> list[str]:
             return pick("FIB-04")
         if fibre_promotion(s):
             return pick("FIB-01")
-        if has("qosulma haqq|modem|adsl|muqavile"):
+        if without_commitment(s) or has("qosulma haqq|modem|adsl|muqavile"):
             return pick("FIB-02")
         if has("uc xidmet|3 xidmet"):
             return pick("FIB-07")
@@ -330,9 +349,10 @@ def _facet(s: str) -> list[str]:
         return pick("TAR-01")
     if has("deqiqe") and has("digimax|premium") and has("ehate|operator|seher|zeng") and not has("gb"):
         return pick("TAR-08")
-    if has(r"rominq|roming|rouminq|roaming|xaricde|xarice|sefer|turkiye|gurcustan|basqa olke") and not (
-        has(r"premium|\bdigimax") and has(r"\d+ gb")
-    ):
+    if has(
+        r"rominq|roming|rouminq|roaming|xaricde|xarice|sefer|turkiye|gurcustan|basqa olke|"
+        r"\b(?:ingiltere|britaniya|birlesmis kralliq|london|uk ?)(?:da|de)\w*\b"
+    ) and not (has(r"premium|\bdigimax") and has(r"\d+ gb")):
         return _roaming(has, price)
     if has(r"\b(poct|e?mail)") and not has("ofis|parol|sifre|berpa|kod|sesli"):
         return pick("SUP-05")

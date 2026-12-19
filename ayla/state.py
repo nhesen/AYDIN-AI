@@ -149,6 +149,19 @@ class Store:
         except self._store_errors:
             return False
 
+    def snapshot(self, namespace, session):
+        """Read the last committed value. Never use this to authorize a payment."""
+        name = "aydin:" + namespace + ":" + key(session)
+        if self.redis is not None:
+            raw = self.redis.get(name)
+        else:
+            with closing(sqlite3.connect(self._uri, uri=True, timeout=2)) as db:
+                row = db.execute(
+                    "SELECT v FROM data WHERE k=? AND expiry>?", (name, time.time())
+                ).fetchone()
+            raw = row[0] if row else None
+        return json.loads(raw) if raw else {}
+
     @contextmanager
     def update(self, namespace, session):
         name = "aydin:" + namespace + ":" + key(session)

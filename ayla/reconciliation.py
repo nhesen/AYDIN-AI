@@ -1,0 +1,153 @@
+"""Read-only verification after a lost activation and a failed immediate read."""
+
+from __future__ import annotations
+
+import re
+
+from .constraints import consent, qualified_consent
+from .knowledge import normalize, normalize_order
+from .payments import (
+    _CATALOGUE,
+    _info,
+    _label,
+    _offer,
+    _success,
+    _unknown,
+    _valid,
+    _verified,
+    money,
+    public_account,
+)
+from .state import key
+
+
+def _status(s: str) -> bool:
+    # A request about an unrelated service must not turn into a receipt lookup.
+    if re.search(
+        r"\b(?:esim|rominq|roming|roaming|bank|otp|basqa nomre|dostum|asan imza)", s
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\b(?:netice\w*|qebz\w*|bas tut\w*|"
+            r"(?:pul|mebleg|balansimdan)\w* (?:tutul|tutdu|cixil|cixdi|cixib|silin)\w*|"
+            r"(?:odenis|alis|sifaris|emeliyyat)\w* (?:ugurlu|alindi|alinib|kecdi|kecib|oldu|olub|"
+            r"status|gercekles|ne yerde|ne oldu|tesdiqlen)\w*|"
+            r"(?:paket|internet)\w* (?:alindi|alinib|qosuldu|qosulub|qosulmus|"
+            r"aktivdi|aktivlesdi|aktivlesib|aktivlesdiril|aktiv olub|aktiv oldu)\w*)\b",
+            s,
+        )
+    )
+
+
+def _proof(turn, account):
+    """Pin the exact verified receipt and resulting state without retaining another snapshot."""
+    if not _valid(account) or not account.get("last_receipt"):
+        return None
+    receipt = account["last_receipt"]
+    return key(
+        "recovered",
+        turn.get("session_id"),
+        account["account_id"],
+        public_account(account),
+        sorted(receipt.items()),
+    )
+
+
+def _repeat_status(turn, account, state):
+    proof = state.get("recovered_payment")
+    if not proof:
+        return None
+    if state.get("pending") or not _status(normalize(turn["message"])):
+        # End this follow-up on a topic change. Never report an old success
+        # as the outcome of a new order, especially after a failed activation.
+        del state["recovered_payment"]
+        return None
+    if _proof(turn, account) != proof:
+        return _unknown()
+    receipt = account["last_receipt"]
+    pack = _CATALOGUE[receipt["pack_id"]]
+    return _info(
+        f"Qəbzə əsasən {pack['gb']} GB paketi {pack['days']} gün üçün aktivləşdirildi. "
+        f"Mobil balansdan {money(receipt['paid_mobile_q'])}, "
+        f"pulqabından {money(receipt['paid_wallet_q'])} tutulub. Yeni alış sorğusu göndərilmədi.",
+        pack["id"],
+        "HP-07",
+        kind="success",
+        account=public_account(account),
+    )
+
+
+def _verified_offer(record, turn, account):
+    if not isinstance(record, dict) or not _valid(account):
+        return None
+    if record.get("scope") != key(
+        "payment", turn.get("session_id"), account["account_id"]
+    ):
+        return None
+    if not all(
+        _label(record.get(k)) for k in ("request_id", "quote_request_id", "pack_id")
+    ):
+        return None
+    pack = _CATALOGUE.get(record["pack_id"])
+    before = record.get("snapshot")
+    if (
+        not pack
+        or not isinstance(before, dict)
+        or not _valid(dict(before, account_id=account["account_id"]))
+    ):
+        return None
+    # Reconstruct amounts from the original balance and the fixed catalogue.
+    # Never substitute the latest request ID or infer payment from a new pack.
+    offer = dict(
+        _offer(before, pack),
+        quote_request_id=record["quote_request_id"],
+        version=before["version"],
+        account_id=account["account_id"],
+        snapshot=before,
+    )
+    if _verified(
+        account, offer, account.get("last_receipt"), request_id=record["request_id"]
+    ):
+        return offer
+    return None
+
+
+def recover(turn: dict, account: dict, state: dict) -> dict | None:
+    """Check the fresh account inside the session lock. Never perform a POST."""
+    if "unresolved" not in state:
+        return _repeat_status(turn, account, state)
+    state.pop("recovered_payment", None)
+    raw = turn["message"].strip()
+    s = normalize_order(raw)
+    pending = state.get("pending")
+    status = _status(s)
+    yes = consent(s, raw) or (pending and qualified_consent(s, raw, pending) is True)
+    if not status and not yes:
+        # An unrelated question must not discard the reference, even when
+        # the receipt is visible now. The caller still needs the result.
+        return None
+
+    record = state["unresolved"]
+    offer = _verified_offer(record, turn, account)
+    if not offer:
+        state.pop("pending", None)
+        return _unknown()
+
+    del state["unresolved"]
+    if (
+        not status
+        and pending
+        and pending.get("quote_request_id") != offer["quote_request_id"]
+    ):
+        # The caller is confirming a newer offer. Normal consent and account
+        # version checks still apply. Never reuse the previous authorization.
+        return None
+    for field in ("pending", "choice", "gb", "days", "budget", "minimum", "issue"):
+        state.pop(field, None)
+    result = _success(account, offer, recovered=True)
+    result["reply"] += " Yeni alış sorğusu göndərilmədi."
+    state["recovered_payment"] = _proof(turn, account)
+    state["topic"] = "account"
+    state["references"] = result["source_ids"][:]
+    return result

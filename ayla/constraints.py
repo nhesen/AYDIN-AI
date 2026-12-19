@@ -30,7 +30,10 @@ _BOUND = re.compile(
 )
 _WALLET = r"(?:pul ?qabi|wallet)\w*"
 _UP_TO = r"(?:(?:a|e|ya|ye) )?(?:qeder|kimi)\b"
-_ABOVE = r"(?:(?:dan|den) )?(?:cox|artiq|yuxari|kec|asmasin|butce|budce|limit|chox)"
+_ABOVE = (
+    r"(?:(?:dan|den) )?(?:cox|artiq|yuxari|kec|asmasin|butce|budce|limit|chox|"
+    r"(?:baha|bahali) (?:olmasin|olmamali|istemirem|alma|goturme))"
+)
 _WALLET_FROM = r"(?:pul ?qabi[mn]?dan|wallet ?den)"
 _ACCOUNT = re.compile(
     r"(?:balans|hesab|nomre|pul ?qabi|wallet)\w* (?:da |de |cemisi |ise |qalan |olan )?$"
@@ -124,13 +127,18 @@ def no_wallet(s: str) -> bool:
     return bool(
         re.search(
             _WALLET
-            + r" .{0,72}(?:istifade (?:etme(?:yin)?\b|eleme(?:yin)?\b|olunma|etmek istemirem)|toxunma|deyme|el vurma|"
+            + r" .{0,72}(?:istifade (?:etme(?:yin|den)?\b|eleme(?:yin|den)?\b|olunma|edilme|etmek istemirem)|"
+            r"toxunma|deyme|el vurma|islenme|icazem olmadan|raziligi[mn] olmadan|"
+            r"icaze (?:vermir|verme|yoxdur)|raziliq (?:vermir|verme)|razi deyil|toxunulma|"
+            r"(?:istifade (?:etmek|elemek)|xerclemek|cixmaq|goturmek|tutmaq) olmaz|"
+            r"(?:cix|cixil|tut|tutul|goturul|oden|get|silin|cekil)(?:mamali|memeli|mali deyil|meli deyil)|"
             r"qarisma|qarisdirma|istemi|odenis etme(?:yin)?\b|"
             r"(?:cix|tut|get|sil|cek|gotur|xercle|istifade et|oden|ode|vur|dey|toxun|islet|ayir|odet)(?:ma|me)(?:yin|sin|sun|q istemirem|k istemirem|lisiniz)?\b|"
             r"(?:pul )?(?:cixil|tutul|silin|isledil|cekil|goturul|xercle[n]|oden)(?:me|ma)|"
             r"odeme(?:yin)?\b|odenilmesin|xercleme|qatma|gerek deyil|olmasin|lazim deyil|qadagan)|"
             r"(?:ancaq|yalniz|tek|tekce|sirf|sadece) (?:oz |esas |mobil )?(?:balans|nomre|kontur|mobil hesab)|"
-            r"pul ?qabi(?:siz| olmadan)|wallet(?:siz| olmadan)|istifade (?:etme|eleme) " + _WALLET,
+            r"pul ?qabi(?:siz| olmadan)|wallet(?:siz| olmadan)|"
+            r"(?:istifade (?:etme|eleme)|icaze vermirem|raziliq vermirem|qadagandir) " + _WALLET,
             s,
         )
     )

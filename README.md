@@ -149,6 +149,16 @@ Lokal server standart portlarda işləyərkən `python kit/check_public.py --sho
 
 Node.js 20+ və aktiv Python virtual mühiti ilə `node tests/optimizer.cjs` və `node tests/ui.cjs` çalışdır. İkinci əmr lokal xidmətləri özü açır. Python interpreterinin tam yolunu `PYTHON` dəyişəni ilə də göstərmək olur. Brauzer sınağı üçün əlavə olaraq `npm install --no-save --package-lock=false playwright` və `npx playwright install chromium` çalışdır. Lokal serveri başlat, ayrıca terminalda `node tests/browser.cjs` icra et.
 
+### İmtina, ödəniş həddi və qəbz
+
+Paketdən imtina və sifarişi geri götürmək yeni alış yaratmır. Pulqabı həddi, ümumi büdcə və hesabda qalmalı məbləğ ayrıca yoxlanır. Təklif dəyişəndə yeni təsdiq lazımdır. Alış üçün modelin təklifi kifayət etmir.
+
+Hesab xidməti hər yeni mesajda əvvəlki giriş kodunu etibarsız edir. Gecikmiş imtinanın hansı anda yazıldığını təkcə koddan bilmək olmur. Buna görə server mövcud təklif üzrə ödənişi saxlayır. Yeni alış üçün paketi yenidən seçmək lazımdır. Eyni vaxtda gələn mesajlar üçün təsdiq sorğusunun ilk 75 millisaniyəsi ərzində hesab da yoxlanır. İmtina ayrıca qeyd olunur və proseslər eyni Redis və ya SQLite yaddaşında bu qeydi yoxlayır. Hesab xidmətinə artıq göndərilən əməliyyatı həmin API ilə geri qaytarmaq olmur.
+
+Aktivləşdirmənin cavabı itərsə, Ayla yenidən ödəniş göndərmir. Hesab xidməti bərpa ediləndə “Ödəniş baş tutdu?” yazmaq olar. Ayla təklif və təsdiq kodlarını, qəbzi, paketi, hesab versiyasını və hər iki qalığı tutuşdurur. Məlumatlar uyğun gəlməsə nəticəni qeyri-müəyyən saxlayır. Bərpa sessiyanın saxlanma müddəti və son qəbzin əlçatanlığı ilə məhdudlaşır.
+
+GitHub nüsxəsində `python tools/check_acceptance.py` sınaq hesablarında 29 halı şəbəkəsiz yoxlayır. Eyni halları canlı model ilə yoxlamaq üçün `--live` parametrini əlavə etmək olar. Bu seçim OpenAI API xərci yaradır. Hər iki rejimdə ödənişlər lokal simulyatorda qalır. `python -m unittest tests.test_parallel_refusal` imtina və təsdiqi iki ayrı HTTP prosesinə eyni vaxtda göndərir.
+
 ### Paralel sınaq və bilik axtarışı
 
 `data/knowledge.sqlite3` faylında 153 açıq məlumat bölməsinin `text-embedding-3-large` ilə yaradılmış 512 ölçülü vektorları var. Faylda sessiyalar və ödəniş tarixçəsi yoxdur. Başlanğıcda hər proses məzmunu və vektorları yoxlayıb yaddaşda ayrıca FAISS indeksi qurur. Aktiv hibrid rejimdə köhnəlmiş və ya zədələnmiş fayl tətbiqin açılmasına mane olur.

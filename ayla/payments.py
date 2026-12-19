@@ -9,6 +9,7 @@ from __future__ import annotations
 from time import monotonic
 
 from . import transport
+from .state import key
 
 # Organizer's activation catalogue, in qəpik. Other KB products are informational.
 PACKS = (
@@ -117,6 +118,22 @@ def _unknown():
         "Əlavə internet paketi sifarişimin nəticəsini və balansları yoxlamağınızı xahiş edirəm.",
         "HP-07",
     )
+
+
+def _unresolved(p, turn):
+    """Retain just enough to run the same strict receipt check on a later turn.
+
+    The record cannot be submitted for activation. Never copy the original
+    request, bearer, private account fields or the entire pending state.
+    """
+    record = {
+        "scope": key("payment", p["session_id"], p["account_id"]),
+        "quote_request_id": p["quote_request_id"],
+        "request_id": turn["request_id"],
+        "pack_id": p["id"],
+        "snapshot": public_account(dict(p["snapshot"], account_id=p["account_id"])),
+    }
+    return dict(_unknown(), _unresolved=record)
 
 
 def _changed():
@@ -413,4 +430,6 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
             suggestions=["Paketləri müqayisə et", "Balansımı göstər"],
         )
         return dict(problem, account=public_account(after))
-    return _unknown()
+    # A definite rejection must not become an outstanding payment simply
+    # because the service was unavailable for an additional balance read.
+    return _unknown() if status in (409, 422) else _unresolved(p, turn)

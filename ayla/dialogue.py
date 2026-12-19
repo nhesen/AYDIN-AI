@@ -7,6 +7,7 @@ import re
 from .account_help import account_help
 from .amounts import resolve_amounts
 from .amounts import wallet_refusal as denies_wallet
+from .cancellation import ends_service, retracts_request
 from .catalogue_context import catalogue_memory, resolve_catalogue
 from .comparison import compare
 from .constraints import (
@@ -17,7 +18,7 @@ from .constraints import (
     qualified_consent,
     wallet_permission,
 )
-from .knowledge import Knowledge, normalize
+from .knowledge import Knowledge, normalize, normalize_order
 from .pack_status import read_status
 from .payments import PACKS, confirm, money, quote, restriction
 from .roaming import roaming_help, roaming_issue
@@ -462,7 +463,7 @@ def respond(turn, a, state, decision=None):
 
 def _respond(turn, a, state, decision):
     raw = turn["message"].strip()
-    s = re.sub(r"\bnet(?:i|e|im|imden|den)?\b", "internet", normalize(raw))
+    s = normalize_order(raw)
 
     def has(pattern):
         return bool(re.search(pattern, s))
@@ -579,6 +580,19 @@ def _respond(turn, a, state, decision):
             part = normalize(clause)
             if not part or part == s or re.search(forbidden, part):
                 continue
+            # A separate first-person question may read just the authenticated
+            # subscriber's requested balance. Never pass mixed text to purchases.
+            own = re.fullmatch(
+                r"(?:bes )?(?:menim |oz )?"
+                r"(?P<balance>(?:mobil |esas )?balansim|pulqabim)(?:i|da)? "
+                r"(?:(?:nece manat|ne qeder)(?:dir| pul| manat)?(?: var| qalib)?|"
+                r"(?:mene )?(?:goster|de|yaz|bildir)(?:in)?)",
+                part,
+            )
+            if own and a:
+                if own["balance"].startswith("pulqabi"):
+                    return say(text + f" Öz pulqabınızda {money(a['wallet_q'])} var.", "HP-03")
+                return say(text + f" Öz mobil balansınızda {money(a['mobile_q'])} var.", "HP-03")
             if "?" not in clause and not re.search(
                 r"nece|neciy|ne qeder|hansi|qiymet|haqqi|melumat|izah", part
             ):
@@ -618,6 +632,8 @@ def _respond(turn, a, state, decision):
                 )
                 and not re.search(r'[?«»“”"\u2018\u2019]', raw)
                 and not has(_CANCEL)
+                and not retracts_request(s)
+                and not ends_service(s)
             )
             if explicit:
                 proposal = pack_advice(
@@ -649,6 +665,39 @@ def _respond(turn, a, state, decision):
                 suggestions=calculation.get("suggestions", [COMPARE]),
             )
         return say(text + " Ödəniş edilmədi.", "HP-06")
+
+    # Cancellation requests often contain "istəyirəm", the product name and
+    # even a quoted order. Do not let those words start a fresh purchase.
+    retracted = retracts_request(s)
+    service_end = ends_service(s)
+    if retracted or service_end:
+        for field in ("choice", "old_choice", "gb", "days", "minimum", "focus"):
+            state.pop(field, None)
+        if service_end:
+            if has("butun|hamisi") and has("internet paket|paketler") and not has("gunluk"):
+                return say(
+                    "Hesabda dəyişiklik etmədim. " + DOC["NET-29"]["text"], "NET-29", "HP-01"
+                )
+            if has(r"350 mb|1[.]5 gb|stop ?(?:gun|350|100)|minus") or (
+                has(r"\bgunluk\b") and not has(r"\d+ gunluk")
+            ):
+                codes = ["NET-14"]
+                if has(r"stop|derhal|legv|deaktiv|indi sil"):
+                    codes.append("NET-15")
+                return say(
+                    "Hesabda dəyişiklik etmədim. " + evidence(*codes)["reply"],
+                    *codes,
+                    "HP-01",
+                )
+            return stop_renewal(a, s, sizes, days)
+        if len(sizes) == 1 and sizes[0] in BY_GB and has("qiymet|neceye|neciye|ne qederdir"):
+            product = BY_GB[sizes[0]]
+            return say(
+                describe(product) + "-dir. Avtomatik yenilənir. Sifariş yaradılmadı.",
+                product["id"],
+                "HP-06",
+            )
+        return say("Alış sorğusunu dayandırdım. Ödəniş edilmədi.", "HP-06")
 
     # Prevent accidental profile loss and never solicit a recharge credential.
     last_refs = state.get("references", [])
@@ -943,14 +992,17 @@ def _respond(turn, a, state, decision):
     # Prices in FAQ and top-up questions must not become spending limits.
     money_intent = has(
         r"budce|xercle|xercim|en coxu?|maksimum|\bmax\b|\bmaks\b|limitim|yuxari heddim|"
-        r"(?:manat|azn|qepi[ky])\w* (?:cox|artiq|yuxari|asmasin|(?:[ae] )?(?:qeder|kimi)\b)"
+        r"(?:manat|azn|qepi[ky])\w* (?:(?:dan|den) )?(?:cox|artiq|yuxari|asmasin|"
+        r"az (?:xercle|ode|cix|tut|gotur)\b|(?:[ae] )?catmasin\b|"
+        r"baha(?:li)? (?:olmasin|olmamali|istemirem|alma|goturme)|"
+        r"(?:vere|odeye|xercleye) bilerem|(?:[ae] )?(?:qeder|kimi)\b)"
     )
     cap = wallet_limit = None
     if (
         purchase_topic
         or is_offer_context
         or money_intent
-        or has("pulqabi|wallet|ayir|ustun[ed]|saxla|qalsin|kecmesin")
+        or has("pulqabi|wallet|ayir|ustun[ed]|saxla|qalsin|qalmali|qalmasi|lazim olacaq|kecmesin")
     ) and not has("meqabit|ev internet|mbit|kocur|aktivlik|danisiq kart|aztelekom|optik"):
         changes = resolve_amounts(s, a, {**state, "pending": prior})
         if (
@@ -962,6 +1014,16 @@ def _respond(turn, a, state, decision):
         if not changes and prior and has(r"(?:manata|azn|qepiye) (?:basa gel|olsa|olarsa)"):
             changes = {"budget": payment_amount(s)}
         if changes.get("ambiguous"):
+            if has("pul ?qabi|wallet"):
+                # The subscriber may state a condition before naming a product.
+                # Do not silently forget an unresolved limit on the next turn.
+                state["wallet_limit"] = 0
+                return say(
+                    "Pulqabından istifadə həddini dəqiqləşdirənədək ondan pul tutulmayacaq. "
+                    "Pulqabından ən çox neçə manat istifadə edə bilərəm? Ödəniş edilmədi.",
+                    "HP-05",
+                    "HP-06",
+                )
             return say(
                 "Məbləği və hansı balansı nəzərdə tutduğunuzu dəqiqləşdirin. Ödəniş edilmədi.", "HP-06"
             )
@@ -972,10 +1034,22 @@ def _respond(turn, a, state, decision):
             wallet_limit = changes["wallet_limit"]
             if "budget" not in changes:
                 cap = None
+        # A price or amount mentioned alongside "same limit" cannot relax a
+        # previous restriction. A lower ceiling or higher reserve still applies.
+        unchanged = has(
+            r"(?:budce|limit|hedd|(?<!qalan )(?<!diger )(?<!basqa )sert)\w* (?:deyisme|eyni)|"
+            r"(?:evvelki|eyni) (?:budce|limit|hedd)"
+        )
         if "reserve_mobile" in changes:
-            state["reserve_mobile"] = changes["reserve_mobile"]
+            old_reserve = state.get("reserve_mobile", 0) if unchanged else 0
+            state["reserve_mobile"] = max(old_reserve, changes["reserve_mobile"])
             if "budget" not in changes:
                 cap = None
+        if unchanged:
+            if cap is not None and state.get("budget") is not None:
+                cap = min(cap, state["budget"])
+            if wallet_limit is not None and state.get("wallet_limit") is not None:
+                wallet_limit = min(wallet_limit, state["wallet_limit"])
     if wallet_limit is not None:
         state["wallet_limit"] = wallet_limit
     if cap is not None and not money_intent and state.get("budget") is not None:
@@ -1490,7 +1564,7 @@ def _respond(turn, a, state, decision):
         return restriction(a, PACKS[0])
     if has("tarif|digimax|premium") and has("kecsem|deyissem|kecende") and has("elave|ayrica"):
         return evidence("TAR-03")
-    if has(
+    if faq == "ROAM-06" or has(
         r"rominq|roming|rouminq|roamin|xaricde|turkiye|gurcustan|rusiyada|dubay|almaniya|fransa|xarice|seferde|olkede|xarici operator"
     ) or (
         state.get("topic") == "roam"
