@@ -195,6 +195,11 @@ def handle(turn, state, kb):
     # model or an old approval can remove it.
     if not is_relevant and case.get("hold"):
         state.pop("pending", None)
+        from .reconciliation import _status
+        if _status(s):
+            # A receipt lookup is read-only. Keep the payment hold while
+            # allowing the coordinator to reconcile an earlier charge.
+            return None
         if service_question(s, current):
             return None
         if re.search(r"\b(?:al|alim|alma[qg]|qos\w*|sifaris\w*|tesdiq\w*|beli|he|yes|ok|razi\w*|ode|odenis\w*|kocur\w*)\b", s):
@@ -220,7 +225,7 @@ def handle(turn, state, kb):
     if re.search(r"zeng|emekdas|resmi", s):
         text += " Rəsmi zəng təsdiqi əlçatan deyil: operatorun zəng sistemi ilə canlı inteqrasiya yoxdur. Zəng edənin kimliyi təsdiqlənməyib."
     if case["hold"]:
-        text += " Bu söhbətdə alış dayandırılıb. Köhnə təklif ləğv edilib; ödəniş edilmədi."
+        text += " Bu söhbətdə alış dayandırılıb. Köhnə təklif ləğv edilib. Bu mesajla yeni ödəniş göndərilmədi."
     text += " Keçidi açmadan, kod və pul paylaşmadan təşkilatın əvvəlcədən tanıdığınız rəsmi tətbiqindən və ya dəstəyindən yoxlayın."
     if not checked and kb.ai.enabled:
         text += " AI yoxlaması tamamlanmadı; nəticə lokal risk əlamətlərinə əsaslanır."

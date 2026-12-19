@@ -223,7 +223,7 @@ def _dispatch_gate(turn, state, admission, pending):
     # two more SQLite writes. Only the leased path may grant permission.
     if not db.snapshot("hold", name).get("held"):
         with db.update("hold", name) as gate:
-            if not gate.get("held"):
+            if not gate.get("held") and db.renew("chat", turn["session_id"]):
                 yield True
                 return
     for field in ("choice", "gb", "days", "minimum"):
@@ -349,6 +349,12 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
                         "Ödəniş edilmədi. Limitləri yenidən dəqiqləşdirin.",
                         "HP-05", "HP-06",
                     )
+        if result.get("_shield") and "unresolved" in state:
+            result["reply"] += (
+                " Əvvəlki alışın nəticəsi hələ dəqiqləşdirilməyib. "
+                "Ödənişi təkrarlamayın. Qəbzi yoxlamaq üçün “Paket qoşulub?” yazın."
+            )
+            result["source_ids"] = list(dict.fromkeys([*result["source_ids"], "HP-07"]))
         operations.after_turn(db, state, turn, result, account)
         result.pop("_shield", None)
         result.pop("_tariff", None)

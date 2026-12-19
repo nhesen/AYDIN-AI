@@ -148,7 +148,7 @@ def recover(turn: dict, account: dict, state: dict) -> dict | None:
         # The caller is confirming a newer offer. Normal consent and account
         # version checks still apply. Never reuse the previous authorization.
         return None
-    for field in ("pending", "choice", "gb", "days", "budget", "minimum", "issue"):
+    for field in ("pending", "choice", "gb", "days", "minimum", "issue"):
         state.pop(field, None)
     result = _success(account, offer, recovered=True)
     result["reply"] += " Yeni alış sorğusu göndərilmədi."

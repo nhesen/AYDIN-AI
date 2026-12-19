@@ -1140,7 +1140,7 @@ def _respond(turn, a, state, decision):
             if result.get("kind") == "success":
                 if proof := result.pop("_receipt_proof", None):
                     state["recovered_payment"] = proof
-                for field in ("choice", "gb", "days", "budget", "minimum", "issue"):
+                for field in ("choice", "gb", "days", "minimum", "issue"):
                     state.pop(field, None)
                 state["topic"] = "account"
             return result

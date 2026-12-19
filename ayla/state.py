@@ -29,6 +29,10 @@ if redis.call('GET', KEYS[2]) ~= ARGV[1] then return 0 end
 if ARGV[3] ~= '' then redis.call('SET', KEYS[1], ARGV[3], 'EX', ARGV[2]) end
 return redis.call('DEL', KEYS[2])
 """
+_RENEW = """
+if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+return redis.call('EXPIRE', KEYS[1], ARGV[2])
+"""
 
 
 def key(*parts):
@@ -103,8 +107,19 @@ def _finish_sqlite(db, name, owner, payload, ttl=TTL):
         return True
 
 
+def _renew_sqlite(db, name, owner):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        now = time.time()
+        return bool(db.execute(
+            "UPDATE leases SET expiry=? WHERE k=? AND owner=? AND expiry>?",
+            (now + _LEASE, name, owner, now),
+        ).rowcount)
+
+
 class Store:
     def __init__(self):
+        self._owners = threading.local()
         self.redis = None
         if "REDIS_URL" in os.environ:
             import redis
@@ -175,6 +190,21 @@ class Store:
         finally:
             self._writer.release()
 
+    def renew(self, namespace, session):
+        """Recheck ownership immediately before an external side effect.
+
+        A paused worker cannot revive an expired or superseded lease. Extend
+        only its still-valid lease to cover the bounded activation call.
+        """
+        name = "aydin:" + namespace + ":" + key(session)
+        owner = getattr(self._owners, "leases", {}).get(name)
+        if owner is None:
+            return False
+        if self.redis is not None:
+            return bool(self.redis.eval(_RENEW, 1, name + ":lock", owner, _LEASE))
+        with closing(sqlite3.connect(self._uri, uri=True, timeout=2)) as db:
+            return self._write(_renew_sqlite, db, name, owner)
+
     @contextmanager
     def update(self, namespace, session, *, ttl=TTL):
         name = "aydin:" + namespace + ":" + key(session)
@@ -196,6 +226,10 @@ class Store:
                 if raw is not None:
                     break
                 _wait_until(deadline)
+            owners = getattr(self._owners, "leases", None)
+            if owners is None:
+                self._owners.leases = owners = {}
+            owners[name] = owner
             payload = ""
             try:
                 record = json.loads(raw)
@@ -205,6 +239,7 @@ class Store:
                 if encoded != raw:
                     payload = encoded
             finally:
+                owners.pop(name, None)
                 committed = (
                     db.eval(_FINISH, 2, name, name + ":lock", owner, ttl, payload)
                     if remote

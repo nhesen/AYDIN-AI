@@ -66,6 +66,13 @@ Brauzer telefon zəngini və qarşı tərəfin kimliyini avtomatik təsdiqləmir
 
 Aşağıdakı əmrlər tam GitHub nüsxəsində işləyir. Onlar üçün canlı API açarı lazım deyil.
 
+Ödənişdən dərhal əvvəl sessiya kilidinin hələ həmin işçiyə aid olduğu həm SQLite,
+həm də Redis-də yoxlanılır. Vaxtı bitmiş işçi kilidi bərpa edib ödəniş göndərə bilməz.
+Büdcə limiti uğurlu alışdan və itən cavabın qəbzlə bərpasından sonra da saxlanır;
+istifadəçi onu ayrıca dəyişə və ya ləğv edə bilər. Shield əvvəlki alışın qeyri-müəyyən
+nəticəsini “ödəniş edilmədi” kimi göstərmir. Qəbz yoxlaması yeni alışa qoyulan
+məhdudiyyəti götürmədən işləyir.
+
 ```sh
 python -m unittest discover -s tests -q
 python -m tests.e2e
