@@ -32,5 +32,3 @@ node_modules/
 /dist/
 /build/
 /data/queries.npy
-
-!data/knowledge.sqlite3

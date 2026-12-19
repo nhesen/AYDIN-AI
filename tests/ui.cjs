@@ -26,7 +26,14 @@ for (const folder of ['NEBZ_App', 'static']) {
   new vm.Script(read('sw.js'), {filename:'sw.js'});
   if (folder === 'static') {
     const app = read('app.js');
-    assert.doesNotMatch(app, /account_token|OPENAI_API_KEY|localStorage|indexedDB/);
+    assert.doesNotMatch(app, /account_token|OPENAI_API_KEY|localStorage|indexedDB|console\./);
+    assert.doesNotMatch(html + app, /Salam, Farid|videoaz\.online xidmətinin gündəlik|6,00 ₼/);
+    assert.match(html, /lang="az"/);
+    assert.ok(cached.includes('azercell.svg'));
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const m of html.matchAll(/href="#(i-[^"]+)"/g)) assert.ok(ids.includes(m[1]));
+    for (const name of ['config','start','message']) assert.ok(app.includes("api('" + name + "'"));
     assert.ok(html.indexOf('optimizer.js') < html.indexOf('app.js'));
     assert.ok(cached.includes('optimizer.js'));
     assert.equal(read('optimizer.js').replaceAll('\r',''),

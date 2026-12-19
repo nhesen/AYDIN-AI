@@ -1,26 +1,30 @@
-"""Build a versioned SQLite snapshot and serve an immutable exact FAISS index.
+"""Versioned public embeddings, served by an exact in-process FAISS index.
 
-Index builds are explicit and offline from the web process. Only public KB
-documents and already-projected search terms may go to the embeddings API.
+Only explicit builds call the embedding API for corpus documents. Redis clients
+are scoped to startup. They never see queries, user data or model credentials.
 """
 
 from __future__ import annotations
 
 import hashlib
 import http.client
+import io
 import json
+import logging
 import os
-import sqlite3
+import re
 import tempfile
 import threading
 from collections import OrderedDict
 from concurrent.futures import Future, TimeoutError as FutureTimeout
-from contextlib import closing
 from pathlib import Path
+from zipfile import BadZipFile
 
 MODEL = "text-embedding-3-large"
 DIM = 512
-DEFAULT = Path(__file__).resolve().parents[1] / "data" / "knowledge.sqlite3"
+DEFAULT = Path(__file__).resolve().parents[1] / "data" / "knowledge.npz"
+MAX_BYTES = 8 * 1024 * 1024
+REDIS_TTL = 7 * 24 * 3600
 
 
 def embed(texts, timeout):
@@ -72,60 +76,148 @@ def fingerprint(corpus):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
+def encode(corpus, matrix):
+    """Portable little-endian floats. No Python objects or native FAISS files."""
+    import numpy as np
+
+    matrix = np.ascontiguousarray(matrix, dtype="<f4")
+    stream = io.BytesIO()
+    np.savez(
+        stream,
+        signature=fingerprint(corpus),
+        ids=np.asarray([sid for sid, _ in corpus], dtype=str),
+        vectors=matrix,
+        checksum=hashlib.sha256(matrix.tobytes()).hexdigest(),
+    )
+    return stream.getvalue()
+
+
+def decode(corpus, raw):
+    import numpy as np
+
+    signature = fingerprint(corpus)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("Corrupt vector release size")
+    try:
+        with np.load(io.BytesIO(raw), allow_pickle=False) as data:
+            if sorted(data.files) != ["checksum", "ids", "signature", "vectors"]:
+                raise ValueError("Corrupt vector release fields")
+            if data["signature"].item() != signature:
+                raise ValueError("Vector release is stale")
+            if data["ids"].tolist() != [sid for sid, _ in corpus]:
+                raise ValueError("Source list mismatch")
+            matrix = data["vectors"]
+            if (
+                matrix.shape != (len(corpus), DIM)
+                or matrix.dtype != "<f4"
+                or hashlib.sha256(matrix.tobytes()).hexdigest() != data["checksum"].item()
+            ):
+                raise ValueError("Corrupt vector matrix")
+    except (BadZipFile, EOFError, TypeError, KeyError, OSError) as exc:
+        raise ValueError("Corrupt vector release") from exc
+    if not np.isfinite(matrix).all() or not np.allclose(np.linalg.norm(matrix, axis=1), 1, atol=1e-5):
+        raise ValueError("Invalid vector normalization")
+    return matrix
+
+
 def build(corpus, destination=DEFAULT):
-    """Write in the target directory, verify by loading, then swap atomically."""
-    digest = fingerprint(corpus)
+    """Validate new vectors before replacing the candidate. Never publish to Redis."""
+    import numpy as np
+
+    fingerprint(corpus)
     target = Path(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
+    batches = []
+    for start in range(0, len(corpus), 48):
+        batch = corpus[start : start + 48]
+        batches.append(embed([text for _, text in batch], timeout=35))
+    raw = encode(corpus, np.concatenate(batches))
+    decode(corpus, raw)
     with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as tmp:
         candidate = Path(tmp.name)
     try:
-        with closing(sqlite3.connect(candidate)) as db, db:
-            db.execute("CREATE TABLE manifest(version TEXT, model TEXT, dimension INTEGER)")
-            db.execute("INSERT INTO manifest VALUES (?,?,?)", (digest, MODEL, DIM))
-            db.execute(
-                "CREATE TABLE vectors(source_id TEXT PRIMARY KEY, vector BLOB NOT NULL, checksum TEXT NOT NULL)"
-            )
-            for start in range(0, len(corpus), 48):
-                batch = corpus[start : start + 48]
-                rows = embed([text for _, text in batch], timeout=35)
-                for (sid, _), row in zip(batch, rows, strict=True):
-                    raw = row.astype("<f4").tobytes()
-                    db.execute(
-                        "INSERT INTO vectors VALUES (?,?,?)",
-                        (sid, raw, hashlib.sha256(sid.encode() + raw).hexdigest()),
-                    )
-        VectorStore(corpus, candidate)
+        candidate.write_bytes(raw)
         os.replace(candidate, target)
     finally:
         candidate.unlink(missing_ok=True)
 
 
+def _release_pin(path):
+    pin = path.with_suffix(".sha256").read_text(encoding="ascii").strip()
+    if not re.fullmatch("[0-9a-f]{64}", pin):
+        raise ValueError("Invalid vector release pin")
+    return pin
+
+
+def _read_release(path):
+    with path.open("rb") as source:
+        return source.read(MAX_BYTES + 1)
+
+
+def _verified(corpus, raw, pin):
+    # Check bytes against the independently shipped pin before opening the archive.
+    if hashlib.sha256(raw).hexdigest() != pin:
+        raise ValueError("Corrupt vector release digest")
+    return decode(corpus, raw)
+
+
+def _redis_matrix(corpus, path, pin, url):
+    """One immutable binary value per release. Allow rolling updates and rollback."""
+    import redis
+
+    key = "aydin:rag:v1:" + pin
+    try:
+        if not url or not url.startswith(("redis://", "rediss://", "unix://")):
+            raise ValueError("Invalid Redis configuration")
+        with redis.Redis.from_url(
+            url, socket_connect_timeout=2, socket_timeout=2, decode_responses=False
+        ) as client:
+            raw = client.getrange(key, 0, MAX_BYTES)
+            if not raw:
+                seed = _read_release(path)
+                matrix = _verified(corpus, seed, pin)
+                if client.set(key, seed, nx=True, ex=REDIS_TTL):
+                    return matrix
+                # Another worker won publication. Check its bytes too.
+                raw = client.getrange(key, 0, MAX_BYTES)
+            return _verified(corpus, raw, pin)
+    except (redis.RedisError, OSError, TypeError, ValueError, OverflowError):
+        # Do not leak a DSN, connection details or response contents.
+        raise RuntimeError("Redis vector release unavailable or invalid") from None
+
+
 class VectorStore:
-    """One read-only in-memory index per process. No native file deserialization."""
+    """Load a release once. Queries use no storage connections."""
 
-    def __init__(self, corpus, path=DEFAULT):
+    @classmethod
+    def for_runtime(cls, corpus):
+        path = Path(os.environ.get("AYDIN_VECTOR_PATH") or DEFAULT)
+        pin = _release_pin(path)
+        # A Redis session store must not implicitly become an index dependency.
+        backend = os.environ.get("AYDIN_VECTOR_BACKEND", "file").strip().lower()
+        if backend not in ("auto", "redis", "file"):
+            raise ValueError("AYDIN_VECTOR_BACKEND must be auto, redis or file")
+        if backend == "auto":
+            backend = "redis" if "REDIS_URL" in os.environ else "file"
+        if backend == "redis":
+            matrix = _redis_matrix(corpus, path, pin, os.getenv("REDIS_URL"))
+        else:
+            matrix = _verified(corpus, _read_release(path), pin)
+        store = cls(corpus, _verified_matrix=matrix)
+        logging.getLogger("uvicorn.error").info(
+            "Ayla FAISS ready source=%s vectors=%d dim=%d release=%s",
+            backend, len(store.ids), DIM, pin[:12],
+        )
+        return store
+
+    def __init__(self, corpus, path=DEFAULT, *, _verified_matrix=None):
         import faiss
-        import numpy as np
 
-        signature = fingerprint(corpus)
+        matrix = _verified_matrix
+        if matrix is None:
+            matrix = decode(corpus, _read_release(Path(path)))
+
         self.ids = tuple(sid for sid, _ in corpus)
-        uri = Path(path).resolve().as_uri() + "?mode=ro&immutable=1"
-        with closing(sqlite3.connect(uri, uri=True)) as db:
-            db.execute("PRAGMA trusted_schema=OFF")
-            if db.execute("SELECT * FROM manifest").fetchall() != [(signature, MODEL, DIM)]:
-                raise ValueError("Vector snapshot is stale")
-            rows = list(db.execute("SELECT source_id, vector, checksum FROM vectors ORDER BY rowid"))
-        if tuple(row[0] for row in rows) != self.ids:
-            raise ValueError("Source list mismatch")
-        vectors = []
-        for sid, raw, checksum in rows:
-            if len(raw) != DIM * 4 or hashlib.sha256(sid.encode() + raw).hexdigest() != checksum:
-                raise ValueError("Corrupt vector")
-            vectors.append(np.frombuffer(raw, dtype="<f4"))
-        matrix = np.stack(vectors)
-        if not np.isfinite(matrix).all() or not np.allclose(np.linalg.norm(matrix, axis=1), 1, atol=1e-5):
-            raise ValueError("Invalid vector normalization")
         self._index = faiss.IndexFlatIP(DIM)
         self._index.add(matrix)
         self._lock = threading.Lock()
@@ -192,14 +284,23 @@ def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["build", "verify"])
-    parser.add_argument("--path", type=Path, default=DEFAULT)
+    parser.add_argument("--path", type=Path, help="Override the file for an offline candidate")
     args = parser.parse_args()
     os.environ["AYDIN_VECTOR_MODE"] = "off"
     kb = Knowledge()
+    path = args.path or DEFAULT
     if args.action == "build":
-        build(kb._corpus, args.path)
-    store = VectorStore(kb._corpus, args.path)
-    print(f"Verified {len(store.ids)} public vectors ({MODEL}, {DIM} dimensions)")
+        # A paid refresh stages a candidate. Review it before changing the release pin.
+        path = args.path or Path(".runtime/knowledge.npz")
+        build(kb._corpus, path)
+    raw = _read_release(path)
+    digest = hashlib.sha256(raw).hexdigest()
+    if args.action == "verify" and (path == DEFAULT or path.with_suffix(".sha256").exists()):
+        matrix = _verified(kb._corpus, raw, _release_pin(path))
+    else:
+        matrix = decode(kb._corpus, raw)
+    store = VectorStore(kb._corpus, _verified_matrix=matrix)
+    print(f"Verified {len(store.ids)} public vectors ({MODEL}, {DIM} dimensions) SHA256 {digest}")
 
 
 if __name__ == "__main__":

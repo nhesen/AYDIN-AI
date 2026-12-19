@@ -1,14 +1,11 @@
-"""Offline checks against the release SQLite snapshot and CPU FAISS index."""
+"""Offline checks against the NumPy release and CPU FAISS index."""
 
 import json
 import os
-import shutil
-import sqlite3
 import tempfile
 import threading
 import unittest
 from concurrent.futures import Future, ThreadPoolExecutor
-from contextlib import closing
 from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
@@ -23,7 +20,7 @@ class CorpusTests(unittest.TestCase):
         with patch.object(vs, "embed") as embed, tempfile.TemporaryDirectory() as folder:
             for rows in ([], [("HP-01", "policy")], [("A", "one"), ("A", "two")]):
                 with self.subTest(rows=rows), self.assertRaises(ValueError):
-                    vs.build(rows, Path(folder) / "index.sqlite3")
+                    vs.build(rows, Path(folder) / "index.npz")
             embed.assert_not_called()
             self.assertEqual(list(Path(folder).iterdir()), [])
 
@@ -35,6 +32,7 @@ class VectorTests(unittest.TestCase):
             os.environ,
             AYDIN_PROVIDER="openai",
             AYDIN_VECTOR_MODE="hybrid",
+            AYDIN_VECTOR_BACKEND="file",
             AYDIN_VECTOR_PATH=str(vs.DEFAULT),
             OPENAI_API_KEY="unit-test-only",
             HP_KIT="",
@@ -49,13 +47,8 @@ class VectorTests(unittest.TestCase):
         self.kb = Knowledge()
         self.store = self.kb.vectors
 
-    @staticmethod
-    def vector(sid):
-        import numpy as np
-
-        with closing(sqlite3.connect(vs.DEFAULT.as_uri() + "?mode=ro", uri=True)) as db:
-            (raw,) = db.execute("SELECT vector FROM vectors WHERE source_id=?", (sid,)).fetchone()
-        return np.frombuffer(raw, dtype="<f4")
+    def vector(self, sid):
+        return self.store._index.reconstruct(self.store.ids.index(sid))
 
     def test_real_snapshot_public_only_and_concurrent_exact_neighbors(self):
         ids = self.store.ids
@@ -75,22 +68,43 @@ class VectorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "stale"):
             vs.VectorStore([(sid, text + " updated"), *corpus[1:]])
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "copy.sqlite3"
-            shutil.copyfile(vs.DEFAULT, path)
-            with closing(sqlite3.connect(path)) as db, db:
-                db.execute("UPDATE vectors SET checksum='bad' WHERE source_id=?", (sid,))
+            path = Path(folder) / "copy.npz"
+            import numpy as np
+
+            with np.load(vs.DEFAULT, allow_pickle=False) as data:
+                fields = dict(data)
+            np.savez(path, **{**fields, "checksum": "bad"})
             with self.assertRaisesRegex(ValueError, "[Cc]orrupt"):
                 vs.VectorStore(corpus, path)
-            with closing(sqlite3.connect(path)) as db, db:
-                db.execute("DELETE FROM vectors WHERE source_id=?", (sid,))
+            np.savez(path, **{**fields, "ids": fields["ids"][1:]})
             with self.assertRaisesRegex(ValueError, "[Ss]ource list"):
                 vs.VectorStore(corpus, path)
+
+    def test_runtime_checks_local_pin_before_decoding(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "release.npz"
+            path.write_bytes(vs.DEFAULT.read_bytes())
+            pin = path.with_suffix(".sha256")
+            with patch.dict(os.environ, AYDIN_VECTOR_PATH=str(path)):
+                for digest in ("stale", "0" * 64):
+                    pin.write_text(digest, encoding="ascii")
+                    with self.assertRaises(ValueError), patch.object(vs, "decode") as decode:
+                        Knowledge()
+                    decode.assert_not_called()
+
+    def test_non_finite_and_wrong_size_cannot_enter_index(self):
+        import numpy as np
+
+        corpus = self.kb._corpus[:2]
+        for bad in (np.ones((2, 1)), np.full((2, vs.DIM), np.nan), np.ones((1, vs.DIM))):
+            with self.assertRaises(ValueError):
+                vs.decode(corpus, vs.encode(corpus, bad))
 
     def test_failed_refresh_never_replaces_valid_snapshot(self):
         import numpy as np
 
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "index.sqlite3"
+            path = Path(folder) / "index.npz"
             corpus = self.kb._corpus[:49]
             rows = np.eye(len(corpus), vs.DIM, dtype="<f4")
             with patch.object(vs, "embed", side_effect=[rows[:48], rows[48:]]):

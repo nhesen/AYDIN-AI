@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 
 async function run() {
-  const origin = 'http://127.0.0.1:' + Number(process.env.UI_PORT || 8080);
+  // This suite covers the standalone demo started by node NEBZ_App/server.cjs.
+  const origin = 'http://127.0.0.1:' + Number(process.env.UI_PORT || 47824);
   const browser = await chromium.launch({headless: true, executablePath: process.env.CHROMIUM_BIN || undefined});
   try {
     for (const [width, height] of [[1440,900],[390,844],[320,640],[844,390]]) {

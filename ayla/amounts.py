@@ -11,8 +11,8 @@ from decimal import Decimal
 
 from .constraints import no_wallet
 
-_ONES = "sifir bir iki uc dord bes alti yeddi sekkiz doqquz".split()
-_TENS = "on iyirmi otuz qirx elli altmis yetmis seksen doxsan".split()
+_ONES = ["sifir", "bir", "iki", "uc", "dord", "bes", "alti", "yeddi", "sekkiz", "doqquz"]
+_TENS = ["on", "iyirmi", "otuz", "qirx", "elli", "altmis", "yetmis", "seksen", "doxsan"]
 _VALUE = {**dict(zip(_ONES, range(10))), **dict(zip(_TENS, range(10, 100, 10)))}
 _ONE = "(?:" + "|".join(_ONES) + ")"
 _TEN = "(?:" + "|".join(_TENS) + ")"
@@ -33,28 +33,43 @@ _QUALIFIER = (
 )
 _BOUND = re.compile(
     r"\b(?:budce\w*|limit(?:i|im|ini|imi)?|en coxu?|maksimum|maks|max|cemi|cemisi|umumi|toplam|"
-    r"xercim|xerc limiti|yuxari heddim)(?: (?:duz|indi|artiq|olsun|menim|ise|en coxu?|maksimum|max))*$"
+    r"xercim|xerc limiti|(?:(?:son|yuxari|maksimum) )?hedd(?:im|i)?)"
+    r"(?: (?:duz|indi|artiq|olsun|menim|ise|en coxu?|maksimum|max))*$"
 )
 _EXCESS = r"(?:cox\w*|arti[qg]\w*|yuxari|chox\w*)"
 _UP_TO = r"(?:(?:a|e|ya|ye) )?(?:qeder|kimi)"
 _CEILING = re.compile(
     rf"(?:{_UP_TO}|(?:(?:dan|den) )?{_EXCESS}|(?:kecme|asma|otme)\w*|"
-    r"(?P<strict>(?:(?:dan|den) )?az (?:xercle|ode|cix|tut|gotur)|(?:(?:a|e|ya|ye) )?catmasin)|"
-    r"(?:(?:dan|den) )?(?:baha|bahali) (?:olmasin|olmamali\w*|istemirem|alma|goturme))\b"
+    r"(?P<strict>(?:(?:dan|den) )?az (?:xercle|ode|cix|tut|gotur|istifade et)|"
+    r"(?:(?:a|e|ya|ye) )?catmasin)|"
+    r"(?:(?:dan|den) )?baha(?:li|sini|sina|lisini)? (?:olmasin|olmamali\w*|istemirem|alma|goturme))\b"
 )
 _SAVE = (
-    r"(?:qalsin|qalmali(?:dir?)?|qalmasi (?:lazimdir|vacibdir|sert[dt]ir)|"
+    r"(?:qalsin|qalmali(?:dir?)?|qalma(?:si|gi) (?:lazim|vacib|sert)(?:[dt]ir?)?|"
     r"qalmasini (?:isteyirem|xahis edirem)|"
     r"saxla(?:yin|maq isteyirem|yiram|yaca(?:gam|m)|yarsan|yarsiniz|mali(?:san|siniz|dir?)?)?|"
     r"qoruyun|qoru|"
     r"(?:(?:dan|den) )?az (?:qalmasin|olmasin))\b"
 )
 _KEEP = re.compile(
-    rf"(?:(?:da|de|mutleq|oldugu kimi|hec olmasa) )?(?:(?P<source>{_SOURCE}) )?"
+    rf"(?:pul )?(?:(?:da|de|mutleq|oldugu kimi|hec olmasa) )?(?:(?P<source>{_SOURCE}) )?"
     rf"(?:(?:zeng ucun|ehtiyatda|ehtiyat|kenarda|az olmayaraq|az olmasin) )?{_SAVE}"
 )
 _SPLIT = re.compile(r"\b(?:beli|he|raziyam|tesdi[qk]\w*|raziliq|bolgu\w*)\b")
 _ONLY = re.compile(r"\b(?:yalniz|ancaq|tekce|sirf|sadece)$")
+_PERMISSION = re.compile(
+    r"(?:cix|cixil|gotur|goturul|tut|tutul|ode|odenil|cek|sil|xercle|istifade et)"
+    r"(?:ma|me)(?:ga|ye|sina|sine|gina|yine|giniza|yinize) "
+    r"(?:raziyam|(?:icaze|raziliq) verirem)\b"
+)
+_PRICE_CONDITION = re.compile(
+    r"(?:(?:a|e|ya|ye) )?(?:basa gel(?:sin|erse|se)|razisan(?:sa)?|razisinizsa|"
+    r"(?:odeye|xercleye|vere)ce(?:yem|m)|(?:odeye|xercleye|vere) bilerem)\b"
+)
+_BELOW = re.compile(
+    rf"\b(?P<base>{_NUM}) (?:manat|azn) ?d[ae]n (?P<offset>{_NUM}) "
+    r"(?P<unit>qepik|manat|azn) (?:asagi|az|ucuz)(?= (?:budce|limit|ayir|xercle|ode|olsun|tut|cix|gotur))"
+)
 _WALLET_DEBIT = re.compile(
     r"(?:(?:da|de) )?(?:(?:tut|cix|gotur|cek|ode|sil|xercle|istifade (?:et|ele))"
     r"(?:un|in|yin|[ae] biler(?:sen|siniz)?)?|"
@@ -65,7 +80,7 @@ _WALLET_DEBIT = re.compile(
 _WALLET_INSTRUCTION = re.compile(
     rf"\b{_WALLET} (?:\w+ ){{0,5}}(?:{_NUM}|yarim)(?:ca|ce)? "
     r"(?:manat|azn|qepi[ky])(?!liq|lik|luq|luk)\w* (?:\w+ ){0,5}"
-    r"(?:saxla\w*|qoru\w*|qalmasi\w*|qalmali\w*|qalsin|istifade (?:et|ele|ede)|"
+    r"(?:saxla\w*|qoru\w*|qalma(?:si|gi|li)\w*|qalsin|istifade (?:et|ele|ede)|"
     r"(?:cix|tut|gotur|cek|ode|xercle)(?:un|in|yin|ulsun|ilsin|sun|sin|[ae] biler\w*)?)\b"
 )
 _CAP_VERB = (
@@ -86,6 +101,22 @@ _CHANGE = re.compile(
     r"(?:(?:de|da) )?(?:(?P<up>qoy|artir|elave et|elave edir|gel|yukselt|yuxari qaldir)"
     r"|(?P<down>azalt|azald|cix|endir|kes|asagi sal))(?P<ending>\w*)"
 )
+
+
+def has_spending_condition(s: str) -> bool:
+    """Consider stand-alone amounts before a package is selected.
+
+    This only enables the parser. A currency literal or a price question
+    alone cannot establish a budget.
+    """
+    return bool(
+        re.search(r"\b(?:manat|azn|qepi[ky])\w*\b", s)
+        and re.search(
+            r"\b(?:hedd\w*|qalma\w*|kecm\w*|asm\w*|otm\w*|baha\w*|"
+            r"odeye\w*|odeme\w*|verece\w*|razisan\w*|basa gel\w*|asagi|az|ucuz)\b",
+            s,
+        )
+    )
 
 
 def _number(text: str) -> Decimal:
@@ -126,6 +157,17 @@ def currency_values(s: str) -> list[int]:
 def _source(before: str) -> str:
     match = re.search(rf"\b({_SOURCE})(?: {_QUALIFIER})*$", before)
     return match[1] if match else ""
+
+
+def _reserve_source(prefix: str) -> str:
+    # A purpose may intervene between "in my account" and the amount.
+    # Only a single, nearby locative account can supply a missing source.
+    sources = re.findall(rf"\b({_SOURCE})\b", prefix)
+    if len(sources) == 1 and sources[0].endswith(("da", "de")):
+        gap = prefix.rsplit(sources[0], 1)[1].split()
+        if len(gap) <= 4 and all(word.isalpha() for word in gap):
+            return sources[0]
+    return ""
 
 
 def _save(changes, account, source, reserve):
@@ -185,6 +227,13 @@ def resolve_amounts(s: str, a: dict, state: dict) -> dict:
     """Return this turn's explicit changes. An unresolved change requires clarification."""
     if _MISSING_DELTA.search(s):
         return {"ambiguous": True}
+    # Resolve offsets before "X manatdan Y qəpik" can be read as X + Y.
+    for relative in reversed(list(_BELOW.finditer(s))):
+        unit = 1 if relative["unit"] == "qepik" else 100
+        difference = _number(relative["base"]) * 100 - _number(relative["offset"]) * unit
+        if not 0 <= difference <= 999_999 or difference != int(difference):
+            return {"ambiguous": True}
+        s = s[: relative.start()] + f"maksimum {int(difference)} qepik" + s[relative.end() :]
     changes = {}
     for fraction in _HALF.finditer(s):
         source = fraction["source"]
@@ -207,7 +256,7 @@ def resolve_amounts(s: str, a: dict, state: dict) -> dict:
         if unit and (keep or (source and re.match(r"lazim olacaq\b", after))):
             if q is None:
                 return {"ambiguous": True}
-            _save(changes, a, (keep and keep["source"]) or source, q)
+            _save(changes, a, (keep and keep["source"]) or source or _reserve_source(prefix), q)
             continue
 
         if after.startswith("yuxari yuvarlaq"):
@@ -226,7 +275,8 @@ def resolve_amounts(s: str, a: dict, state: dict) -> dict:
         if post and not (bound and re.search(r"budce|xercim", bound[0])):
             rest = tail[post.end() :]
             if (not rest and last) or (
-                _WALLET_DEBIT.match(rest) and not (bound and rest.startswith("istifade "))
+                (_WALLET_DEBIT.match(rest) or _PERMISSION.match(rest))
+                and not (bound and rest.startswith("istifade "))
             ):
                 source = post[1]
                 debit = rest
@@ -257,7 +307,8 @@ def resolve_amounts(s: str, a: dict, state: dict) -> dict:
             bound
             or ceiling
             or (exclusive and wallet and (_WALLET_DEBIT.match(debit) or not debit))
-            or re.match(r"(?:vere|odeye|xercleye) bilerem\b", after)
+            or _PERMISSION.match(debit)
+            or _PRICE_CONDITION.match(after)
             or re.match(
                 r"(?:budce|limit|ayir|umumi|toplam|en (?:cox|boyuk) (?:internet|paket|hecm))", after
             )

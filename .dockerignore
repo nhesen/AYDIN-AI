@@ -15,4 +15,5 @@
 
 !requirements-vector.txt
 !data/
-!data/knowledge.sqlite3
+!data/knowledge.npz
+!data/knowledge.sha256

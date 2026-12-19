@@ -314,6 +314,8 @@ class Integration(unittest.TestCase):
             "",
             "static/index.html",
             "static/app.js",
+            "static/azercell.svg",
+            "static/optimizer.js",
             "static/app.css",
             "static/style.css",
             "static/motion.css",

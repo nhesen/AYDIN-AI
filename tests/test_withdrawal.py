@@ -46,6 +46,12 @@ class WithdrawalTests(unittest.TestCase):
     def test_subscription_cancellation_does_not_generate_a_quote(self):
         for suffix in (
             "paketimdən imtina etmək istəyirəm.",
+            "paketimi bağlamaq istəyirəm.",
+            "paketimi silmək istəyirəm.",
+            "paketini bağlayın.",
+            "paketimi silin.",
+            "paketimin bağlanmasını istəyirəm.",
+            "paketimin silinməsini istəyirəm.",
             "paketimdən çıxmaq istəyirəm.",
             "paketinə son vermək istəyirəm.",
             "abunəliyimi bitirmək istəyirəm.",
@@ -61,6 +67,16 @@ class WithdrawalTests(unittest.TestCase):
                 answer = self.reject("Həftəlik 2 GB " + suffix)
                 self.assertIn("NET-10", answer["source_ids"])
                 self.assertIn("2000-", answer["reply"])
+
+    def test_closing_subscription_replaces_earlier_quote_even_if_model_suggests_offer(self):
+        for message in (
+            "2 GB həftəlik paketimi bağlamaq istəyirəm",
+            "Həftəlik 2 GB paketimi silmək istəyirəm.",
+        ):
+            with self.subTest(message=message):
+                self.state.clear()
+                self.assertIn("offer", self.ask("3 GB əlavə internet paketi al.", "NET-01"))
+                self.assertIn("NET-10", self.reject(message)["source_ids"])
 
     def test_retraction_closes_the_old_offer(self):
         for undo in (

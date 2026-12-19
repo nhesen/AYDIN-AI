@@ -628,10 +628,10 @@ class Knowledge:
         if mode not in ("hybrid", "off"):
             raise ValueError("AYDIN_VECTOR_MODE must be hybrid or off")
         if provider == "openai" and mode == "hybrid":
-            from .vector_store import DEFAULT, VectorStore
+            from .vector_store import VectorStore
 
             # Do not serve stale evidence. A selected snapshot must validate at boot.
-            self.vectors = VectorStore(self._corpus, os.environ.get("AYDIN_VECTOR_PATH") or DEFAULT)
+            self.vectors = VectorStore.for_runtime(self._corpus)
         self._services = services
         self._service_pattern = (
             re.compile(

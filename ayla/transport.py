@@ -60,6 +60,20 @@ _PRACTICE_FIELDS = {
 }
 
 
+class ActivationNotSent(dict):
+    """Empty local failure payload for a POST proven never to have started.
+
+    Status zero still denotes transport failure. A JSON response or an
+    ambiguous transport error can never supply this Python-only marker.
+    """
+
+    __slots__ = ()
+
+
+def _not_dispatched(path):
+    return 0, ActivationNotSent() if path == "/activate" else {}
+
+
 def call(path: str, body: dict | None = None, token: str = "") -> tuple[int, dict]:
     """Only send expected endpoint-specific fields. Never follow redirects."""
     if path in {"/account", "/activate"}:
@@ -102,23 +116,25 @@ def call(path: str, body: dict | None = None, token: str = "") -> tuple[int, dic
         path == "/activate" and available(2 * _EXCHANGE_SECONDS) < 2 * _EXCHANGE_SECONDS
     ):
         # Do not start a charge unless there is also time to read its receipt.
-        return 0, {}
+        return _not_dispatched(path)
     end = monotonic() + timeout
-    if not _slots.acquire(blocking=False):
-        return 0, {}
+    slots = _slots
+    if not slots.acquire(blocking=False):
+        return _not_dispatched(path)
     connection = _Exchange(end)
     try:
         task = _io.submit(connection.send, URL, timeout, path, body, token)
     except RuntimeError:
-        _slots.release()
-        return 0, {}
-    task.add_done_callback(lambda _: _slots.release())
+        slots.release()
+        return connection.abort(path)
+    task.add_done_callback(lambda _: slots.release())
     try:
         answer = task.result(timeout=max(0.0, end - monotonic()))
+        if not connection.dispatched:
+            return _not_dispatched(path)
         return answer if monotonic() <= end else (0, {})
     except FutureTimeout:
-        connection.abort()
-        return 0, {}
+        return connection.abort(path)
 
 
 class _Exchange:
@@ -126,22 +142,29 @@ class _Exchange:
 
     def __init__(self, end: float):
         self.end = end
-        self.cancelled = threading.Event()
+        self._gate = threading.Lock()
+        self.cancelled = False
+        self.dispatched = False
         self.sock = None
 
-    def abort(self):
-        self.cancelled.set()
+    def abort(self, path):
+        # The cancellation and start of dispatch are mutually exclusive.
+        # Once dispatch wins, even a write error is potentially a charge.
+        with self._gate:
+            self.cancelled = True
+            dispatched = self.dispatched
+            sock = self.sock
         # Keep the original socket because getresponse() can release the
         # connection while its response is still reading from a file object.
-        sock = self.sock
         if sock is not None:
             try:
                 sock.shutdown(socket.SHUT_RDWR)
             except (OSError, ValueError):
                 pass
+        return (0, {}) if dispatched else _not_dispatched(path)
 
     def expired(self):
-        return self.cancelled.is_set() or monotonic() >= self.end
+        return self.cancelled or monotonic() >= self.end
 
     def send(self, url, timeout, path, body, token):
         if self.expired():
@@ -162,10 +185,12 @@ class _Exchange:
                 else json.dumps(body, ensure_ascii=False, allow_nan=False).encode()
             )
             client.connect()
-            self.sock = client.sock
             client.auto_open = False
-            if self.expired():
-                return 0, {}
+            with self._gate:
+                self.sock = client.sock
+                if self.expired():
+                    return 0, {}
+                self.dispatched = True
             client.request(
                 "GET" if body is None else "POST", url.path + path, raw, headers
             )

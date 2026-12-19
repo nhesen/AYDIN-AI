@@ -1,11 +1,11 @@
 {
-  "name": "NƏBZ — Mobil köməkçin",
-  "short_name": "NƏBZ",
+  "name": "Ayla · Mobil köməkçin · Sınaq rejimi",
+  "short_name": "Ayla",
   "lang": "az",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#100a1d",
-  "theme_color": "#100a1d",
+  "background_color": "#f6f6fb",
+  "theme_color": "#6428b9",
   "icons": [
     {
       "src": "assets/icon-192.png",

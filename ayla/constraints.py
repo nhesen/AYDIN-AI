@@ -128,7 +128,7 @@ def no_wallet(s: str) -> bool:
         re.search(
             _WALLET
             + r" .{0,72}(?:istifade (?:etme(?:yin|den)?\b|eleme(?:yin|den)?\b|olunma|edilme|etmek istemirem)|"
-            r"toxunma|deyme|el vurma|islenme|icazem olmadan|raziligi[mn] olmadan|"
+            r"toxunma|deyme|el vur(?:ul)?ma|islenme|icazem olmadan|raziligi[mn] olmadan|"
             r"icaze (?:vermir|verme|yoxdur)|raziliq (?:vermir|verme)|razi deyil|toxunulma|"
             r"(?:istifade (?:etmek|elemek)|xerclemek|cixmaq|goturmek|tutmaq) olmaz|"
             r"(?:cix|cixil|tut|tutul|goturul|oden|get|silin|cekil)(?:mamali|memeli|mali deyil|meli deyil)|"

@@ -6,9 +6,11 @@ in the transport call. A reusable quote contains no message or bearer token.
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from time import monotonic
 
 from . import transport
+from .amounts import resolve_amounts
 from .state import key
 
 # Organizer's activation catalogue, in qəpik. Other KB products are informational.
@@ -120,6 +122,23 @@ def _unknown():
     )
 
 
+def _not_sent():
+    return _info(
+        "Alış sorğusu hesab xidmətinə göndərilmədi. Bu cəhd üçün pul tutulmadı. "
+        "Almaq istəyirsinizsə, yeni təklif alın və ayrıca təsdiqləyin.",
+        "HP-07",
+        "HP-06",
+        suggestions=["Paketləri müqayisə et", "Balansımı göstər"],
+    )
+
+
+def _receipt_terms(p, request_id):
+    return key(
+        "receipt", p["quote_request_id"], request_id, p["id"], p["days"],
+        p["price"], p["mobile"], p["wallet"], p["snapshot"],
+    )
+
+
 def _unresolved(p, turn):
     """Retain just enough to run the same strict receipt check on a later turn.
 
@@ -132,6 +151,7 @@ def _unresolved(p, turn):
         "request_id": turn["request_id"],
         "pack_id": p["id"],
         "snapshot": public_account(dict(p["snapshot"], account_id=p["account_id"])),
+        "terms": _receipt_terms(p, turn["request_id"]),
     }
     return dict(_unknown(), _unresolved=record)
 
@@ -227,6 +247,65 @@ def _offer(a, pack):
     return dict(pack, mobile=mobile, wallet=pack["price"] - mobile)
 
 
+def _terms(p):
+    """Detect substitutions even between two individually valid offers."""
+    return key(
+        p["session_id"], p["account_id"], p["quote_request_id"], p["version"],
+        p["id"], p["gb"], p["days"], p["price"], p["mobile"], p["wallet"],
+        p["snapshot"], p.get("budget"), p.get("allow_wallet"),
+    )
+
+
+def remember_funding_limits(text, account, state):
+    """Keep the original units of limits converted by the dialogue parser.
+
+    The parser represents a mobile debit ceiling as a reserve and a wallet
+    reserve as a ceiling. Those conversions only hold at the original balance.
+    Re-evaluate the same rule with one extra maximum pack of headroom to
+    distinguish a fixed number from a balance-dependent one, including a
+    mobile ceiling which currently leaves zero reserve. Never retain text.
+    """
+    if "reserve_mobile" not in state and "wallet_limit" not in state:
+        return
+    limits = resolve_amounts(text, account, state)
+    if not {"reserve_mobile", "wallet_limit"}.intersection(limits):
+        return
+    headroom = max(pack["price"] for pack in PACKS)
+    higher = dict(account, mobile_q=account["mobile_q"] + headroom,
+                  wallet_q=account["wallet_q"] + headroom)
+    other = resolve_amounts(text, higher, state)
+    if "reserve_mobile" in limits and limits["reserve_mobile"] == state.get("reserve_mobile"):
+        reserve = limits["reserve_mobile"]
+        if other.get("reserve_mobile", reserve) > reserve:
+            state["mobile_cap"] = (
+                account["mobile_q"] - reserve if reserve
+                else higher["mobile_q"] - other["reserve_mobile"]
+            )
+        else:
+            state.pop("mobile_cap", None)
+    if "wallet_limit" in limits and limits["wallet_limit"] == state.get("wallet_limit"):
+        ceiling = limits["wallet_limit"]
+        if other.get("wallet_limit", ceiling) > ceiling:
+            state["wallet_floor"] = account["wallet_q"] - ceiling
+        else:
+            state.pop("wallet_floor", None)
+
+
+def funding_allowed(p, state):
+    """Check both sources in qəpik, including after a top-up or withdrawal."""
+    before = p["snapshot"]
+    cap = state.get("mobile_cap", p["price"])
+    floor = state.get("wallet_floor", 0)
+    ceiling = state.get("wallet_limit", p["price"])
+    reserve = state.get("reserve_mobile", 0)
+    return (
+        all(_natural(v) for v in (cap, floor, ceiling, reserve))
+        and p["mobile"] <= cap and p["wallet"] <= ceiling
+        and before["mobile_q"] - p["mobile"] >= reserve
+        and before["wallet_q"] - p["wallet"] >= floor
+    )
+
+
 def quote(
     turn: dict, account: dict, pack: dict, budget: int | None = None, allow_wallet: bool = True
 ) -> tuple[dict, dict | None]:
@@ -249,6 +328,7 @@ def quote(
         budget=budget,
         allow_wallet=allow_wallet is True,
     )
+    pending["terms"] = _terms(pending)
     sources = [spec["id"], "GEN-01", "HP-05", "HP-06"]
     text = f"{_description(spec)} Avtomatik yenilənir. Əsas tarifiniz dəyişmir. "
     if account["packs"]:
@@ -325,10 +405,24 @@ def _verified(a, p, receipt, *, request_id=None):
     )
 
 
+def receipt_proof(session_id, account):
+    """Pin the exact verified receipt and resulting state without retaining another snapshot."""
+    if not _valid(account) or not account.get("last_receipt"):
+        return None
+    receipt = account["last_receipt"]
+    return key(
+        "recovered",
+        session_id,
+        account["account_id"],
+        public_account(account),
+        sorted(receipt.items()),
+    )
+
+
 def _success(a, p, recovered=False):
     prefix = "Hesabı və qəbzi yenidən yoxladım. " if recovered else ""
     offer = _offer(p["snapshot"], _pack(p))
-    return _info(
+    result = _info(
         prefix + f"{p['gb']} GB paketi {p['days']} gün üçün aktivləşdirildi. "
         f"Mobil balansınızda {money(a['mobile_q'])}, pulqabınızda {money(a['wallet_q'])} qaldı. "
         "Əsas tarifiniz dəyişmədi." + (" Əvvəlki paketiniz də qalır." if p["snapshot"]["packs"] else ""),
@@ -339,6 +433,11 @@ def _success(a, p, recovered=False):
         offer=offer,
         suggestions=["Balansımı göstər", "Aktiv paketlərim"],
     )
+    # Delayed recovery binds the receipt in recover() itself. For direct
+    # answers, pass the same digest to the dialogue without exposing a receipt.
+    if p.get("session_id"):
+        result["_receipt_proof"] = receipt_proof(p["session_id"], a)
+    return result
 
 
 def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
@@ -354,6 +453,7 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
         or not all(_label(p.get(k)) for k in ("quote_request_id", "session_id", "account_id"))
         or not all(_natural(p.get(k)) for k in ("version", "wallet", "mobile"))
         or not isinstance(p.get("snapshot"), dict)
+        or p.get("terms") != _terms(p)
         or turn.get("session_id") != p["session_id"]
         or not _label(turn.get("request_id"))
         or turn["request_id"] == p["quote_request_id"]
@@ -375,7 +475,7 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
     if _same_purchase(prior, p, turn):
         # A prior attempt using one of these identifiers must never be sent
         # again, even if the receipt or remaining balances look inconsistent.
-        return _success(account, p, recovered=True) if _verified(account, p, prior) else _unknown()
+        return _success(account, p, recovered=True) if _verified(account, p, prior) else _unresolved(p, turn)
     if public_account(account) != p["snapshot"]:
         return _changed()
     problem = restriction(account, p, p.get("budget"), p.get("allow_wallet", False))
@@ -389,10 +489,20 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
         "mobile_q": p["mobile"],
         "wallet_q": p["wallet"],
     }
-    try:
-        status, data = transport.call("/activate", body=body, token=turn["account_token"])
-    except (OSError, ValueError):
-        status, data = 0, {}
+    # Only the chat coordinator supplies this in-process callback. Keep the
+    # quote lease through dispatch. Store errors must never mimic a lost POST.
+    authorize = turn.get("_payment_gate")
+    with authorize(p) if authorize else nullcontext(True) as allowed:
+        if not allowed:
+            return _changed()
+        try:
+            status, data = transport.call("/activate", body=body, token=turn["account_token"])
+        except (OSError, ValueError):
+            status, data = 0, {}
+    if status == 0 and isinstance(data, transport.ActivationNotSent):
+        # No request bytes could have left the process. Do not retry, read
+        # back an unrelated receipt, or block a separately authorized order.
+        return dict(_not_sent(), _unsent=True)
     if not isinstance(data, dict):
         data = {}
     replayed = status == 200 and data.get("status") == "replayed"
@@ -409,7 +519,7 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
             rejected=True,
             suggestions=["Paketləri müqayisə et", "Balansımı göstər"],
         )
-    if status in (400, 401):
+    if status in (400, 401, 403):
         return _support(
             "Xidmət sorğunu qəbul etmədi. Yeni təklif alın.",
             "Paket üçün alış sorğusu qəbul edilmədi.",
@@ -420,9 +530,13 @@ def confirm(turn: dict, pending: dict, *, current_account=_NOT_FETCHED) -> dict:
     after = get_account(turn)
     if after and _verified(after, p, after.get("last_receipt"), request_id=request_id):
         return _success(after, p, recovered=True)
+    if status == 409 and data.get("error") == "conflict":
+        # The provider saw an existing order but its details didn't match.
+        # A second quote must not bypass reconciliation of that order.
+        return _unresolved(p, turn)
     if status in (409, 422) and after and after["account_id"] == p["account_id"]:
         if _same_purchase(after.get("last_receipt"), p, turn):
-            return _unknown()
+            return _unresolved(p, turn)
         problem = restriction(after, p, p.get("budget"), p.get("allow_wallet", False)) or _info(
             "Xidmət alışı qəbul etmədi. Cari şərtlərlə yeni təklif alın və ayrıca təsdiqləyin.",
             "HP-06",
