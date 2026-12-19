@@ -257,7 +257,10 @@ def resolve_amounts(s: str, a: dict, state: dict) -> dict:
         if unit and (keep or (source and re.match(r"lazim olacaq\b", after))):
             if q is None:
                 return {"ambiguous": True}
-            _save(changes, a, (keep and keep["source"]) or source or _reserve_source(prefix), q)
+            if re.search(r"\b(?:iki|her iki) (?:hesab|balans)\w* (?:birlikde |ceminde )?(?:cemi|umumilikde|toplam)?\s*$", before):
+                changes["combined_reserve"] = max(changes.get("combined_reserve", 0), q)
+            else:
+                _save(changes, a, (keep and keep["source"]) or source or _reserve_source(prefix), q)
             continue
 
         if after.startswith("yuxari yuvarlaq"):

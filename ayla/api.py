@@ -421,7 +421,15 @@ async def _admit_approval():
         with _admission_lock:
             burst = _last_burst >= began or _approvals >= 8
         if burst:
-            await anyio.sleep(max(0, began + _BURST_WINDOW - time.monotonic()))
+            # Extend the shared worker's grace period when more approvals
+            # arrive. A fixed deadline from the first request can expire
+            # while the same burst is still admitting adjacent reversals.
+            while True:
+                with _admission_lock:
+                    remaining = _last_burst + _BURST_WINDOW - time.monotonic()
+                if remaining <= 0:
+                    break
+                await anyio.sleep(remaining)
     finally:
         with _admission_lock:
             _approvals -= 1

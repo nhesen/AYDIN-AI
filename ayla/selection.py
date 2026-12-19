@@ -33,6 +33,12 @@ def eligibility(s, a, prior, state, sizes, order, kb):
             block = restriction(a, target)
             if block and "NET-24" in block["source_ids"]:
                 return block
+    if re.fullmatch(
+        r"(?:sehv dedim )?korporativ(?: nomre)? deyil(?: sexsi nomredir)?"
+        r"|(?:bu |menim )?sexsi nomre(?:dir|mdir)",
+        s,
+    ):
+        state.pop("corporate", None)
     if has("korporativ|sirket nomre") and not has("deyil|sexsi nomre"):
         state["corporate"] = True
     if state.get("corporate") and (

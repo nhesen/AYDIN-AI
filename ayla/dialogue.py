@@ -525,6 +525,17 @@ def _respond(turn, a, state, decision):
 
     # Never infer consent from an earlier turn or a language-model result.
     prior = state.pop("pending", None)
+    if re.search(r"(?<![\w])[-−]\s*(?:\d|[.,]\d)", raw):
+        return say("Məbləğ mənfi ola bilməz. Büdcəni və ya limiti yenidən yazın. Ödəniş edilmədi.", "HP-06")
+    if re.fullmatch(
+        r"(?:(?:mobil )?balansda|iki hesabda) pul saxlamaq sertini legv et"
+        r"|(?:mobil )?balansda pul saxlama(?:ga ehtiyac yoxdur)?"
+        r"|artiq pul saxlamaga ehtiyac yoxdur hamisini xercleye bilersen",
+        s,
+    ):
+        for field in ("reserve_mobile", "combined_reserve", "mobile_cap"):
+            state.pop(field, None)
+        return say("Balansda pul saxlamaq şərti ləğv edildi. Yeni paket təklifi istəyə bilərsiniz.", "HP-06")
     rejected = state.pop("rejected_balances", None)
     comparison_gb = state.pop("comparison_gb", None)
     sizes = pack_sizes(s)
@@ -1130,6 +1141,13 @@ def _respond(turn, a, state, decision):
             r"(?:budce|limit|hedd|(?<!qalan )(?<!diger )(?<!basqa )sert)\w* (?:deyisme|eyni)|"
             r"(?:evvelki|eyni) (?:budce|limit|hedd)"
         )
+        if "combined_reserve" in changes:
+            state["combined_reserve"] = changes["combined_reserve"]
+            if set(changes) == {"combined_reserve"} and not sizes and not has(_ORDER):
+                return say(
+                    f"İki hesabda cəmi {money(changes['combined_reserve'])} saxlanılacaq. Hansı paketi istəyirsiniz?",
+                    "HP-06",
+                )
         if "reserve_mobile" in changes:
             old_reserve = state.get("reserve_mobile", 0) if unchanged else 0
             state["reserve_mobile"] = max(old_reserve, changes["reserve_mobile"])
