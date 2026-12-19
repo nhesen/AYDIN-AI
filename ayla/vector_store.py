@@ -1,7 +1,7 @@
 """Versioned public embeddings, served by an exact in-process FAISS index.
 
-Only explicit builds call the embedding API for corpus documents. Redis clients
-are scoped to startup. They never see queries, user data or model credentials.
+Only explicit builds call the embedding API for corpus documents. All workers
+load the snapshot bundled with this application. Session storage is separate.
 """
 
 from __future__ import annotations
@@ -24,7 +24,6 @@ MODEL = "text-embedding-3-large"
 DIM = 512
 DEFAULT = Path(__file__).resolve().parents[1] / "data" / "knowledge.npz"
 MAX_BYTES = 8 * 1024 * 1024
-REDIS_TTL = 7 * 24 * 3600
 
 
 def embed(texts, timeout):
@@ -161,52 +160,17 @@ def _verified(corpus, raw, pin):
     return decode(corpus, raw)
 
 
-def _redis_matrix(corpus, path, pin, url):
-    """One immutable binary value per release. Allow rolling updates and rollback."""
-    import redis
-
-    key = "aydin:rag:v1:" + pin
-    try:
-        if not url or not url.startswith(("redis://", "rediss://", "unix://")):
-            raise ValueError("Invalid Redis configuration")
-        with redis.Redis.from_url(
-            url, socket_connect_timeout=2, socket_timeout=2, decode_responses=False
-        ) as client:
-            raw = client.getrange(key, 0, MAX_BYTES)
-            if not raw:
-                seed = _read_release(path)
-                matrix = _verified(corpus, seed, pin)
-                if client.set(key, seed, nx=True, ex=REDIS_TTL):
-                    return matrix
-                # Another worker won publication. Check its bytes too.
-                raw = client.getrange(key, 0, MAX_BYTES)
-            return _verified(corpus, raw, pin)
-    except (redis.RedisError, OSError, TypeError, ValueError, OverflowError):
-        # Do not leak a DSN, connection details or response contents.
-        raise RuntimeError("Redis vector release unavailable or invalid") from None
-
-
 class VectorStore:
     """Load a release once. Queries use no storage connections."""
 
     @classmethod
     def for_runtime(cls, corpus):
-        path = Path(os.environ.get("AYDIN_VECTOR_PATH") or DEFAULT)
-        pin = _release_pin(path)
-        # A Redis session store must not implicitly become an index dependency.
-        backend = os.environ.get("AYDIN_VECTOR_BACKEND", "file").strip().lower()
-        if backend not in ("auto", "redis", "file"):
-            raise ValueError("AYDIN_VECTOR_BACKEND must be auto, redis or file")
-        if backend == "auto":
-            backend = "redis" if "REDIS_URL" in os.environ else "file"
-        if backend == "redis":
-            matrix = _redis_matrix(corpus, path, pin, os.getenv("REDIS_URL"))
-        else:
-            matrix = _verified(corpus, _read_release(path), pin)
+        pin = _release_pin(DEFAULT)
+        matrix = _verified(corpus, _read_release(DEFAULT), pin)
         store = cls(corpus, _verified_matrix=matrix)
         logging.getLogger("uvicorn.error").info(
-            "Ayla FAISS ready source=%s vectors=%d dim=%d release=%s",
-            backend, len(store.ids), DIM, pin[:12],
+            "Ayla FAISS ready source=file vectors=%d dim=%d release=%s",
+            len(store.ids), DIM, pin[:12],
         )
         return store
 

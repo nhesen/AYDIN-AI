@@ -1,7 +1,6 @@
 'use strict';
 // Run against a loopback practice server (AYDIN_PROVIDER=qwen AYDIN_OLLAMA=off).
 // UI_PORT defaults to 8080. --preview opens the checked-in screens interactively.
-// --served exercises the server's own static mount after integration.
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -9,9 +8,7 @@ const {chromium, webkit} = require('playwright');
 const safari = process.argv.includes('--webkit');
 const origin = 'http://127.0.0.1:' + Number(process.env.UI_PORT || 8080);
 const url = origin + '/static/index.html';
-const root = path.resolve(__dirname, '../static');
 const preview = process.argv.includes('--preview');
-const served = process.argv.includes('--served');
 const shots = process.env.UI_SCREENSHOTS;
 const errors = [];
 const approval = 'Bəli, təsdiq edirəm.';
@@ -29,18 +26,6 @@ async function context(browser, width, height) {
   const ctx = await browser.newContext({viewport:{width,height}, colorScheme:'light',serviceWorkers:'block',reducedMotion:'reduce'});
   ctx.setDefaultTimeout(10000);
   ctx.on('page', page => page.on('pageerror', error => errors.push(error.name)));
-  if (!served) {
-    // main currently mounts the standalone concept. Substitute only frontend files
-    // in this isolated browser. All practice requests still hit the real backend.
-    const headers = (await ctx.request.get(url)).headers();
-    await ctx.route(origin + '/static/**', route => {
-      const file = new URL(route.request().url()).pathname.slice('/static/'.length);
-      if (!/^(?:assets\/)?[\w.-]+\.(?:html|css|js|png|svg|woff2|webmanifest)$/.test(file)) return route.abort();
-      return route.fulfill({path:path.join(root,file),headers:{
-        'cache-control':'no-store','content-security-policy':headers['content-security-policy']
-      }});
-    });
-  }
   return ctx;
 }
 async function launchPage(ctx) {
@@ -424,6 +409,36 @@ async function reloadDuringConfirmation(browser) {
   console.log('Reload during confirmation without duplicate debit OK');
 }
 
+async function upgradeCache(browser) {
+  const ctx = await browser.newContext({serviceWorkers:'allow'});
+  try {
+    const page = await ctx.newPage();
+    await page.goto(origin + '/health');
+    const supported = await page.evaluate(() => 'serviceWorker' in navigator);
+    if (!supported) return;
+    await page.evaluate(async () => {
+      for (const name of ['nebz-app-v2', 'nebz-app-ayla-v4', 'unrelated']) {
+        const cache = await caches.open(name);
+        await cache.put('/static/index.html', new Response('obsolete demo'));
+      }
+    });
+    await page.goto(origin + '/');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout:15000});
+    const names = await page.evaluate(() => caches.keys());
+    assert.ok(names.includes('unrelated'));
+    assert.ok(!names.includes('nebz-app-v2') && !names.includes('nebz-app-ayla-v4'));
+    assert.equal(names.filter(n=>n.startsWith('nebz-app-ayla-')).length,1);
+    await ctx.setOffline(true);
+    const offline = await page.evaluate(async () => {
+      const html = await (await fetch('/static/index.html')).text();
+      const config = await fetch('/ui/config', {cache:'no-store'}).catch(()=>null);
+      return [html.includes('Ayla'), html.includes('obsolete demo'), config === null];
+    });
+    assert.deepEqual(offline, [true,false,true]);
+    console.log('Old UI caches removed, offline assets current, API uncached');
+  } finally { await ctx.close(); }
+}
+
 async function run() {
   const health = await (await fetch(origin+'/health',{redirect:'error'})).json();
   assert.ok(health.practice && health.provider !== 'openai','Use a local, unpaid practice server');
@@ -439,6 +454,7 @@ async function run() {
     for (const [w,h] of [[320,640],[390,844],[430,932],[768,1024],[1440,900]]) {
       for (const scale of [100,200]) await layout(browser,w,h,scale);
     }
+    await upgradeCache(browser);
     await recovery(browser,true);
     await recovery(browser,false);
     await isolation(browser);
@@ -447,7 +463,7 @@ async function run() {
     await connectivity(browser);
     await reloadDuringConfirmation(browser);
     assert.deepEqual(errors,[]);
-    console.log('Practice UI OK · ' + (served ? 'server mount' : 'local static/ + live /ui'));
+    console.log('Practice UI OK · server mount');
   } finally { await browser.close(); }
 }
 run().catch(e => { console.error(e); process.exitCode = 1; });

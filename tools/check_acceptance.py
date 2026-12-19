@@ -47,7 +47,6 @@ def audit(root, temp, *, live=False):
     sys.dont_write_bytecode = True
     for key in (
         "REDIS_URL",
-        "AYDIN_VECTOR_PATH",
         "AYDIN_OPENAI_PROFILE",
         "AYDIN_OPENAI_MODE",
         "HP_KIT",

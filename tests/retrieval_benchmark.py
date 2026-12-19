@@ -47,7 +47,7 @@ def dialogue(rows, mode):
     from ayla import dialogue as d
 
     # A fresh index and a fresh query cache for every variant.
-    with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_BACKEND="file", AYDIN_VECTOR_MODE=mode):
+    with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE=mode):
         kb = Knowledge()
 
     def run(item):
@@ -80,7 +80,7 @@ def main():
     if not args.live and not args.queries:
         parser.error("Choose --queries or --live")
     rows = json.loads(QUESTIONS.read_text(encoding="utf-8"))
-    with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_BACKEND="file", AYDIN_VECTOR_MODE="hybrid"):
+    with patch.dict(os.environ, AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE="hybrid"):
         kb = Knowledge()
     if args.queries:
         matrix = np.load(args.queries, allow_pickle=False)

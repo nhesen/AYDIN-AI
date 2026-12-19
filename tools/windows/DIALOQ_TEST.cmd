@@ -26,11 +26,8 @@ if errorlevel 1 goto fail
 :check
 "%VENV%" -c "import sys;sys.exit(sys.version_info[:2] < (3,10))"
 if errorlevel 1 goto fail
-"%VENV%" -c "import fastapi,uvicorn,redis;from pydantic import field_validator" >nul 2>&1
-if not errorlevel 1 goto run
 "%VENV%" -m pip install --disable-pip-version-check -r requirements.txt
 if errorlevel 1 goto fail
-:run
 endlocal
 "%VENV%" tools\dialogue_benchmark.py --live
 set "code=%errorlevel%"

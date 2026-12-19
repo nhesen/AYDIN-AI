@@ -9,7 +9,6 @@ jobs:
     timeout-minutes: 6
     env:
       AYDIN_OLLAMA: "off"
-      AYDIN_VECTOR_BACKEND: file
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
     steps:

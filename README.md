@@ -24,9 +24,9 @@ Python 3.12 tövsiyə olunur. Windows skriptləri virtual mühiti hazırlayır. 
 | [kit/API.md](kit/API.md) | HackProp protokolu və sınaq xidməti |
 | [data/](data/) | Əvvəlcədən hesablanmış açıq bilik indeksi |
 
-Lokal rejimdə `/` yolu `/static/index.html` səhifəsini açır. Təhvil arxivinə bu interfeys daxildir. GitHub-dakı `NEBZ_App/` ayrıca nümunə məlumatlı demodur və yalnız `node NEBZ_App/server.cjs` ilə başladılır. Yarış serverində hər iki interfeys bağlıdır.
+Lokal rejimdə `/` yolu `/static/index.html` səhifəsini açır. Təhvil arxivinə bu interfeys daxildir. Yarış serverində lokal interfeys bağlıdır.
 
-Tam GitHub nüsxəsində `tests/` sınaqları, `tools/` isə yoxlama və paketləmə vasitələrini saxlayır. Əlavə Windows seçimləri `tools/windows/` qovluğundadır. Fast rejimi üçün əvvəlki `FAST.cmd` əvəzinə [OPENAI.cmd](tools/windows/OPENAI.cmd) istifadə et.
+Tam GitHub nüsxəsində `tests/` sınaqları, `tools/` isə yoxlama və paketləmə vasitələrini saxlayır. Əlavə Windows seçimləri `tools/windows/` qovluğundadır. Fast rejimi üçün [OPENAI.cmd](tools/windows/OPENAI.cmd) istifadə et.
 
 ## Qiymətləndirmə serveri
 
@@ -42,8 +42,6 @@ Təşkilatçıya tətbiqin **HTTPS POST /chat** ünvanı verilir. Sorğuda `sess
 | `AYDIN_STATE_DIR` | Redis istifadə olunmadıqda bir hostda sessiyalar üçün yazıla bilən qovluqdur. |
 | `AYDIN_OPENAI_PROFILE` | Modeli və düşünmə səviyyəsini seçir. Standart seçim `gpt-6-luna:low` olur. |
 | `AYDIN_VECTOR_MODE` | OpenAI ilə `run.py` və `ayla.event` standart olaraq `hybrid` seçir. Vektorları söndürmək üçün `off` seç. |
-| `AYDIN_VECTOR_BACKEND` | Standart `file` rejimində vektorlar tətbiq paketindən oxunur. `redis` üçün `REDIS_URL` tələb olunur. `auto` seçilərsə, `REDIS_URL` olduqda Redis, digər halda fayl işləyir. |
-| `AYDIN_VECTOR_PATH` | Standart yol `data/knowledge.npz`. Eyniadlı `.sha256` faylı da tələb olunur. |
 
 [.env.example](.env.example) nümunədir. Proqram bu faylı avtomatik oxumur. Lokal sınaq üçün `/practice/*` marşrutları yalnız iştirakçı paketindəki hesab xidmətində mövcuddur.
 
@@ -51,10 +49,9 @@ Təşkilatçıya tətbiqin **HTTPS POST /chat** ünvanı verilir. Sorğuda `sess
 
 Hibrid rejimdə 153 açıq bölmənin 512 ölçülü `text-embedding-3-large` vektoru istifadə olunur. Səkkiz daxili qayda, istifadəçi mesajları, sessiyalar və ödənişlər bu indeksə daxil edilmir. Vektorlar təxminən 306 KiB tutur. Hər proses öz yaddaşında FAISS ilə dəqiq axtarış aparır. Sorğu zamanı sənədlərin vektorları yenidən hesablanmır.
 
-1. Standart rejimdə hər proses `data/knowledge.npz` faylını bir dəfə oxuyur. Arxivi açmazdan əvvəl onun SHA-256 dəyərini `data/knowledge.sha256` ilə tutuşdurur. Sonra mətnləri, modeli, ölçünü, mənbə sırasını və vektorların normallaşdırılmasını yoxlayır. Uyğunsuzluq varsa, proses işə düşmür.
-2. Sessiyalar üçün `REDIS_URL` təyin edilməsi standart indeksə təsir etmir. Redis əlçatmaz olduqda indeks ayrıca yüklənə bilir, amma sessiya xidməti yeni lokal yaddaşa keçmir və tətbiq hazır hesab edilmir.
-3. Vektorlar üçün ayrıca Redis rejimi seçilərsə, proses əvvəlcə `aydin:rag:v1:<sha256>` açarını yoxlayır. Açar yoxdursa, təsdiqlənmiş faylı atomik `SET NX EX` əmri ilə 7 gün saxlayır. Açarın vaxtı bitdikdə işləyən indeks qalır. Növbəti başlanğıcda nüsxə bərpa edilir. Redis əlçatmazdırsa və ya məlumat zədələnibsə, yeni proses başlamır.
-4. Geri qayıtmaq üçün tətbiqin əvvəlki versiyasını öz indeks faylları ilə birlikdə yerləşdir. Redis-i təmizləməyə ehtiyac yoxdur.
+1. Hər proses `data/knowledge.npz` faylını bir dəfə oxuyur. Arxivi açmazdan əvvəl onun SHA-256 dəyərini `data/knowledge.sha256` ilə tutuşdurur. Sonra mətnləri, modeli, ölçünü, mənbə sırasını və vektorların normallaşdırılmasını yoxlayır. Uyğunsuzluq varsa, proses işə düşmür.
+2. Sessiyalar üçün `REDIS_URL` təyin edilməsi vektor indeksinə təsir etmir. Redis əlçatmaz olduqda indeks ayrıca yüklənə bilir, amma sessiya xidməti yeni lokal yaddaşa keçmir və tətbiq hazır hesab edilmir.
+3. Geri qayıtmaq üçün tətbiqin əvvəlki versiyasını öz indeks faylları ilə birlikdə yerləşdir. Redis-i təmizləməyə ehtiyac yoxdur.
 
 Mətn axtarışı və FAISS nəticələri birləşdirilir. Vektor sorğusu alınmadıqda mətn axtarışı işləyir. Paketdəki indeksi `python -m ayla.vector_store verify` əmri ilə ödənişsiz yoxlamaq olar.
 
@@ -71,7 +68,7 @@ node tests/ui.cjs
 node tests/optimizer.cjs
 ```
 
-Brauzer sınağı üçün Playwright və Chromium quraşdırılmış mühitdə açarsız lokal serveri işə salıb `node tests/ui_recovery.cjs --served` əmrini işlət. `tests/browser.cjs` yalnız ayrıca demo serveri üçündür.
+Brauzer sınağı üçün Playwright və Chromium quraşdırılmış mühitdə açarsız lokal serveri işə salıb `node tests/ui_recovery.cjs` əmrini işlət.
 
 Yük sınaqları üçün `python -m tests.load_chat --backend sqlite` və ya lokal `redis-server` quraşdırıldıqda `python -m tests.load_chat --backend redis` işlət. Nəticələr sınaq mühitinə aiddir.
 

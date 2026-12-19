@@ -19,14 +19,14 @@ from ayla.knowledge import Knowledge
     all(find_spec(name) for name in ("faiss", "numpy", "redis")),
     "Vector and Redis dependencies required",
 )
-class RedisVectors(unittest.TestCase):
+class SessionRedisIsolation(unittest.TestCase):
     def setUp(self):
         env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TMP", "TEMP") if k in os.environ}
         isolated = patch.dict(os.environ, env, clear=True)
         isolated.start()
         self.addCleanup(isolated.stop)
         os.environ.update(
-            AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE="hybrid", AYDIN_VECTOR_BACKEND="auto"
+            AYDIN_PROVIDER="openai", AYDIN_VECTOR_MODE="hybrid"
         )
         http = patch.object(vs.http.client, "HTTPSConnection", side_effect=AssertionError("Unexpected HTTP"))
         http.start()
@@ -57,7 +57,6 @@ class RedisVectors(unittest.TestCase):
         from ayla.state import Store
 
         self.start_private_redis()
-        del os.environ["AYDIN_VECTOR_BACKEND"]
         sessions = Store()
         self.addCleanup(sessions.redis.close)
         session = b"aydin:chat:example"
@@ -82,16 +81,20 @@ class RedisVectors(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Redis session store unavailable"):
             Store()
 
-    def test_opt_in_redis_recreates_missing_copy_from_verified_release(self):
-        self.start_private_redis()
-        os.environ["AYDIN_VECTOR_BACKEND"] = "redis"
-        index = Knowledge().vectors
-        self.assertEqual(self.client.delete(self.key), 1)
-        self.assertEqual(Knowledge().vectors.ids, index.ids)
-        self.assertTrue(self.client.get(self.key) == self.seed)
-        self.assertGreater(self.client.ttl(self.key), 0)
+    def test_legacy_settings_never_redirect_the_index(self):
+        import redis
 
-    def test_concurrent_boot_publishes_one_snapshot_and_warm_boot_needs_only_pin(self):
+        for old in ("auto", "redis", "sqlite", "file"):
+            with (
+                self.subTest(old=old),
+                patch.dict(os.environ, AYDIN_VECTOR_BACKEND=old,
+                           AYDIN_VECTOR_PATH="gone/knowledge.sqlite3",
+                           REDIS_URL="invalid://session-only"),
+                patch.object(redis.Redis, "from_url", side_effect=AssertionError("Unexpected Redis")),
+            ):
+                self.assertEqual(len(Knowledge().vectors.ids), 153)
+
+    def test_concurrent_boot_leaves_session_store_untouched(self):
         self.start_private_redis()
         session = b"aydin:chat:test"
         self.client.set(session, b"untouched")
@@ -107,60 +110,32 @@ class RedisVectors(unittest.TestCase):
         self.assertEqual(len(ids[0]), 153)
         self.assertTrue(all(result == ids[0] for result in ids))
         self.assertFalse(any(sid.startswith("HP-") for sid in ids[0]))
-        self.assertEqual(set(self.client.scan_iter()), {self.key, session})
+        self.assertEqual(set(self.client.scan_iter()), {session})
         self.assertEqual(self.client.get(session), b"untouched")
-        self.assertGreater(self.client.ttl(self.key), 0)
-        self.assertTrue(self.client.get(self.key) == self.seed, "Redis release is not byte-identical")
 
-        original = Path.open
-
-        def no_seed(path, *args, **kwargs):
-            if path.resolve() == vs.DEFAULT.resolve():
-                raise AssertionError("Warm boot re-read the seed")
-            return original(path, *args, **kwargs)
-
-        with patch.object(Path, "open", no_seed), patch.dict(os.environ, AYDIN_VECTOR_BACKEND="redis"):
-            self.assertEqual(Knowledge().vectors.ids, ids[0])
-
-    def test_corrupt_release_is_never_used_or_overwritten(self):
+    def test_old_redis_copy_cannot_hide_missing_or_damaged_assets(self):
         self.start_private_redis()
-        altered = bytes([self.seed[0] ^ 1]) + self.seed[1:]
-        self.client.set(self.key, altered, ex=60)
-        with self.assertRaises(RuntimeError):
-            Knowledge()
-        self.assertTrue(self.client.get(self.key) == altered, "Corrupt release was overwritten")
-
-    def test_search_remains_in_memory_but_new_workers_fail_closed_during_outage(self):
-        import numpy as np
-        import redis
-
-        self.start_private_redis()
-        store = Knowledge().vectors
-        self.stop_server()
-        query = np.zeros(vs.DIM, dtype="float32")
-        query[0] = 1
-        with (
-            patch.object(redis.Redis, "execute_command", side_effect=AssertionError("Redis during search")),
-            patch.object(vs, "embed", return_value=[query]),
-        ):
-            self.assertTrue(store.search_public("tarif"))
-        with self.assertRaises(RuntimeError):
-            Knowledge()
-
-    def test_file_mode_and_unconfigured_auto_do_not_access_redis(self):
-        import redis
-
-        with patch.object(redis.Redis, "from_url", side_effect=AssertionError("Unexpected Redis")):
-            ids = Knowledge().vectors.ids
-            with patch.dict(os.environ, AYDIN_VECTOR_BACKEND="file", REDIS_URL="invalid://example"):
-                self.assertEqual(Knowledge().vectors.ids, ids)
-
-    def test_missing_or_malformed_redis_config_never_falls_back_or_exposes_credentials(self):
-        invalid = "bad-scheme://:synthetic-secret@127.0.0.1"
-        for backend, url in (("redis", None), ("redis", invalid), ("auto", invalid)):
-            with self.subTest(backend=backend), patch.dict(os.environ, AYDIN_VECTOR_BACKEND=backend):
-                if url is not None:
-                    os.environ["REDIS_URL"] = url
-                with self.assertRaises(RuntimeError) as caught:
+        self.client.set(self.key, self.seed)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "knowledge.npz"
+            with patch.object(vs, "DEFAULT", path):
+                with self.assertRaises(FileNotFoundError):
                     Knowledge()
-                self.assertNotIn("synthetic-secret", str(caught.exception))
+                path.with_suffix(".sha256").write_text(hashlib.sha256(self.seed).hexdigest(), encoding="ascii")
+                with self.assertRaises(FileNotFoundError):
+                    Knowledge()
+                path.write_bytes(b"damaged")
+                with self.assertRaisesRegex(ValueError, "digest"):
+                    Knowledge()
+
+    def test_loaded_index_needs_no_storage_for_search(self):
+        import redis
+
+        store = Knowledge().vectors
+        row = store._index.reconstruct(0)
+        with (
+            patch.object(Path, "open", side_effect=AssertionError("Unexpected file read")),
+            patch.object(redis.Redis, "execute_command", side_effect=AssertionError("Unexpected Redis")),
+            patch.object(vs, "embed", return_value=[row]),
+        ):
+            self.assertEqual(store.search_public("tarif")[0][0], store.ids[0])

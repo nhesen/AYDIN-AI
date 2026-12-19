@@ -255,6 +255,13 @@ class LauncherTests(unittest.TestCase):
         self.assertIn('set "AYDIN_PROVIDER=qwen"', model)
         self.assertLess(model.index('set "OPENAI_API_KEY="'), model.index("ollama list >nul"))
 
+    def test_dialogue_benchmark_refreshes_pinned_dependencies_in_existing_venv(self):
+        launcher = (run.ROOT / "tools/windows/DIALOQ_TEST.cmd").read_text("utf-8")
+        install = launcher.index("-m pip install --disable-pip-version-check -r requirements.txt")
+        self.assertLess(launcher.index('set "OPENAI_API_KEY="'), install)
+        self.assertLess(install, launcher.index("endlocal"))
+        self.assertNotIn("goto run", launcher.lower())
+
     def test_local_launcher_never_pulls_models(self):
         script = (run.ROOT / "tools/windows/LOCAL.cmd").read_text(encoding="ascii")
         self.assertIn('set "AYDIN_PROVIDER=qwen"', script)

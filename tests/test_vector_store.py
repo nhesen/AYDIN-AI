@@ -32,8 +32,6 @@ class VectorTests(unittest.TestCase):
             os.environ,
             AYDIN_PROVIDER="openai",
             AYDIN_VECTOR_MODE="hybrid",
-            AYDIN_VECTOR_BACKEND="file",
-            AYDIN_VECTOR_PATH=str(vs.DEFAULT),
             OPENAI_API_KEY="unit-test-only",
             HP_KIT="",
         )
@@ -85,7 +83,7 @@ class VectorTests(unittest.TestCase):
             path = Path(folder) / "release.npz"
             path.write_bytes(vs.DEFAULT.read_bytes())
             pin = path.with_suffix(".sha256")
-            with patch.dict(os.environ, AYDIN_VECTOR_PATH=str(path)):
+            with patch.object(vs, "DEFAULT", path):
                 for digest in ("stale", "0" * 64):
                     pin.write_text(digest, encoding="ascii")
                     with self.assertRaises(ValueError), patch.object(vs, "decode") as decode:

@@ -1,9 +1,9 @@
 'use strict';
-// Run with node tests/optimizer.cjs. Load the standalone package planner without a DOM.
+// Run with node tests/optimizer.cjs. Load the same package planner as the practice UI without a DOM.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const file = require.resolve('../tools/optimizer.js');
+const file = require.resolve('../static/optimizer.js');
 const plan = vm.runInNewContext(fs.readFileSync(file, 'utf8') + '\nplanPackages;', {}, {filename: file});
 
 // Deliberately unsorted. Prices, balances and budgets are in qəpik.
