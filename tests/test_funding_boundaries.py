@@ -29,7 +29,7 @@ class FundingBoundaries(unittest.TestCase):
         return dialogue.respond(request, self.account, self.state)
 
     def test_releasing_one_limit_preserves_the_others(self):
-        self.state.update(budget=400, wallet_limit=100, wallet_floor=200, wallet=False,
+        self.state.update(budget=400, wallet_limit=100, wallet_floor=400, wallet=False,
                           reserve_mobile=200, mobile_cap=400, combined_reserve=300)
         self.ask("Mobil balansda pul saxlamaq şərtini ləğv et.")
         self.assertNotIn("reserve_mobile", self.state)

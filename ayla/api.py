@@ -29,6 +29,7 @@ from .knowledge import normalize, normalize_order
 from .openai_api import observe_selection
 from .payments import (
     PACKS, funding_allowed, get_account, public_account, read_account, remember_funding_limits,
+    refresh_funding_limits,
 )
 from .reconciliation import recover
 from .state import Store, key, remember
@@ -293,6 +294,7 @@ def process(turn, *, planner=None, observed_quote=None, admission=None):
         account_key = key(account["account_id"])
         if state.setdefault("account_key", account_key) != account_key:
             return say("Hesab bu dialoqa aid deyil. Əməliyyat edilmədi.", "HP-03")
+        refresh_funding_limits(account, state)
         # Previews are local. Consume any edits under the same lock as the next
         # turn, before even a typed confirmation can reach the consent handler.
         if planner is not None:

@@ -231,7 +231,7 @@ def plan(kb, data, trace, *, session_id=None):
         # Includes vectorization and plan selection in a single worker budget.
         began = time.monotonic()
         body = payload(kb, data)
-        left = api.CHAT_LIMIT - (time.monotonic() - began)
+        left = api.available(api.CHAT_LIMIT - (time.monotonic() - began))
         if left <= 0:
             return None, "slow", None
         return api._send(body, left, lambda d: validate(api._output(d), kb))

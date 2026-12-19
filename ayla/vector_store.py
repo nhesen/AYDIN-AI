@@ -20,6 +20,8 @@ from concurrent.futures import Future, TimeoutError as FutureTimeout
 from pathlib import Path
 from zipfile import BadZipFile
 
+from .deadline import available
+
 MODEL = "text-embedding-3-large"
 DIM = 512
 DEFAULT = Path(__file__).resolve().parents[1] / "data" / "knowledge.npz"
@@ -30,6 +32,9 @@ def embed(texts, timeout):
     """Fixed HTTPS origin. Never copy an exception, token or response body to logs."""
     import numpy as np
 
+    timeout = available(timeout)
+    if timeout <= 0:
+        raise TimeoutError("Embedding work budget expired")
     if not 1 <= len(texts) <= 64 or any(not s or len(s) > 8000 for s in texts):
         raise ValueError("Invalid public embedding input")
     secret = os.getenv("OPENAI_API_KEY", "").strip()
@@ -38,6 +43,8 @@ def embed(texts, timeout):
     conn = http.client.HTTPSConnection("api.openai.com", timeout=timeout)
     try:
         body = json.dumps({"model": MODEL, "input": texts, "dimensions": DIM, "encoding_format": "float"})
+        if available(timeout) <= 0:
+            raise TimeoutError("Embedding work budget expired")
         conn.request(
             "POST",
             "/v1/embeddings",
@@ -199,7 +206,7 @@ class VectorStore:
 
     def search_public(self, projection):
         """Bound duplicate cold requests. Keep only hashes and public rankings in RAM."""
-        if not projection or len(projection) > 400:
+        if not projection or len(projection) > 400 or available(0.55) <= 0:
             return ()
         digest = hashlib.sha256(projection.encode()).digest()
         with self._lock:
@@ -212,12 +219,14 @@ class VectorStore:
                 task = self._inflight[digest] = Future()
         if not owner:
             try:
-                return task.result(timeout=0.5)
+                return task.result(timeout=available(0.5))
             except FutureTimeout:
                 return ()
         ranking = ()
         try:
-            ranking = self.nearest(embed([projection], timeout=0.55)[0])
+            left = available(0.55)
+            if left > 0:
+                ranking = self.nearest(embed([projection], timeout=left)[0])
         except (
             OSError,
             http.client.HTTPException,

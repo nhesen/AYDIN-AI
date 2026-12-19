@@ -39,7 +39,13 @@ def eligibility(s, a, prior, state, sizes, order, kb):
         s,
     ):
         state.pop("corporate", None)
-    if has("korporativ|sirket nomre") and not has("deyil|sexsi nomre"):
+    personal_category = has(
+        r"\b(?:menim |bu )?(?:korporativ nomre(?:m\w*|dir)|sirket nomre(?:m\w*|sidir))\b|"
+        r"\b(?:menim )?(?:nomrem|xettim) (?:korporativdir|sirketindir)\b|"
+        r"\bmen korporativ (?:abuneciyem|musteriyem)\b"
+    )
+    category_question = has(r"\b(?:eger|olsa|olarsa|olduqda|olsaydi|olsam|sayilir|nedir)\b") or s.endswith(" mi")
+    if personal_category and not category_question and not has("deyil|sexsi nomre"):
         state["corporate"] = True
     if state.get("corporate") and (
         selected
@@ -157,28 +163,35 @@ def comparison(s, a, state, sizes, days, kb):
             }
     if not (has("ferq|ucuz|baha|muqayise") and len(set(sizes)) == 2 and all(x in _BY_GB for x in sizes)):
         return None
-    numbers = re.findall(_QUANTITY, s)
-    multiple = next((count(word) for word in numbers if count(word) > 1), None)
-    if not multiple:
+    counts = {}
+    for match in re.finditer(_QUANTITY + r" (?:\w+ ){0,2}?(\d+) gb", s):
+        size = int(match[2])
+        if size in _BY_GB:
+            counts[size] = count(match[1])
+    if not counts:
+        for match in re.finditer(r"(\d+) gb(?: paket\w*)? (?:paketini )?" + _QUANTITY, s):
+            size = int(match[1])
+            if size in _BY_GB:
+                counts[size] = count(match[2])
+    if not counts or not any(n > 1 for n in counts.values()):
         return None
-    pair = sorted({_BY_GB[x]["gb"] for x in sizes})
-    small, large = [_BY_GB[x] for x in pair]
-    if has(r"(?:iki|uc|dord|\d+) (?:defe|dene).{0,16}" + str(large["gb"]) + r" gb"):
-        small, large = large, small
-    subtotal = multiple * small["price"]
-    difference = abs(subtotal - large["price"])
-    state["focus"] = large["id"]
-    affordable = [
-        p for p, amount in [(small, subtotal), (large, large["price"])] if amount <= a["mobile_q"]
-    ]
-    choices = " və ".join(f"{p['gb']} GB" for p in affordable)
+    pair = [_BY_GB[n] for n in dict.fromkeys(sizes)]
+    totals = [counts.get(p["gb"], 1) * p["price"] for p in pair]
+    difference = abs(totals[0] - totals[1])
+    state["focus"] = pair[1]["id"]
+    choices = " və ".join(
+        f"{counts.get(p['gb'], 1)} dəfə {p['gb']} GB"
+        for p, total in zip(pair, totals) if total <= a["mobile_q"]
+    )
     return {
-        "reply": f"{multiple} dəfə {small['gb']} GB üçün {money(subtotal)}, bir dəfə {large['gb']} GB üçün "
-        f"{money(large['price'])} lazımdır. Fərq {money(difference)}. "
-        f"Mobil balansınız {money(a['mobile_q'])}. "
-        + (f"{choices} variantına çatır." if affordable else "Heç birinə çatmır."),
-        "source_ids": [small["id"], large["id"]],
+        "reply": ", ".join(
+            f"{counts.get(p['gb'], 1)} dəfə {p['gb']} GB üçün {money(total)}"
+            for p, total in zip(pair, totals)
+        ) + f" lazımdır. Fərq {money(difference)}. Mobil balansınız {money(a['mobile_q'])}. "
+        + (f"{choices} variantına çatır." if choices else "Heç birinə çatmır."),
+        "source_ids": [p["id"] for p in pair],
     }
+
 
 
 def resolve_product(s, a, state, prior, sizes, days, order):

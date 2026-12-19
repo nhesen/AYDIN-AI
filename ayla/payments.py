@@ -291,9 +291,20 @@ def remember_funding_limits(text, account, state):
             state.pop("wallet_floor", None)
 
 
+def refresh_funding_limits(account, state):
+    """Rebase derived limits on the current account without relaxing the user's rule."""
+    if "mobile_cap" in state:
+        state["reserve_mobile"] = max(0, account["mobile_q"] - state["mobile_cap"])
+    if "wallet_floor" in state:
+        state["wallet_limit"] = max(0, account["wallet_q"] - state["wallet_floor"])
+
+
 def funding_allowed(p, state):
     """Check both sources in qəpik, including after a top-up or withdrawal."""
     before = p["snapshot"]
+    effective = dict(state)
+    refresh_funding_limits(before, effective)
+    state = effective
     cap = state.get("mobile_cap", p["price"])
     floor = state.get("wallet_floor", 0)
     ceiling = state.get("wallet_limit", p["price"])

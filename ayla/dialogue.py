@@ -26,7 +26,7 @@ from .constraints import (
 )
 from .knowledge import Knowledge, normalize, normalize_order
 from .pack_status import read_status
-from .payments import PACKS, confirm, money, quote, restriction
+from .payments import PACKS, confirm, money, quote, restriction, refresh_funding_limits
 from .roaming import roaming_help, roaming_issue
 from .selection import comparison as compare_costs
 from .selection import eligibility, explicit_offer, resolve_product
@@ -407,6 +407,9 @@ def stop_renewal(a, s, sizes, days):
             "GEN-02",
             suggestions=["Həftəlik yenilənməni dayandır", "28 günlük paketi dayandır"],
         )
+    if re.search("yenilen|tezelen|uzadil|uzan|tekrarlan", s):
+        code = "NET-10" if weekly else "NET-07"
+        return say(DOC[code]["text"] + " Hesabda dəyişiklik etmədim.", code, "HP-01")
     if weekly:
         return say(
             "Qalığı saxlamaq üçün *100*00# yığın və ya 2525-ə “2000-” göndərin. "
@@ -486,6 +489,7 @@ def balance_query_cost(s):
 
 
 def respond(turn, a, state, decision=None):
+    refresh_funding_limits(a, state)
     # A follow-up may keep public document IDs and typed quantities, never raw text.
     result = _respond(turn, a, state, decision)
     if result["source_ids"] == ["BAL-02"]:
@@ -765,6 +769,12 @@ def _respond(turn, a, state, decision):
         if prior and not service_end and has(_NO_RENEWAL):
             return _decline_nonrenewing_order(prior)
         if service_end:
+            renewal_only = has("yenilen|tezelen|uzadil|uzan|tekrarlan")
+            if renewal_only and has("butun|hamisi") and has("internet paket|paketler"):
+                return say(
+                    "Hesabda dəyişiklik etmədim. " + evidence("NET-07", "NET-10", "NET-14")["reply"],
+                    "NET-07", "NET-10", "NET-14", "HP-01",
+                )
             if has("butun|hamisi") and has("internet paket|paketler") and not has("gunluk"):
                 return say(
                     "Hesabda dəyişiklik etmədim. " + DOC["NET-29"]["text"], "NET-29", "HP-01"
@@ -773,7 +783,7 @@ def _respond(turn, a, state, decision):
                 has(r"\bgunluk\b") and not has(r"\d+ gunluk")
             ):
                 codes = ["NET-14"]
-                if has(r"stop|derhal|legv|deaktiv|indi sil"):
+                if not renewal_only and has(r"stop|derhal|legv|deaktiv|indi sil"):
                     codes.append("NET-15")
                 return say(
                     "Hesabda dəyişiklik etmədim. " + evidence(*codes)["reply"],

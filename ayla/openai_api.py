@@ -10,9 +10,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import contextmanager
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 
-from .deadline import available
+from .deadline import available, turn_budget
 
 DEFAULT_TIER = "fast"
 PROFILES = {"fast": "gpt-6-luna", "ultrafast": "gpt-6.2-astra"}
@@ -63,10 +63,12 @@ class _CallPool:
             # Never start a paid call if a delayed worker missed its deadline.
             if time.monotonic() >= deadline:
                 return None, "slow", None
-            return operation()
+            with turn_budget(max(0, deadline - time.monotonic())):
+                return operation()
 
+        context = copy_context()
         try:
-            work = self._executor.submit(execute)
+            work = self._executor.submit(context.run, execute)
         except RuntimeError:
             self._slots.release()
             return None, "busy", None
@@ -203,6 +205,9 @@ def _request(keywords, excerpts, tier, timeout, model=None, effort=None):
 
 
 def _send(body, timeout, parse):
+    timeout = available(timeout)
+    if timeout <= 0:
+        return None, "slow", None
     key = os.getenv("OPENAI_API_KEY", "").strip()
     if not key or not key.isascii() or not key.isprintable() or " " in key:
         return None, "key", None
@@ -211,6 +216,8 @@ def _send(body, timeout, parse):
     try:
         conn = http.client.HTTPSConnection("api.openai.com", timeout=timeout)
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        if available(timeout) <= 0:
+            return None, "slow", None
         conn.request(
             "POST",
             "/v1/responses",

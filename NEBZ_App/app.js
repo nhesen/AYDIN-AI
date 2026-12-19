@@ -20,6 +20,8 @@
   const mask = text => redact(text)
     .replace(/(?<![\p{L}\d])(?:\d[ -]?){3,}\d(?![\p{L}\d])/gu, '••••')
     .replace(/((?:otp|p[iıİ]n|parol|şifrə|(?:təsdiq |sınaq )?kod(?:u|um|udur)?|code)[\s:=-]+)([\p{L}\d-]*\d[\p{L}\d-]*)/giu, '$1••••');
+  const displayText = text => privateBalance ? String(text ?? '').replace(
+    /(?<![\p{L}\d])\d+(?:[.,]\d+)?\s*(?:AZN|₼|manat\p{L}*|q[eə]pik\p{L}*)(?!\p{L})/giu, '••••') : String(text ?? '');
   const price = q => (q / 100).toFixed(2).replace('.', ',') + ' ₼';
   const integer = n => Number.isSafeInteger(n) && n >= 0;
   const id = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
@@ -47,7 +49,7 @@
   const icon = (name, cls = '') => `<svg class="nabz-icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.chat}</svg>`;
   const button = (act, label, cls = 'secondary') =>
     `<button class="${cls}" data-act="${act}">${esc(label)}</button>`;
-  const ask = (msg, label = msg) => `<button class="chip" data-ask="${esc(msg)}">${esc(label)}</button>`;
+  const ask = (msg, label = msg) => `<button class="chip" data-ask="${esc(msg)}">${esc(displayText(label))}</button>`;
   const row = (label, value) => `<div class="row"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
   const findPack = pack => config.packs.find(p => p.id === pack?.pack_id);
   let config, ticket, account, plan, edits, view, busy = false, draft = '', messages = [];
@@ -339,8 +341,8 @@
   }
   function balances(a) {
     return `<div class="funds nabz-inline-balance">
-      <div>Mobil balans<b data-mobile>${price(a.mobile_q)}</b></div>
-      <div>Pulqabı<b data-wallet>${price(a.wallet_q)}</b></div></div>`;
+      <div>Mobil balans<b data-mobile>${money(a.mobile_q)}</b></div>
+      <div>Pulqabı<b data-wallet>${money(a.wallet_q)}</b></div></div>`;
   }
   function active(a) {
     return `<h2 class="section-title">Aktiv paketlər</h2>` + (a.packs.length ? a.packs.map(p => {
@@ -374,31 +376,31 @@
   }
   function split(a, p) {
     return `<div class="split"><div style="width:${100 * p.mobile / p.price}%"></div></div>
-      ${row('Mobil balansdan', price(p.mobile))}${row('Pulqabından', price(p.wallet))}
-      <p class="note">Qalacaq məbləğ · mobil ${price(a.mobile_q - p.mobile)}, pulqabı ${price(a.wallet_q - p.wallet)}</p>`;
+      ${row('Mobil balansdan', money(p.mobile))}${row('Pulqabından', money(p.wallet))}
+      <p class="note">Qalacaq məbləğ · mobil ${money(a.mobile_q - p.mobile)}, pulqabı ${money(a.wallet_q - p.wallet)}</p>`;
   }
   function quote(m, live) {
     const p = m.offer;
     return `<section class="card proposal" aria-label="Sınaq təklifi" tabindex="-1">
       <div class="nabz-quote-head"><span class="nabz-quote-icon">${icon('signal')}</span><span class="kicker">Sınaq təklifi · Real ödəniş edilmir</span></div><h2>${p.gb} GB · ${p.days} gün</h2>
-      ${row('Cəmi', price(p.price))}${split(m.account,p)}
+      ${row('Cəmi', money(p.price))}${split(m.account,p)}
       <p><strong>Avtomatik yenilənir.</strong> Tarif dəyişmir. ${p.wallet ? 'Pulqabı razılığı yalnız bu alış üçündür.' : ''}</p>
-      <details><summary>Təklifin tam mətni</summary><p>${esc(m.reply)}</p></details>
+      <details><summary>Təklifin tam mətni</summary><p>${esc(displayText(m.reply))}</p></details>
       ${live ? `<div class="stack">${button('confirm','Təsdiq edirəm','solid')}
         ${button('decline','İmtina edirəm')}${p.wallet ? button('mobile','Pulqabımdan istifadə etmə','link') : ''}</div>`
         : '<small>Təklif bağlanıb</small>'}</section>`;
   }
 
   const outgoing = text => `<div class="nabz-message nabz-message-user"><div class="nabz-message-bubble">
-    <p class="mine">${esc(text)}</p></div></div>`;
+    <p class="mine">${esc(displayText(text))}</p></div></div>`;
   function turn(m, i, isLast) {
     const live = isLast && !m.closed;
-    let content = m.kind === 'quote' ? quote(m, live) : `<p>${esc(m.reply)}</p>`;
+    let content = m.kind === 'quote' ? quote(m, live) : `<p>${esc(displayText(m.reply))}</p>`;
     if (m.kind === 'success') content = `<h2 class="ok nabz-success-pill">${icon('check')} Sınaq paketi aktivləşdi</h2>` + content;
     if (['success','balance'].includes(m.kind)) content += balances(m.account);
     if (m.recovered) content += active(m.account);
     if (m.kind === 'packages' && live) content += button('packages','Büdcəmə uyğun paket tap','solid');
-    if (m.summary) content += `<div class="card"><b>Operator üçün xülasə</b><p>${esc(m.summary)}</p>
+    if (m.summary) content += `<div class="card"><b>Operator üçün xülasə</b><p>${esc(displayText(m.summary))}</p>
       <button class="secondary" data-copy="${i}">Kopyala</button></div>`;
 
     return `<article class="turn">${outgoing(m.user)}
@@ -441,7 +443,7 @@
   function historyPage() {
     return restoredTopics() + '<p class="note">Mesajlar yalnız səhifə açıq olduğu müddətdə görünür.</p>' +
       (messages.length ? messages.map((m,i) => `<button class="card record" data-jump="${i}">
-        <b>${esc(m.user)}</b><span>${esc(m.reply.slice(0,110))}</span></button>`).reverse().join('') :
+        <b>${esc(displayText(m.user))}</b><span>${esc(displayText(m.reply).slice(0,110))}</span></button>`).reverse().join('') :
       '<p>Hələ mesaj yoxdur.</p>') + button('chat','Söhbətə qayıt','solid');
   }
   function planNow() {
@@ -791,7 +793,7 @@
       target.focus();
       target.scrollIntoView({block:'start'});
     } else if (copy !== undefined) {
-      try { await navigator.clipboard.writeText(copy === 'support' ? b.previousElementSibling.textContent : messages[Number(copy)].summary); b.textContent = 'Kopyalandı'; }
+      try { await navigator.clipboard.writeText(copy === 'support' ? b.previousElementSibling.textContent : displayText(messages[Number(copy)].summary)); b.textContent = 'Kopyalandı'; }
       catch { b.textContent = 'Əl ilə kopyala'; window.getSelection().selectAllChildren(b.previousElementSibling); }
     } else if (act && Object.hasOwn(titles,act)) open(act);
     else if (act === 'offer') {

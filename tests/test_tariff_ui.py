@@ -59,6 +59,16 @@ class PracticeAndTariffTests(unittest.TestCase):
                 self.assertIs(result["corporate"], expected)
                 self.assertEqual(result["account"]["mobile_q"], 600)
 
+    def test_updated_balance_rebases_saved_spending_cap(self):
+        customer = account(mobile_q=1000)
+        with patch.object(transport, "call", return_value=(200, customer)):
+            self.api.process(dict(turn("cap"), message="Mobil balansımdan ən çox 4 manat xərclə."))
+            customer["mobile_q"] = 400
+            reply = self.api.process(dict(turn("buy"), message="2 GB al"))
+            self.assertEqual(reply["kind"], "quote")
+            self.assertEqual(reply["mobile_cap"], 400)
+            self.assertEqual(reply["reserve_mobile"], 0)
+
     def test_existing_receipt_is_a_read_only_ui_message(self):
         after = activation()["account"]
         sid = "receipt-fixture"
