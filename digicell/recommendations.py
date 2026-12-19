@@ -42,9 +42,13 @@ def usage_values(s):
 
 
 def detail(s, state):
-    if not state.get("advice_active") or not re.search(r"tovsiy\w*|bu paket|hemin paket", s):
+    referenced = re.search(r"tovsiy\w*|bu paket|hemin paket", s)
+    property_only = re.fullmatch(
+        r"(?:bes )?(?:avtomatik )?(?:yenilenmesi|qiymeti|muddeti)(?: necedir| necedi| nedir| ne qederdir)?", s)
+    if not (state.get("advice_active") and referenced or
+            state.get("choice") in state.get("references", []) and property_only):
         return None
-    if re.search(r"yenilen|qiymet|muddet|nece gun", s) and not re.search(r"legv|dayandir|istemirem|olmasin|deyis", s):
+    if re.search(r"yenilen|qiymet|muddet|nece gun", s) and not re.search(r"legv|dayandir|istemirem|olmasin", s):
         from .dialogue import BY_ID, evidence
         selected = state.get("choice")
         if selected in BY_ID:
@@ -148,7 +152,7 @@ def advise(s, state, account, decision, previous, days, cap, *, read_only_reques
         why = f"{op} {float(need):.2f}".rstrip("0").rstrip(".").replace(".", ",") + " GB üçün ən ucuz uyğun seçimdir"
     elif high:
         p = available[-1]
-        why = "video və ya internet paylaşımı üçün şərtlərinizə uyğun ən böyük həcmdir"
+        why = "şərtlərinizə uyğun ən böyük həcmdir"
     else:
         p = available[0]
         why = ("mesajlaşma üçün " if light and re.search("mesaj|yazis|whatsapp", s) else "") + "şərtlərinizə uyğun ən ucuz seçimdir"
@@ -163,5 +167,5 @@ def advise(s, state, account, decision, previous, days, cap, *, read_only_reques
     if last and last["used_pct"] < 95:
         text += " Alışdan əvvəl hazırkı qalığı və müddəti yoxlayın."
     funding = ("HP-05",) if p["price"] > account["mobile_q"] or state.get("reserve_mobile") else ()
-    return say(text + " Paket avtomatik yenilənir. Əsas tarifiniz dəyişmir. Ödəniş edilmədi.", p["id"], "GEN-01", *funding, "HP-06",
+    return say(text + " Paket avtomatik yenilənir. Əsas tarifiniz dəyişmir. Ödəniş edilmədi.", p["id"], "GEN-01", *funding,
                suggestions=[purchase_prompt(p), COMPARE])

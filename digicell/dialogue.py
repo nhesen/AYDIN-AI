@@ -348,7 +348,7 @@ def pack_advice(turn, a, state, s, sizes, days, cap, buying, preview, question):
             if re.search(r"(?:pulqabi|wallet).*?(?:sonra|cixil|yenilen|tutul)", s):
                 result["reply"] = "Pulqabı razılığı gələcək yenilənmələrə şamil edilmir. " + result["reply"]
         return result
-    comparison = p["gb"] == 3 and re.search(r"tarif|digimax|ferq|14 gun|ucuz|8 manat", s)
+    comparison = p["gb"] == 3 and re.search(r"digimax|ferq|14 gun|ucuz|8 manat", s)
     result = restriction(a, p, cap, wallet)
     if result and not (
         re.search("qiymet|necey|neciy|ne qeder|nece manat", s)
@@ -513,7 +513,7 @@ def _public_pack_prices(raw):
             continue
         if not re.search(r"qiymet|neceye|nece manat|ne qeder|muqayise|neciye", part):
             continue
-        if not re.search(r"paket|internet|elave", part) or re.search(
+        if not re.search(r"paket|internet|elave|\bgb\b", part) or re.search(
             r"tarif|digimax|premium|rominq|roaming|fiber|ev internet|balans|pulqabi|hesab", part
         ):
             continue
@@ -791,6 +791,10 @@ def _respond(turn, a, state, decision):
         return say(text + " Yalnız öz nömrəniz üzrə xidmətlərə kömək edə bilərəm.", "HP-03")
 
     refs = state.get("references", [])
+    if ("HP-01" in refs and set(refs) & {"NET-07", "NET-10", "NET-11", "NET-29", "TAR-02", "TAR-03"}
+            and has(r"\bbunu\b|\bsen\b") and has(r"icra|etdin|etdiniz|yerine yetir")):
+        return say("Xeyr, hesabınızda dəyişiklik etmədim. Buradan bu əməliyyatı icra edə bilmirəm. "
+                   "Göstərilən təlimatı özünüz tətbiq etməlisiniz.", "HP-01", *[c for c in refs if c != "HP-01"])
     if (has(r"\btarif\w*") and has(r"deyis(?:e|mek|dir|im|$)|kec(?:e|mek|im)|kecid")
             and not sizes and not has(
                 r"digimax|premium|supersen|genc|sade|azercellim|deyismesin|deyismeden|deyismeyecek|deyismir|deyisib|deyisecek|"
@@ -1375,10 +1379,16 @@ def _respond(turn, a, state, decision):
     if has(r"daha ucuz|ucuzunu") and not has(_ORDER) and state.get("last_pack") in BY_ID:
         return revised_advice(s, a, state, days, BY_ID[state["last_pack"]])
 
-    if detail := recommendations.detail(s, state):
-        return detail
+    detail = recommendations.detail(s, state)
     if advice := recommendations.advise(s, state, a, decision, advice_waiting, days, cap):
+        if detail:
+            # The question refers to the previous choice; the new constraints
+            # apply to the next recommendation. Answer both without a quote.
+            advice["reply"] = "Əvvəlki tövsiyə: " + detail["reply"] + "\n" + advice["reply"]
+            advice["source_ids"] = list(dict.fromkeys([*detail["source_ids"], *advice["source_ids"]]))
         return dict(advice, _care=True, _advice=True)
+    if detail:
+        return detail
 
     if "reserve_mobile" in changes and not (prior or purchase_topic or has(_ORDER)):
         detail = ""
@@ -1989,7 +1999,7 @@ def _respond(turn, a, state, decision):
     if (
         has(r"tarif|digimax")
         and 3 in sizes
-        and has("elave|muqayise|ferq|paketle")
+        and (has("muqayise|ferq|paketle") or has("digimax") and has("elave"))
         and not has(r"deyismeden|paket al|internet al|aktiv et|elave (?:internet )?3 gb (?:al|qos|sifaris)")
     ):
         return say(
@@ -2030,7 +2040,7 @@ def _respond(turn, a, state, decision):
         "?" in raw
         or "？" in raw
         or has(
-            r"\b(?:nece|niye|hansi|ne qeder|qiymeti|necey\w*|neciy\w*|"
+            r"\b(?:nece|niye|hansi|ne qeder|qiymet\w*|necey\w*|neciy\w*|"
             r"muqayise|meslehet|deyilmi|melumat|ala biler\w*|mumkun\w*|necedir|necedi|"
             r"alm[a]yin|alma|istemirem|tesdiq etmirem|aktiv etme|etmesen|olarmi)\b"
         )
@@ -2130,6 +2140,56 @@ def complete_service_reply(raw, account, previous_refs, result):
     extra = []
     ids = []
     codes = result["source_ids"]
+    # Complete independent read-only clauses without invoking the order router
+    # again. In a mixed unsafe message each clause must pass its own privacy gate.
+    clauses = [normalize_order(c) for c in re.split(
+        r"(?<=[?!])|[;\n]|(?<!\d)[,.]|[,.](?!\d)|\s+(?:amma|həm də|hem de)\s+",
+        raw, flags=re.I)]
+    safe = [c for c in clauses if c and not re.search(FORBIDDEN + "|" + _TRANSFER, c)]
+    own_tariff = any(re.search(
+        r"(?:oz |menim |cari |hazirki )?tarifim(?:in adi|i)? (?:nedir|hansi|goster|de(?:yin)?$|nece adlanir)|"
+        r"hansi tarifdeyem|cari tarifimin adini", c) for c in safe)
+    if own_tariff and account["tariff"] in TARIFFS and account["tariff"] not in codes:
+        extra.append(f"Cari tarifiniz {TARIFFS[account['tariff']]} tarifidir.")
+        ids.append(account["tariff"])
+    for c in safe:
+        if re.fullmatch(r"(?:bes )?(?:oz |menim )?(?:mobil )?balansim(?:da|i)? "
+                        r"(?:ne qeder(?:dir| pul| manat)?(?: var| qalib)?|goster|de)", c):
+            amount = money(account["mobile_q"])
+            if not re.search(r"mobil balans\w* (?:ən azı )?" + re.escape(amount), result["reply"], re.I):
+                extra.append(f"Öz mobil balansınızda {amount} var.")
+        if re.fullmatch(r"(?:bes )?(?:oz |menim )?pulqabim(?:da|i)? "
+                        r"(?:ne qeder(?:dir| pul| manat)?(?: var| qalib)?|goster|de)", c):
+            amount = money(account["wallet_q"])
+            if not re.search(r"pulqab\w* (?:ən azı )?" + re.escape(amount), result["reply"], re.I):
+                extra.append(f"Öz pulqabınızda {amount} var.")
+        sizes = pack_sizes(c)
+        if (len(sizes) == 1 and sizes[0] in BY_GB
+                and re.search(r"ala biler|kece biler|kec[eə] biler|qosula biler", c)
+                and not re.search(r"tarif|digimax|premium", c)):
+            problem = restriction(account, BY_GB[sizes[0]])
+            if problem and not set(problem["source_ids"]) <= set(codes + ids):
+                extra.append(problem["reply"])
+                ids.extend(problem["source_ids"])
+    for code, description in _public_pack_prices(raw).items():
+        if code not in codes:
+            extra.append(description + ". Avtomatik yenilənir.")
+            ids.append(code)
+    roaming = re.search(r"rominq|xaric|turkiye|olkeden", s) or any(c.startswith("ROAM-") for c in previous_refs)
+    if (roaming and any(re.search(r"sebek.*(?:yox|qosula bilmi|tutmur)|sebekeye qosula bilmi", c)
+                        for c in safe) and "ROAM-02" not in codes):
+        if not account["roaming_active"] and "ROAM-01" not in codes:
+            extra.append("Rominqiniz aktiv deyil. Azercell tətbiqində aktivləşdirə bilərsiniz.")
+            ids.append("ROAM-01")
+        extra.append("Avtomatik qoşulma alınmırsa, şəbəkəni əl ilə seçin və Azercell-in tərəfdaşı olan operatora qoşulun.")
+        ids.append("ROAM-02")
+    if (roaming and (not re.search(r"premium|digimax", s) or re.search(r"\bmb\b|turkiye|xaric|orada|hemin olke", s))
+            and any(re.search(r"qiymet|neceye|nece manat|ne qederdir", c)
+                       and re.search(r"\bmb\b|rominq|turkiye|xaric|orada|hemin olke", c)
+                       and (re.search(r"\bmb\b", c) or not re.search(r"premium|digimax|rominq.*\bgb\b|\bgb\b.*rominq", c))
+                       for c in safe) and "ROAM-06" not in codes):
+        extra.append(DOC["ROAM-06"]["text"] + " " + DOC["SUP-01"]["text"])
+        ids.extend(["ROAM-06", "SUP-01"])
     if re.search(r"whatsapp.*(?:video|sesli|zeng)", s) and not re.search(r"rominq|xaric|teams", s):
         tariff = next((c for c in [*codes, *previous_refs, account["tariff"]] if c in TARIFFS), None)
         if tariff:
@@ -2143,7 +2203,7 @@ def complete_service_reply(raw, account, previous_refs, result):
             ids.append(tariff)
     if any(c.startswith(("DM-", "PP-")) for c in codes) and re.search(
         r"\b(?:kecim|kecmek|kece|deyis)\w*", s
-    ) and not re.search(r"qiymet.*deyisib|bahalas", s):
+    ) and not re.search(r"qiymet.*deyisib|bahalas|deyismeden|deyismesin|deyismir|deyismeyecek|toxunmadan", s):
         plans = [c for c in codes if c in TARIFFS]
         if plans:
             for c in ("TAR-02", "TAR-03"):
@@ -2160,7 +2220,8 @@ def complete_service_reply(raw, account, previous_refs, result):
         r"(?:balans|pulqabi)\w*(?: (?:ve|da|mobil|cari|aktiv|elave|tarifim\w*|paketlerim\w*|balansim\w*))* goster", s
     ):
         extra.append(f"Mobil balansınız {money(account['mobile_q'])}, pulqabınız {money(account['wallet_q'])}.")
-    if result.get("_care") and re.search(r"(?:cari |hazirki )?tarifim(?:i)?\b|hansi tarifde", s):
+    if (result.get("_care") and re.search(r"(?:cari |hazirki )?tarifim(?:i)?\b|hansi tarifde", s)
+            and not re.search(r"deyismeden|deyismesin|deyismir|saxla|qalsin|toxunmadan", s)):
         tariff = account["tariff"]
         if tariff in TARIFFS and tariff not in codes:
             extra.append(f"Cari tarifiniz {TARIFFS[tariff]}-dır.")

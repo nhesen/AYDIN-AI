@@ -124,7 +124,8 @@ def project(raw, kb):
 
 def question(kb, raw, state):
     s = normalize(raw)
-    if offers_code(s) or consent(s, raw):
+    from .cancellation import withdraws_order
+    if offers_code(s) or consent(s, raw) or withdraws_order(raw):
         return None
     pending = state.get("pending")
     if pending and (asks_for_quote_amount(s) or qualified_consent(s, raw, pending) is not None):
@@ -269,10 +270,18 @@ def respond(turn, account, state, trace):
     # Personal advice has exact local inputs and an authoritative catalogue.
     # A model cannot improve its arithmetic or grant payment consent.
     from .knowledge import normalize_order
+    normalized = normalize_order(raw)
     if d.recommendations.requested(
-        normalize_order(raw), None, state.get("advice_active") or state.get("advice_waiting")
+        normalized, None, state.get("advice_active") or state.get("advice_waiting")
     ):
         trace.setdefault("status", "local_advice")
+        return d.respond(turn, account, state, shield_checked=True)
+    sizes = d.pack_sizes(normalized)
+    if (len(sizes) == 1 and sizes[0] in d.BY_GB and not state.get("pending")
+            and re.search(r"qiymet|neceye|neciye|nece manat", normalized)
+            and not re.search(r"tarif|digimax|premium|rominq|xaric|budce|limit|balans|pulqabi|"
+                              r"muqayise|ferq|ala biler|kec|legv|yenilen|hesabla|" + d._ORDER, normalized)):
+        trace.setdefault("status", "local_price")
         return d.respond(turn, account, state, shield_checked=True)
     bearer = turn.get("account_token")
     data = None if bearer and bearer in raw else question(d.KB, raw, state)

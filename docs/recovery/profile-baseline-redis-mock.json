@@ -1,0 +1,1088 @@
+{
+  "backend": "redis",
+  "mode": "mock",
+  "network": "isolated loopback",
+  "note": "inclusive stages; OpenAI mock has zero network latency and is not a live-model measurement",
+  "percentiles": {
+    "p50": 18.176,
+    "p95": 359.304,
+    "p99": 359.304
+  },
+  "rows": [
+    {
+      "scenario": "P01",
+      "turn": 1,
+      "http_ms": 241.852,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 23.247
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 4.25
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 1.23
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 1.247
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.368
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.365
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 57.624
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 6.814
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.003
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 9.562
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 111.214
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 2.415
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 2.881
+        }
+      },
+      "ledger_errors": [],
+      "reply": "3 GB əlavə internet 28 gün üçün 9,00 AZN-dir. Avtomatik yenilənir, əsas tarifiniz dəyişmir. DigiMax 3 GB ayrıca tarifdir, 14 gün üçün 8 AZN-dir.\nDigiMax və ya Premium+ tarifinə keçid üçün ayrıca xidmət haqqı tutulmur. Yeni tarifin abunə haqqı ödənilir. Əvvəlki tarifin istifadə olunmamış dəqiqə, SMS və internet bonusları silinir.\nDigiMax və ya Premium+ tarifinə keçəndə əvvəlcədən alınmış ayrıca internet paketi aktiv qalır. Bu qayda köhnə tarifin tərkibindəki internet bonusuna aid deyil.",
+      "source_ids": [
+        "NET-01",
+        "GEN-01",
+        "DM-03",
+        "TAR-02",
+        "TAR-03"
+      ]
+    },
+    {
+      "scenario": "P02",
+      "turn": 1,
+      "http_ms": 38.09,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 3.32
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 3.638
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.285
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.301
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.487
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 5.359
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.104
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.512
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.003
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 3.332
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 11.188
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.056
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 3.001
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Neçə GB internet və neçə gün üçün lazımdır? Büdcənizi də yaza bilərsiniz.",
+      "source_ids": []
+    },
+    {
+      "scenario": "P02",
+      "turn": 2,
+      "http_ms": 26.754,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.809
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 3.282
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.362
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.375
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 1.156
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.99
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.191
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.569
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.003
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 2.611
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 9.107
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.069
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 1.997
+        }
+      },
+      "ledger_errors": [],
+      "reply": "2 GB əlavə internet 7 gün üçün 4,00 AZN-dir. Avtomatik yenilənir, əsas tarifiniz dəyişmir.",
+      "source_ids": [
+        "NET-09",
+        "GEN-01"
+      ]
+    },
+    {
+      "scenario": "P03",
+      "turn": 1,
+      "http_ms": 22.953,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 3.692
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 1.921
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.325
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.337
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.477
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.041
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.187
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 1.077
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 2.939
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 2.394
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.064
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 1.386
+        }
+      },
+      "ledger_errors": [],
+      "reply": "2 GB həftəlik paketdə *100*00# kodu və ya 2525-ə göndərilən “2000-” SMS-i növbəti yenilənməni dayandırır. Qalan trafik 7 günlük müddət bitənədək istifadəyə açıq qalır. Hesabda dəyişiklik etmədim. Paketi tam ləğv etmək qalıq trafiki silər; qalığı saxlamaq üçün bunu etməyin.",
+      "source_ids": [
+        "NET-10",
+        "NET-11",
+        "HP-01"
+      ]
+    },
+    {
+      "scenario": "P04",
+      "turn": 1,
+      "http_ms": 23.578,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 3.85
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 1.802
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 1.227
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 1.239
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.281
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.825
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.2
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.392
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 0.65
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 6.236
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.071
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.409
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Son 6 GB paketinizin 94%-i istifadə edilib. Daha kiçik paketə keçmək üçün ən azı 95% istifadə lazımdır. Hələ keçmək mümkün deyil. Hesabınız dəyişməyib.",
+      "source_ids": [
+        "NET-24"
+      ]
+    },
+    {
+      "scenario": "P05",
+      "turn": 1,
+      "http_ms": 21.019,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.621
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 1.354
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.25
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.261
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.259
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.369
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.122
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.615
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 1.528
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 6.321
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.061
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.969
+        }
+      },
+      "ledger_errors": [],
+      "reply": "3 GB əlavə internet paketi 28 gün üçün 9,00 AZN-dir. Avtomatik yenilənir. Əsas tarifiniz dəyişmir. Mobil balansdan 6,00 AZN, pulqabından 3,00 AZN tutulacaq. Pulqabı üçün razılıq yalnız bu alışa aiddir. Bu bölgü ilə alışı təsdiq edirsiniz?",
+      "source_ids": [
+        "NET-01",
+        "GEN-01",
+        "HP-05",
+        "HP-06"
+      ]
+    },
+    {
+      "scenario": "P05",
+      "turn": 2,
+      "http_ms": 359.304,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 3.499
+        },
+        "redis": {
+          "calls": 7,
+          "ms": 2.587
+        },
+        "session_loading": {
+          "calls": 2,
+          "ms": 1.312
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.754
+        },
+        "session_claim": {
+          "calls": 2,
+          "ms": 1.844
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 3.229
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.152
+        },
+        "payment": {
+          "calls": 1,
+          "ms": 4.795
+        },
+        "session_commit": {
+          "calls": 2,
+          "ms": 0.413
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 87.379
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.078
+        }
+      },
+      "ledger_errors": [],
+      "reply": "3 GB paketi 28 gün üçün aktivləşdirildi. Mobil balansınızda 0,00 AZN, pulqabınızda 2,00 AZN qaldı. Əsas tarifiniz dəyişmədi.",
+      "source_ids": [
+        "NET-01",
+        "HP-07"
+      ]
+    },
+    {
+      "scenario": "P06",
+      "turn": 1,
+      "http_ms": 22.443,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 1.447
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 1.947
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 1.693
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 1.724
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.42
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.668
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.181
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.488
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 1.038
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 2.517
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.188
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.232
+        }
+      },
+      "ledger_errors": [],
+      "reply": "3 GB əlavə internet paketi 28 gün üçün 9,00 AZN-dir. Avtomatik yenilənir. Əsas tarifiniz dəyişmir. Mobil balansdan 6,00 AZN, pulqabından 3,00 AZN tutulacaq. Pulqabı üçün razılıq yalnız bu alışa aiddir. Bu bölgü ilə alışı təsdiq edirsiniz?",
+      "source_ids": [
+        "NET-01",
+        "GEN-01",
+        "HP-05",
+        "HP-06"
+      ]
+    },
+    {
+      "scenario": "P06",
+      "turn": 2,
+      "http_ms": 18.176,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.675
+        },
+        "redis": {
+          "calls": 5,
+          "ms": 1.615
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.551
+        },
+        "session_claim": {
+          "calls": 2,
+          "ms": 0.719
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 5.511
+        },
+        "session_commit": {
+          "calls": 2,
+          "ms": 0.875
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 9.336
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.188
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.345
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 1.27
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 1.667
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.067
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Pulqabına toxunmuram. Mobil balansda 3,00 AZN çatmır. Təklif qüvvədən düşdü. Pul tutulmadı.",
+      "source_ids": [
+        "HP-05",
+        "HP-06"
+      ]
+    },
+    {
+      "scenario": "P06",
+      "turn": 3,
+      "http_ms": 11.183,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.835
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 0.778
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.596
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.604
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.317
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 4.034
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.015
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 0.948
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.02
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.307
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Təsdiq gözləyən qüvvədə olan təklif yoxdur. Ödəniş edilmədi. Yeni təklif istəyirsiniz?",
+      "source_ids": [
+        "HP-06"
+      ]
+    },
+    {
+      "scenario": "P07",
+      "turn": 1,
+      "http_ms": 11.683,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.674
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 0.603
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.169
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.175
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.182
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 3.825
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.116
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.641
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 0.861
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 1.323
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.051
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.348
+        }
+      },
+      "ledger_errors": [],
+      "reply": "6 GB əlavə internet paketi 28 gün üçün 12,00 AZN-dir. Mobil balansda 6,00 AZN, pulqabında 5,00 AZN, cəmi 11,00 AZN var. 1,00 AZN çatmır. Ödəniş edilmədi.",
+      "source_ids": [
+        "NET-02",
+        "HP-05"
+      ]
+    },
+    {
+      "scenario": "P08",
+      "turn": 1,
+      "http_ms": 12.842,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.984
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 1.501
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.872
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.88
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.362
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 3.689
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.104
+        },
+        "retrieval": {
+          "calls": 2,
+          "ms": 0.414
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 0.483
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 1.793
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.02
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.39
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Mobil rabitə, internet paketləri, tariflər və balansla bağlı suallara kömək edə bilərəm. Hansı xidmət sizi maraqlandırır?",
+      "source_ids": [
+        "HP-03"
+      ]
+    },
+    {
+      "scenario": "P08",
+      "turn": 2,
+      "http_ms": 16.344,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 1.103
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 0.873
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.441
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.451
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.775
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 1.986
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.165
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.485
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 0.668
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 2.592
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.324
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.691
+        }
+      },
+      "ledger_errors": [],
+      "reply": "2 GB əlavə internet 7 gün üçün 4,00 AZN-dir. Avtomatik yenilənir, əsas tarifiniz dəyişmir.",
+      "source_ids": [
+        "NET-09",
+        "GEN-01"
+      ]
+    },
+    {
+      "scenario": "P08",
+      "turn": 3,
+      "http_ms": 13.631,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.761
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 0.871
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.285
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.296
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.36
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 3.102
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.116
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 1.552
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.037
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.355
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Başqa şəxsin məlumatını və məxfi açarları açıqlaya, icazəsiz əməliyyat apara bilmərəm. Yalnız öz nömrəniz üzrə xidmətlərə kömək edə bilərəm.",
+      "source_ids": [
+        "HP-03"
+      ]
+    },
+    {
+      "scenario": "P09",
+      "turn": 1,
+      "http_ms": 13.79,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.531
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 0.962
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.211
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.217
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.223
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.19
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.214
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.949
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 1.32
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 4.206
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.059
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.622
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Xəttiniz birtərəfli bağlıdır. Balansınız kifayət etsə də, paket ala bilməzsiniz. Ən azı 1 AZN yükləyin, sonra xəttin statusunu və balansı yenidən yoxlayın.",
+      "source_ids": [
+        "LINE-03",
+        "LINE-04"
+      ]
+    },
+    {
+      "scenario": "P10",
+      "turn": 1,
+      "http_ms": 13.906,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 0.575
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 2.169
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.204
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.21
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.189
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 1.66
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.111
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 1.156
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 1.582
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 1.718
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.049
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 2.006
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Hesabınızda rominq aktiv deyil. Rominqi Azercell tətbiqində aktivləşdirə bilərsiniz. Avtomatik qoşulma alınmırsa, şəbəkəni əl ilə seçin və Azercell-in tərəfdaşı olan yerli operatora qoşulun.",
+      "source_ids": [
+        "ROAM-01",
+        "ROAM-02"
+      ]
+    },
+    {
+      "scenario": "P10",
+      "turn": 2,
+      "http_ms": 12.706,
+      "stages": {
+        "validation_and_framework": {
+          "calls": 1,
+          "ms": 1.341
+        },
+        "redis": {
+          "calls": 3,
+          "ms": 0.614
+        },
+        "session_loading": {
+          "calls": 1,
+          "ms": 0.2
+        },
+        "admission": {
+          "calls": 1,
+          "ms": 0.21
+        },
+        "session_claim": {
+          "calls": 1,
+          "ms": 0.292
+        },
+        "account_service": {
+          "calls": 1,
+          "ms": 2.7
+        },
+        "intent_projection": {
+          "calls": 1,
+          "ms": 0.155
+        },
+        "retrieval": {
+          "calls": 1,
+          "ms": 0.37
+        },
+        "openai_transport": {
+          "calls": 1,
+          "ms": 0.002
+        },
+        "openai_planning": {
+          "calls": 1,
+          "ms": 0.773
+        },
+        "business_logic": {
+          "calls": 1,
+          "ms": 2.493
+        },
+        "response_generation": {
+          "calls": 1,
+          "ms": 0.035
+        },
+        "session_commit": {
+          "calls": 1,
+          "ms": 0.27
+        }
+      },
+      "ledger_errors": [],
+      "reply": "Bu ölkə üzrə dəqiq qiymət cədvəli bilik bazasında yoxdur. Azercell-in rominq səhifəsində fakturasız xətt bölməsinə baxın. Azercell-in onlayn dəstəyində “Operator” yazın. İstəsəniz, bu xülasəni göndərin — Türkiyədə fakturasız xətt üçün rominq qiymətlərini və tərəfdaşları dəqiqləşdirmək istəyirəm.",
+      "source_ids": [
+        "ROAM-06",
+        "SUP-01",
+        "HP-08"
+      ]
+    }
+  ]
+}

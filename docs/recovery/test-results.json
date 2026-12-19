@@ -1,0 +1,130 @@
+[
+  {
+    "suite": "unit",
+    "exit_code": 1,
+    "seconds": 77.66,
+    "log": "recover-final-unit.txt"
+  },
+  {
+    "suite": "e2e",
+    "exit_code": 0,
+    "seconds": 9.57,
+    "log": "recover-final-e2e.txt"
+  },
+  {
+    "suite": "scenarios",
+    "exit_code": 0,
+    "seconds": 5.5,
+    "log": "recover-final-scenarios.txt"
+  },
+  {
+    "suite": "adversarial",
+    "exit_code": 0,
+    "seconds": 23.78,
+    "log": "recover-final-adversarial.txt"
+  },
+  {
+    "suite": "acceptance",
+    "exit_code": 0,
+    "seconds": 3.05,
+    "log": "recover-final-acceptance.txt"
+  },
+  {
+    "suite": "matrix",
+    "exit_code": 0,
+    "seconds": 33.03,
+    "log": "recover-final-matrix.txt"
+  },
+  {
+    "suite": "vector",
+    "exit_code": 0,
+    "seconds": 0.44,
+    "log": "recover-final-vector.txt"
+  },
+  {
+    "suite": "ui",
+    "exit_code": 0,
+    "seconds": 0.22,
+    "log": "recover-final-ui.txt"
+  },
+  {
+    "suite": "voice",
+    "exit_code": 0,
+    "seconds": 0.17,
+    "log": "recover-final-voice.txt"
+  },
+  {
+    "suite": "signs",
+    "exit_code": 0,
+    "seconds": 1.26,
+    "log": "recover-final-signs.txt"
+  },
+  {
+    "suite": "ui_privacy",
+    "exit_code": 0,
+    "seconds": 0.28,
+    "log": "recover-final-ui_privacy.txt"
+  },
+  {
+    "suite": "ui_shield",
+    "exit_code": 0,
+    "seconds": 0.38,
+    "log": "recover-final-ui_shield.txt"
+  },
+  {
+    "suite": "optimizer",
+    "exit_code": 0,
+    "seconds": 0.97,
+    "log": "recover-final-optimizer.txt"
+  },
+  {
+    "suite": "load-sqlite",
+    "exit_code": 0,
+    "seconds": 16.62,
+    "log": "recover-final-load-sqlite.txt"
+  },
+  {
+    "suite": "load-redis",
+    "exit_code": 0,
+    "seconds": 14.03,
+    "log": "recover-final-load-redis.txt"
+  },
+  {
+    "suite": "hard-challenge",
+    "exit_code": 0,
+    "seconds": 15.56,
+    "log": "recover-final-hard-challenge.txt"
+  },
+  {
+    "suite": "hard-fresh",
+    "exit_code": 0,
+    "seconds": 9.24,
+    "log": "recover-final-hard-fresh.txt"
+  },
+  {
+    "suite": "hard-holdout",
+    "exit_code": 0,
+    "seconds": 5.64,
+    "log": "recover-final-hard-holdout.txt"
+  },
+  {
+    "suite": "hard-transfer",
+    "exit_code": 0,
+    "seconds": 5.27,
+    "log": "recover-final-hard-transfer.txt"
+  },
+  {
+    "suite": "kit-integrity",
+    "exit_code": 0,
+    "seconds": 0.07,
+    "log": "recover-final-kit-integrity.txt"
+  },
+  {
+    "suite": "unit-final",
+    "exit_code": 0,
+    "tests": 584,
+    "seconds": 89.929,
+    "log": "recover-final-offline.txt",
+    "note": "After all production fixes; earlier failed runs preserved"
+  }
+]

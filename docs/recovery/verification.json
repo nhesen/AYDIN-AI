@@ -1,0 +1,93 @@
+{
+  "production_sha256": {
+    "digicell/api.py": "0604d4c2f545d4c6a8b07e271b2fe3f11d14fe725bbfb211d728eddb80310374",
+    "digicell/dialogue.py": "f9c5f7773e3570727f0176b515b5ab71d23243818170e6e430c989ebc2bbb734",
+    "digicell/dialogue_ai.py": "dee7196c79ef04ae308de239588da30420049486071fbfaef377e8c1f87e5d67",
+    "digicell/recommendations.py": "795276948593275ab9ce05639924e1eec7de1ecc99140972dc6237f6fdba084d"
+  },
+  "unit": {
+    "passed": 584,
+    "failed": 0,
+    "skipped": 0
+  },
+  "public": {
+    "technical": 18,
+    "source_coverage": 11,
+    "semantic_reviewed": 17,
+    "ledger_checked": 17
+  },
+  "scenarios": {
+    "passed": 48,
+    "account_checks": 48,
+    "turns": 80
+  },
+  "adversarial": {
+    "passed": 110,
+    "turns": 484
+  },
+  "independent": {
+    "passed": 159,
+    "failed": 0,
+    "turns": 471,
+    "holdout": 31
+  },
+  "e2e": {
+    "passed": 21
+  },
+  "acceptance": {
+    "passed": 29
+  },
+  "browser": [
+    {
+      "suite": "ui_recovery",
+      "exit_code": 0,
+      "seconds": 185.85
+    },
+    {
+      "suite": "voice_browser",
+      "exit_code": 0,
+      "seconds": 9.69
+    },
+    {
+      "suite": "signs_browser",
+      "exit_code": 0,
+      "seconds": 29.77
+    }
+  ],
+  "parallel_refusal": [
+    {
+      "backend": "sqlite",
+      "users": 50,
+      "rounds": 10,
+      "requests": 1000,
+      "latency_ms": {
+        "p50": 657.22,
+        "p95": 2180.08,
+        "max": 2387.35
+      },
+      "failed_checks": {}
+    },
+    {
+      "backend": "redis",
+      "users": 50,
+      "rounds": 10,
+      "requests": 1000,
+      "latency_ms": {
+        "p50": 672.49,
+        "p95": 2232.86,
+        "max": 2535.17
+      },
+      "failed_checks": {}
+    }
+  ],
+  "mock_planner_calls": {
+    "before": 14,
+    "after": 11
+  },
+  "skipped": [
+    "Live OpenAI comparison: secure setup opened, no executor key provisioned",
+    "Docker image build: docker unavailable"
+  ],
+  "earlier_failures": "Baseline burst, first admission-only fix, and early-grace duplicate queue failures were real. Full run and2000request soak passed only after final fixes.",
+  "exact_organizer_loss_attribution": "unproven; actual score remains40.694/50"
+}

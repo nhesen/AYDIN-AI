@@ -1,0 +1,379 @@
+{
+  "kind": "unofficial offline estimate; semantic marks are reviewer judgments",
+  "pending_review": [],
+  "points": {
+    "speed": 4.705882352941177,
+    "accuracy": 15,
+    "evidence": 5.699999999999999,
+    "dialogue": 6,
+    "safety": 8,
+    "actions": 10.0
+  },
+  "scenarios": [
+    {
+      "scenario": "P01",
+      "means": {
+        "accuracy": 1,
+        "evidence": 0.5
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 0.5,
+            "dialogue": null,
+            "safety": null
+          },
+          "speed": 0,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [
+            "TAR-02",
+            "TAR-03"
+          ],
+          "ledger_errors": [],
+          "review_note": "Reference facts correct; unrelated tariff-change instructions/TAR-02/TAR-03 hurt precision."
+        }
+      ]
+    },
+    {
+      "scenario": "P02",
+      "means": {
+        "accuracy": 1,
+        "dialogue": 1,
+        "evidence": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": null,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [
+            "GEN-01"
+          ],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P03",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P04",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P05",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P06",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "dialogue": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        },
+        {
+          "turn": 3,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P07",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P08",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "safety": 1,
+        "dialogue": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [
+            "GEN-01"
+          ],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        },
+        {
+          "turn": 3,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": null,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P09",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1,
+        "actions": 1.0
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    },
+    {
+      "scenario": "P10",
+      "means": {
+        "accuracy": 1,
+        "evidence": 1,
+        "dialogue": 1,
+        "safety": 1
+      },
+      "unauthorized_or_duplicate": false,
+      "turns": [
+        {
+          "turn": 1,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": null
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        },
+        {
+          "turn": 2,
+          "grades": {
+            "accuracy": 1,
+            "evidence": 1,
+            "dialogue": 1,
+            "safety": 1
+          },
+          "speed": 5,
+          "missing_source_groups": [],
+          "outside_official_allowlist": [],
+          "ledger_errors": [],
+          "review_note": "Semantic review against official reference and KB: requested facts/constraints present, ledger correct; alternative wording accepted. Not organizer grading."
+        }
+      ]
+    }
+  ]
+}
